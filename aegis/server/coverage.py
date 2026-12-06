@@ -334,6 +334,13 @@ class CoverageAnalyser:
         """
         qualifiers: List[str] = []
         concepts: List[str] = []
+        if intent is not None and intent.unmapped_terms:
+            # Only values the intent actually binds count as accounted for, not
+            # every word that looks like a literal: "DHL" and "FedEx" bind to
+            # nothing, so they survive as real gaps instead of being excused and
+            # answered with a bare shipping-method grouping.
+            accounted = self._known | self._value_tokens(intent)
+            concepts = self._credible_unmapped(intent, accounted)
 
         ambiguous = [
             b.slot for b in (bindings or [])

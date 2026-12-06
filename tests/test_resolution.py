@@ -347,11 +347,64 @@ class TestFalseAbstentionFixes(unittest.TestCase):
         self.assertIs(result.outcome, Outcome.ANSWER)
         self.assertFalse(result.coverage.unmapped_concepts)
 
-    def test_model_reported_gaps_are_not_a_verdict_by_themselves(self):
+    def test_substituted_metric_for_an_unknown_entity_is_not_answered(self):
+        """A bound metric does not excuse an unknown subject.
+
+        The question is about support tickets, which the semantic layer has
+        no concept of; the model offered order_count in their place. Answering
+        would report an order count as though it were a support-ticket count --
+        the plausible substitution of an absent value that the design refuses.
+        """
         result = self.resolver.resolve(
             IntentObject(intent_class="kpi", metric_term="order_count",
                          unmapped_terms=["support tickets"]),
             "how many support tickets were raised",
+        )
+        self.assertIsNot(result.outcome, Outcome.ANSWER)
+        self.assertIn("support tickets", result.coverage.unmapped_concepts)
+        self.assertIn("support tickets", result.message)
+
+    def test_unmapped_carrier_names_are_not_silently_dropped(self):
+        """"DHL" and "FedEx" constrain the query and bind to nothing.
+
+        Answering with a plain shipping-method grouping would return numbers
+        for every carrier while presenting them as the DHL/FedEx comparison.
+        """
+        result = self.resolver.resolve(
+            IntentObject(
+                intent_class="comparison", metric_term="shipping_cost",
+                dimension_term="shipping_method",
+                unmapped_terms=["DHL", "FedEx"],
+            ),
+            "compare DHL and FedEx shipping cost per delivered order",
+        )
+        self.assertIsNot(result.outcome, Outcome.ANSWER)
+        self.assertEqual(result.coverage.unmapped_concepts, ["DHL", "FedEx"])
+        self.assertIn("DHL", result.message)
+        self.assertIn("FedEx", result.message)
+
+    def test_noise_terms_alongside_a_supported_request_still_answer(self):
+        result = self.resolver.resolve(
+            IntentObject(
+                intent_class="segment", metric_term="revenue",
+                dimension_term="category_name",
+                unmapped_terms=["average", "daily", "per order", "delivered"],
+            ),
+            "average daily revenue per order by category for delivered orders",
+        )
+        self.assertIs(result.outcome, Outcome.ANSWER)
+        self.assertFalse(result.coverage.unmapped_concepts)
+
+    def test_reported_term_bound_as_a_filter_value_still_answers(self):
+        result = self.resolver.resolve(
+            IntentObject(
+                intent_class="segment", metric_term="revenue",
+                dimension_term="category_name",
+                filters=[Filter(field="category_name", operator="=",
+                                value="Electronics")],
+                unmapped_terms=["Electronics"],
+            ),
+            "revenue by category for Electronics",
         )
         self.assertIs(result.outcome, Outcome.ANSWER)
         self.assertFalse(result.coverage.unmapped_concepts)
