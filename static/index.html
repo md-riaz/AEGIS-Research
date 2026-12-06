@@ -414,10 +414,41 @@ function stageProof(s) {
 }
 
 function cleanStageData(data) {
+  const hidden = ['rationale', 'system_prompt', 'user_message'];
   return Object.keys(data || {}).reduce((acc, key) => {
-    if(key !== 'rationale') acc[key] = data[key];
+    if(!hidden.includes(key)) acc[key] = data[key];
     return acc;
   }, {});
+}
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// For the intent stage, show what was actually sent to the LLM: the user's
+// message, and the full system prompt in a collapsible block. This is the
+// "here was the prompt, here is the SQL" view for a live demo.
+function promptBlock(s) {
+  if(s.stage !== 'intent') return '';
+  const d = s.data || {};
+  if(!d.user_message && !d.system_prompt) return '';
+  const userMsg = d.user_message ? `
+    <div class="mb-2">
+      <div class="text-[0.62rem] uppercase tracking-widest text-text3 font-bold mb-1">User message → LLM</div>
+      <div class="text-[0.72rem] text-white/90 font-mono bg-black/40 p-2 rounded border border-border/30">${escapeHtml(d.user_message)}</div>
+    </div>` : '';
+  const sysMsg = d.system_prompt ? `
+    <details class="group">
+      <summary class="cursor-pointer text-[0.62rem] uppercase tracking-widest text-text3 font-bold mb-1 select-none hover:text-accent2">
+        System prompt → LLM (click to expand · ${d.system_prompt.length} chars)
+      </summary>
+      <pre class="mt-1 text-[0.64rem] text-text2 font-mono bg-black/40 p-2.5 rounded border border-border/30 max-h-[300px] overflow-auto whitespace-pre-wrap leading-relaxed">${escapeHtml(d.system_prompt)}</pre>
+    </details>` : '';
+  return `<div class="mb-3 rounded-lg border border-accent/20 bg-accent/5 p-2.5">
+    <div class="text-[0.7rem] font-semibold text-accent2 mb-2">📤 Prompt sent to the LLM</div>
+    ${userMsg}${sysMsg}
+  </div>`;
 }
 
 async function loadWidgets() {
@@ -583,6 +614,7 @@ function renderWidgetCard(w, container) {
                            <div class="text-[0.6rem] px-1.5 py-0.5 rounded bg-surface border border-border text-text3 font-mono">STEP ${idx+1}</div>
                         </div>
                         ${(() => { const p = stageProof(s); return `<div class="mb-3 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-2.5"><div class="text-[0.7rem] font-semibold text-emerald-300 mb-1">${p.claim}</div><div class="text-[0.68rem] text-text2 leading-relaxed">${p.proof}</div></div>`; })()}
+                        ${promptBlock(s)}
                         ${s.data.rationale ? `<div class="mb-3 space-y-1">${s.data.rationale.map(r => `<div class="text-[0.68rem] text-text2 flex gap-2 items-start"><span class="text-accent mt-0.5">•</span><span>${r}</span></div>`).join('')}</div>` : ''}
                         <div class="text-[0.68rem] text-cyan-400/80 font-mono bg-black/40 p-2.5 rounded-lg border border-border/30 overflow-x-auto leading-relaxed shadow-inner">
                             <pre class="m-0">${JSON.stringify(cleanStageData(s.data), null, 2)}</pre>

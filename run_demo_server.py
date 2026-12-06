@@ -150,6 +150,10 @@ async def process_query(req: QueryRequest):
             stage="intent",
             label="Intent Extraction (LLM)",
             data={
+                # The exact messages the model was given, so the debug panel can
+                # show what went in alongside the typed intent that came back.
+                "user_message": req.query,
+                "system_prompt": parser.system_prompt,
                 "intent_class": intent.intent_class,
                 "metric_term": intent.metric_term,
                 "dimension_term": intent.dimension_term,
