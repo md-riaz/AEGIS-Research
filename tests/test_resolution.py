@@ -384,13 +384,38 @@ class TestFalseAbstentionFixes(unittest.TestCase):
         self.assertIn("FedEx", result.message)
 
     def test_noise_terms_alongside_a_supported_request_still_answer(self):
+        """Over-reported function words do not block a request the intent covers.
+
+        The intent -- revenue by category -- answers the question as asked; the
+        model additionally lists "show", "total" and "each", none of which name
+        a concept the semantic layer is missing. They must be filtered out, not
+        turned into a refusal.
+        """
         result = self.resolver.resolve(
             IntentObject(
                 intent_class="segment", metric_term="revenue",
                 dimension_term="category_name",
-                unmapped_terms=["average", "daily", "per order", "delivered"],
+                unmapped_terms=["show", "total", "each"],
             ),
-            "average daily revenue per order by category for delivered orders",
+            "show the total revenue for each category",
+        )
+        self.assertIs(result.outcome, Outcome.ANSWER)
+        self.assertFalse(result.coverage.unmapped_concepts)
+
+    def test_reported_ranking_limit_is_not_an_unknown_concept(self):
+        """The limit is a bound literal, so echoing it is noise, not a gap.
+
+        "top 2500 products by revenue" carries 2500 into the query as the bound
+        limit; the model also reports "2500" as unmapped. Counting it as an
+        undefined concept would refuse an ordinary ranking request.
+        """
+        result = self.resolver.resolve(
+            IntentObject(
+                intent_class="ranking", metric_term="revenue",
+                dimension_term="product_name", limit=2500,
+                unmapped_terms=["2500"],
+            ),
+            "top 2500 products by revenue",
         )
         self.assertIs(result.outcome, Outcome.ANSWER)
         self.assertFalse(result.coverage.unmapped_concepts)

@@ -540,6 +540,11 @@ class CoverageAnalyser:
         for term in (intent.metric_term, intent.dimension_term, intent.time_term):
             if term:
                 tokens |= {_singular(t) for t in _tokenise(str(term))}
+        # A ranking limit is a bound literal too: "top 2500 products" carries
+        # 2500 into the query, so the model echoing "2500" as unmapped is noise,
+        # not a concept the semantic layer is missing.
+        if intent.limit is not None:
+            tokens |= {_singular(t) for t in _tokenise(str(intent.limit))}
         return tokens
 
     def _phrase(self, question: str, residual: List[str]) -> List[str]:
