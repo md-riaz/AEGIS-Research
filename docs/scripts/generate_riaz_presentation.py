@@ -1467,6 +1467,47 @@ def create_presentation():
         axis_max=7000, orientation="horizontal")
     add_bullet_text(s, "Reproducibility:\n- Docker build includes app, database seed scripts, and smoke checks.\n- Local health test verified database connection and seeded counts.", Inches(0.95), Inches(5.18), Inches(11.2), Inches(1.35), font_size=14.5)
 
+    # 16b — The same claim the deck argues in prose is something the committee
+    # can watch happen. Typing one question in the prototype and opening its
+    # Debug panel shows the prompt that went to the model, the typed intent it
+    # returned, and the SQL the pipeline compiled from that intent -- so the
+    # "the model never writes SQL" claim is demonstrated, not asserted.
+    s = add_content_slide("In the Prototype: the Prompt, the Intent, and the SQL")
+    add_stage_tag(s, "Shown live in the Debug panel")
+    add_flat_box(s, 'Typed in the dashboard:  "Show me the monthly sales summary"',
+                 Inches(0.72), Inches(1.36), Inches(11.6), Inches(0.46), light_blue, primary_color, font_size=13)
+    add_flat_box(s, "1. Sent to the model: the question plus a system prompt that lists only the approved metrics and dimensions",
+                 Inches(0.72), Inches(1.98), Inches(5.6), Inches(0.72), soft_green, primary_color, font_size=11.5)
+    add_sql_box(
+        s,
+        'System prompt (excerpt):\n'
+        'METRICS (use exact ID): revenue | order_count |\n'
+        '  avg_order_value | item_quantity | ...\n'
+        'DIMENSIONS: order_month | category_name | ...\n'
+        'RULES: 3) Never generate SQL',
+        Inches(0.78), Inches(2.78), Inches(5.5), Inches(1.35), font_size=9.0)
+    add_flat_box(s, "2. Returned by the model -- the only AI step -- a typed intent, no SQL:",
+                 Inches(0.72), Inches(4.26), Inches(5.6), Inches(0.5), soft_green, primary_color, font_size=11.5)
+    add_sql_box(
+        s,
+        '{\n  "intent_class": "trend",\n  "metric_term": "revenue",\n  "dimension_term": "order_month"\n}',
+        Inches(0.78), Inches(4.84), Inches(5.5), Inches(1.3), font_size=9.6)
+    add_flat_box(s, "3. Compiled from that intent by fixed rules into read-only SQL:",
+                 Inches(6.55), Inches(1.98), Inches(5.8), Inches(0.5), light_blue, primary_color, font_size=11.5)
+    add_sql_box(
+        s,
+        "SELECT DATE_FORMAT(o.CreatedOnUtc,'%Y-%m') AS label,\n"
+        "       SUM(COALESCE(o.OrderTotal, 0)) AS value\n"
+        "FROM `Order` o\n"
+        "WHERE 1=1\n"
+        "  AND o.Deleted = 0\n"
+        "GROUP BY DATE_FORMAT(o.CreatedOnUtc,'%Y-%m')\n"
+        "ORDER BY label ASC\n"
+        "LIMIT 100",
+        Inches(6.6), Inches(2.56), Inches(5.75), Inches(2.5), font_size=9.6)
+    add_plain_line(s, "Only step 2 comes from the model. The same intent always compiles to the same SQL -- shown live in the widget's Debug panel.",
+                   top_inches=6.35, font_size=12.5)
+
     # 17-18 — every figure below is read out of the committed result artifact
     # at build time. Nothing on these two slides is typed by hand, so the deck
     # cannot drift from the evidence: re-run a benchmark, rebuild, and the
