@@ -1400,6 +1400,52 @@ def create_presentation():
     add_bullet_text(s, "The template controls SQL structure; the semantic layer supplies approved identifiers and expressions; user text is never inserted into the query.", Inches(0.9), Inches(5.36), Inches(11.35), Inches(0.74), font_size=13)
     add_plain_line(s, "The query's shape is fixed in advance. Only approved names are dropped into the blanks.")
 
+    # 14b — the step the audience keeps asking about: how the intent object
+    # actually turns into SQL. The answer is deliberately unglamorous -- two
+    # dictionary lookups and a graph walk -- and saying so is the point: there
+    # is no generation step to be confused about. Every string is from a real
+    # compile of "product revenue by category".
+    s = add_content_slide("How the Intent Becomes SQL")
+    add_stage_tag(s, "Stage 5, in detail")
+    add_flat_box(s, "The model's whole output: a typed intent",
+                 Inches(0.72), Inches(1.4), Inches(5.65), Inches(0.44), soft_green, primary_color, font_size=12)
+    add_sql_box(
+        s,
+        '{\n  "intent_class": "segment",\n  "metric_term": "line_item_revenue",\n  "dimension_term": "category_name"\n}',
+        Inches(0.78), Inches(1.9), Inches(5.6), Inches(1.12), font_size=9.4)
+    add_flat_box(s, "The semantic layer: a file I wrote, mapping each approved id to a hand-written SQL fragment",
+                 Inches(0.72), Inches(3.2), Inches(5.65), Inches(0.72), light_blue, primary_color, font_size=11.5)
+    add_sql_box(
+        s,
+        'line_item_revenue -> SUM(oi.PriceExclTax)     [OrderItem]\n'
+        'category_name     -> c.Name                   [Category]\n'
+        'revenue           -> SUM(COALESCE(o.OrderTotal,0)) [Order]\n'
+        'order_month       -> DATE_FORMAT(o.CreatedOnUtc, ...) [Order]',
+        Inches(0.78), Inches(4.0), Inches(5.6), Inches(1.35), font_size=8.2)
+    add_bullet_text(
+        s,
+        "What the compiler does -- fixed steps, the model is never called:\n"
+        "1. intent_class \"segment\"  ->  pick the SEGMENT template.\n"
+        "2. each approved term  ->  its fragment, from the file at left.\n"
+        "3. the fragments' tables  ->  BFS over a fixed join graph:\n"
+        "    Order -> OrderItem -> Product -> Mapping -> Category.\n"
+        "4. add soft-delete and role predicates; values bind as @p0.\n"
+        "5. scan for forbidden patterns  ->  emit a read-only SELECT.",
+        Inches(6.65), Inches(1.42), Inches(5.95), Inches(2.6), font_size=13.0, line_spacing=0.95, min_font_size=9.5)
+    add_sql_box(
+        s,
+        'SELECT c.Name AS label, SUM(oi.PriceExclTax) AS value\n'
+        'FROM `Order` o\n'
+        'LEFT JOIN `OrderItem` oi ON o.Id = oi.OrderId\n'
+        'LEFT JOIN `Product` p ON oi.ProductId = p.Id\n'
+        'LEFT JOIN `Product_Category_Mapping` pcm ON p.Id = pcm.ProductId\n'
+        'LEFT JOIN `Category` c ON pcm.CategoryId = c.Id\n'
+        'WHERE 1=1 AND o.Deleted = 0 AND p.Deleted = 0\n'
+        'GROUP BY c.Name  ORDER BY value DESC  LIMIT 100',
+        Inches(6.65), Inches(4.35), Inches(5.95), Inches(1.75), font_size=8.0)
+    add_plain_line(s, "Every blank is a lookup in that file or a walk over a fixed graph -- so the same intent always compiles to the same SQL.",
+                   top_inches=6.32, font_size=12.5)
+
     # 15 — a full walkthrough on a question that needs four joins, plus the two
     # things a technical reviewer looks for and the earlier slides never showed:
     # where a literal value goes, and what a refusal looks like. Every string on
