@@ -1407,31 +1407,28 @@ def create_presentation():
     # compile of "product revenue by category".
     s = add_content_slide("How the Intent Becomes SQL")
     add_stage_tag(s, "Stage 5, in detail")
-    add_flat_box(s, "The model's whole output: a typed intent",
-                 Inches(0.72), Inches(1.4), Inches(5.65), Inches(0.44), soft_green, primary_color, font_size=12)
+    add_flat_box(s, "The model returns only a typed intent",
+                 Inches(0.72), Inches(1.42), Inches(5.65), Inches(0.5), soft_green, primary_color, font_size=13)
     add_sql_box(
         s,
         '{\n  "intent_class": "segment",\n  "metric_term": "line_item_revenue",\n  "dimension_term": "category_name"\n}',
-        Inches(0.78), Inches(1.9), Inches(5.6), Inches(1.12), font_size=9.4)
-    add_flat_box(s, "The semantic layer: a file I wrote, mapping each approved id to a hand-written SQL fragment",
-                 Inches(0.72), Inches(3.2), Inches(5.65), Inches(0.72), light_blue, primary_color, font_size=11.5)
+        Inches(0.78), Inches(2.0), Inches(5.6), Inches(1.28), font_size=11.5)
+    add_flat_box(s, "The semantic layer: a file I wrote, each approved id to a SQL fragment",
+                 Inches(0.72), Inches(3.5), Inches(5.65), Inches(0.5), light_blue, primary_color, font_size=13)
     add_sql_box(
         s,
-        'line_item_revenue -> SUM(oi.PriceExclTax)     [OrderItem]\n'
-        'category_name     -> c.Name                   [Category]\n'
-        'revenue           -> SUM(COALESCE(o.OrderTotal,0)) [Order]\n'
-        'order_month       -> DATE_FORMAT(o.CreatedOnUtc, ...) [Order]',
-        Inches(0.78), Inches(4.0), Inches(5.6), Inches(1.35), font_size=8.2)
+        'line_item_revenue  ->  SUM(oi.PriceExclTax)\n'
+        'category_name      ->  c.Name\n'
+        'revenue            ->  SUM(COALESCE(o.OrderTotal, 0))',
+        Inches(0.78), Inches(4.08), Inches(5.6), Inches(1.25), font_size=11.0)
     add_bullet_text(
         s,
-        "What the compiler does -- fixed steps, the model is never called:\n"
-        "1. intent_class \"segment\"  ->  pick the SEGMENT template.\n"
-        "2. each approved term  ->  its fragment, from the file at left.\n"
-        "3. the fragments' tables  ->  BFS over a fixed join graph:\n"
-        "    Order -> OrderItem -> Product -> Mapping -> Category.\n"
-        "4. add soft-delete and role predicates; values bind as @p0.\n"
-        "5. scan for forbidden patterns  ->  emit a read-only SELECT.",
-        Inches(6.65), Inches(1.42), Inches(5.95), Inches(2.6), font_size=13.0, line_spacing=0.95, min_font_size=9.5)
+        "The compiler builds the query -- the model is never called:\n"
+        "- Pick a fixed template from the intent_class.\n"
+        "- Replace each approved id with its SQL fragment.\n"
+        "- Resolve the joins by graph search over a fixed graph.\n"
+        "- Bind filter values as parameters; scan for forbidden patterns.",
+        Inches(6.65), Inches(1.42), Inches(5.95), Inches(2.55), font_size=16, min_font_size=14, line_spacing=1.0)
     add_sql_box(
         s,
         'SELECT c.Name AS label, SUM(oi.PriceExclTax) AS value\n'
@@ -1442,9 +1439,9 @@ def create_presentation():
         'LEFT JOIN `Category` c ON pcm.CategoryId = c.Id\n'
         'WHERE 1=1 AND o.Deleted = 0 AND p.Deleted = 0\n'
         'GROUP BY c.Name  ORDER BY value DESC  LIMIT 100',
-        Inches(6.65), Inches(4.35), Inches(5.95), Inches(1.75), font_size=8.0)
+        Inches(6.65), Inches(4.18), Inches(5.95), Inches(1.9), font_size=9.3)
     add_plain_line(s, "Every blank is a lookup in that file or a walk over a fixed graph -- so the same intent always compiles to the same SQL.",
-                   top_inches=6.32, font_size=12.5)
+                   top_inches=6.34, font_size=13)
 
     # 15 — a full walkthrough on a question that needs four joins, plus the two
     # things a technical reviewer looks for and the earlier slides never showed:
