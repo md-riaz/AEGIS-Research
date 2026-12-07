@@ -1400,6 +1400,49 @@ def create_presentation():
     add_bullet_text(s, "The template controls SQL structure; the semantic layer supplies approved identifiers and expressions; user text is never inserted into the query.", Inches(0.9), Inches(5.36), Inches(11.35), Inches(0.74), font_size=13)
     add_plain_line(s, "The query's shape is fixed in advance. Only approved names are dropped into the blanks.")
 
+    # 14b — the step the audience keeps asking about: how the intent object
+    # actually turns into SQL. The answer is deliberately unglamorous -- two
+    # dictionary lookups and a graph walk -- and saying so is the point: there
+    # is no generation step to be confused about. Every string is from a real
+    # compile of "product revenue by category".
+    s = add_content_slide("How the Intent Becomes SQL")
+    add_stage_tag(s, "Stage 5, in detail")
+    add_flat_box(s, "The model returns only a typed intent",
+                 Inches(0.72), Inches(1.42), Inches(5.65), Inches(0.5), soft_green, primary_color, font_size=13)
+    add_sql_box(
+        s,
+        '{\n  "intent_class": "segment",\n  "metric_term": "line_item_revenue",\n  "dimension_term": "category_name"\n}',
+        Inches(0.78), Inches(2.0), Inches(5.6), Inches(1.28), font_size=11.5)
+    add_flat_box(s, "The semantic layer: a file I wrote, each approved id to a SQL fragment",
+                 Inches(0.72), Inches(3.5), Inches(5.65), Inches(0.5), light_blue, primary_color, font_size=13)
+    add_sql_box(
+        s,
+        'line_item_revenue  ->  SUM(oi.PriceExclTax)\n'
+        'category_name      ->  c.Name\n'
+        'revenue            ->  SUM(COALESCE(o.OrderTotal, 0))',
+        Inches(0.78), Inches(4.08), Inches(5.6), Inches(1.25), font_size=11.0)
+    add_bullet_text(
+        s,
+        "The compiler builds the query -- the model is never called:\n"
+        "- Pick a fixed template from the intent_class.\n"
+        "- Replace each approved id with its SQL fragment.\n"
+        "- Resolve the joins by graph search over a fixed graph.\n"
+        "- Bind filter values as parameters; scan for forbidden patterns.",
+        Inches(6.65), Inches(1.42), Inches(5.95), Inches(2.55), font_size=16, min_font_size=14, line_spacing=1.0)
+    add_sql_box(
+        s,
+        'SELECT c.Name AS label, SUM(oi.PriceExclTax) AS value\n'
+        'FROM `Order` o\n'
+        'LEFT JOIN `OrderItem` oi ON o.Id = oi.OrderId\n'
+        'LEFT JOIN `Product` p ON oi.ProductId = p.Id\n'
+        'LEFT JOIN `Product_Category_Mapping` pcm ON p.Id = pcm.ProductId\n'
+        'LEFT JOIN `Category` c ON pcm.CategoryId = c.Id\n'
+        'WHERE 1=1 AND o.Deleted = 0 AND p.Deleted = 0\n'
+        'GROUP BY c.Name  ORDER BY value DESC  LIMIT 100',
+        Inches(6.65), Inches(4.18), Inches(5.95), Inches(1.9), font_size=9.3)
+    add_plain_line(s, "Every blank is a lookup in that file or a walk over a fixed graph -- so the same intent always compiles to the same SQL.",
+                   top_inches=6.34, font_size=13)
+
     # 15 — a full walkthrough on a question that needs four joins, plus the two
     # things a technical reviewer looks for and the earlier slides never showed:
     # where a literal value goes, and what a refusal looks like. Every string on
