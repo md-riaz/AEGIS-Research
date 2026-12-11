@@ -1,13 +1,13 @@
 {
   "total": 20,
-  "reproduced": 20,
+  "reproduced": 19,
   "results": [
     {
       "report": "Sales summary by month",
       "question": "Show me the monthly sales summary",
       "outcome": "answer",
       "reproduced": true,
-      "sql": "SELECT DATE_FORMAT(o.CreatedOnUtc, '%Y-%m') AS label, SUM(COALESCE(o.OrderTotal, 0)) AS value\nFROM `Order` o\nWHERE 1=1\n  AND o.Deleted = 0\nGROUP BY DATE_FORMAT(o.CreatedOnUtc, '%Y-%m')",
+      "sql": "SELECT DATE_FORMAT(o.CreatedOnUtc, '%Y-%m') AS label, SUM(COALESCE(o.OrderTotal, 0)) AS value\nFROM `Order` o\nWHERE 1=1\n  AND o.Deleted = 0\nGROUP BY DATE_FORMAT(o.CreatedOnUtc, '%Y-%m')\nORDER BY label asc\nLIMIT 100",
       "params": {},
       "interpretation": "Total Revenue, broken down by Order Month.",
       "message": "",
@@ -29,9 +29,9 @@
       "question": "Which products sold the most units?",
       "outcome": "answer",
       "reproduced": true,
-      "sql": "SELECT p.Name AS label, SUM(COALESCE(oi.Quantity, 0)) AS value\nFROM `Order` o\nLEFT JOIN `OrderItem` oi ON o.Id = oi.OrderId\nLEFT JOIN `Product` p ON oi.ProductId = p.Id\nWHERE 1=1\n  AND o.Deleted = 0\n  AND p.Deleted = 0\nGROUP BY p.Name\nORDER BY value desc\nLIMIT 10",
+      "sql": "SELECT p.Name AS label, SUM(COALESCE(oi.Quantity, 0)) AS value\nFROM `Order` o\nLEFT JOIN `OrderItem` oi ON o.Id = oi.OrderId\nLEFT JOIN `Product` p ON oi.ProductId = p.Id\nWHERE 1=1\n  AND o.Deleted = 0\n  AND p.Deleted = 0\nGROUP BY p.Name\nORDER BY value desc\nLIMIT 100",
       "params": {},
-      "interpretation": "Quantity Sold, broken down by Product Name, highest first, top 10.",
+      "interpretation": "Quantity Sold, broken down by Product Name, highest first.",
       "message": "",
       "error": ""
     },
@@ -40,9 +40,9 @@
       "question": "Which products brought in the most revenue?",
       "outcome": "answer",
       "reproduced": true,
-      "sql": "SELECT p.Name AS label, SUM(oi.PriceExclTax) AS value\nFROM `Order` o\nLEFT JOIN `OrderItem` oi ON o.Id = oi.OrderId\nLEFT JOIN `Product` p ON oi.ProductId = p.Id\nWHERE 1=1\n  AND o.Deleted = 0\n  AND p.Deleted = 0\nGROUP BY p.Name\nORDER BY value desc\nLIMIT 10",
+      "sql": "SELECT p.Name AS label, SUM(oi.PriceExclTax) AS value\nFROM `Order` o\nLEFT JOIN `OrderItem` oi ON o.Id = oi.OrderId\nLEFT JOIN `Product` p ON oi.ProductId = p.Id\nWHERE 1=1\n  AND o.Deleted = 0\n  AND p.Deleted = 0\nGROUP BY p.Name\nORDER BY value desc\nLIMIT 100",
       "params": {},
-      "interpretation": "Product Revenue, broken down by Product Name, highest first, top 10. Total Revenue is measured per order, so it cannot be attributed to an item-level breakdown without counting each order once per matching line. Using Product Revenue instead, as the semantic layer defines for this grain.",
+      "interpretation": "Product Revenue, broken down by Product Name, highest first. Total Revenue is measured per order, so it cannot be attributed to an item-level breakdown without counting each order once per matching line. Using Product Revenue instead, as the semantic layer defines for this grain.",
       "message": "",
       "error": ""
     },
@@ -86,9 +86,9 @@
       "question": "Which customers placed the most orders?",
       "outcome": "answer",
       "reproduced": true,
-      "sql": "SELECT CONCAT(cu.FirstName, ' ', cu.LastName) AS label, COUNT(DISTINCT o.Id) AS value\nFROM `Order` o\nINNER JOIN `Customer` cu ON o.CustomerId = cu.Id\nWHERE 1=1\n  AND cu.Deleted = 0\n  AND o.Deleted = 0\nGROUP BY cu.Id\nORDER BY value desc\nLIMIT 10",
+      "sql": "SELECT CONCAT(cu.FirstName, ' ', cu.LastName) AS label, COUNT(DISTINCT o.Id) AS value\nFROM `Order` o\nINNER JOIN `Customer` cu ON o.CustomerId = cu.Id\nWHERE 1=1\n  AND cu.Deleted = 0\n  AND o.Deleted = 0\nGROUP BY cu.Id\nORDER BY value desc\nLIMIT 100",
       "params": {},
-      "interpretation": "Number of Orders, broken down by Customer Name, highest first, top 10.",
+      "interpretation": "Number of Orders, broken down by Customer Name, highest first.",
       "message": "",
       "error": ""
     },
@@ -99,19 +99,19 @@
       "reproduced": true,
       "sql": "SELECT COUNT(DISTINCT cu.Id) AS value\nFROM `Customer` cu\nWHERE 1=1\n  AND (cu.CreatedOnUtc >= DATE_FORMAT(UTC_TIMESTAMP(), '%Y-%m-01') AND cu.CreatedOnUtc < DATE_FORMAT(UTC_TIMESTAMP(), '%Y-%m-01') + INTERVAL 1 MONTH)\n  AND cu.Deleted = 0",
       "params": {},
-      "interpretation": "Number of Customers, for This month.",
+      "interpretation": "Number of Customers, where Customer Registration Date is this month.",
       "message": "",
       "error": ""
     },
     {
       "report": "Low stock",
       "question": "Which products are low on stock?",
-      "outcome": "answer",
-      "reproduced": true,
-      "sql": "SELECT p.Name AS `Product Name`, COALESCE(oi.Quantity, 0) AS `Quantity Sold`, p.StockQuantity AS `Stock Qty`, p.ApprovedTotalReviews AS `Reviews`\nFROM `Order` o\nLEFT JOIN `OrderItem` oi ON o.Id = oi.OrderId\nLEFT JOIN `Product` p ON oi.ProductId = p.Id\nWHERE 1=1\n  AND (p.ManageInventoryMethodId = 1 AND (CASE WHEN p.UseMultipleWarehouses = 1 THEN (SELECT COALESCE(SUM(pwi.StockQuantity - pwi.ReservedQuantity), 0) FROM `ProductWarehouseInventory` pwi WHERE pwi.ProductId = p.Id) ELSE p.StockQuantity END) <= p.MinStockQuantity AND p.Deleted = 0 AND p.ProductTypeId <> 10)\n  AND o.Deleted = 0\n  AND p.Deleted = 0\nLIMIT 100",
+      "outcome": "reject",
+      "reproduced": false,
+      "sql": "",
       "params": {},
-      "interpretation": "Quantity Sold, broken down by Product Name, where   Approved predicate   is low_stock.",
-      "message": "",
+      "interpretation": "",
+      "message": "'product_stock' does not map confidently onto any approved metric (best match 'avg_review_rating' scored 0.42, below the 0.62 threshold). Approved metrics: avg_order_value, avg_review_rating, cart_item_count, coupon_redemption_count, customer_count, discount_amount, discount_rate, item_quantity, line_item_cost, line_item_discount, line_item_discount_rate, line_item_profit, line_item_profit_margin, line_item_revenue, net_revenue, order_count, profit, profit_margin, refund_amount, refund_count, refund_rate, revenue, review_count, search_term_count, shipment_count, shipping_cost, tax_amount.",
       "error": ""
     },
     {
@@ -220,7 +220,7 @@
       "reproduced": true,
       "sql": "SELECT CAST(o.CreatedOnUtc AS DATE) AS label, SUM(COALESCE(o.OrderTotal, 0)) AS value\nFROM `Order` o\nWHERE 1=1\n  AND o.Deleted = 0\nGROUP BY CAST(o.CreatedOnUtc AS DATE)\nORDER BY label asc\nLIMIT 100",
       "params": {},
-      "interpretation": "Total Revenue, broken down by Order Date, for daily.",
+      "interpretation": "Total Revenue, broken down by Order Date.",
       "message": "",
       "error": ""
     }
