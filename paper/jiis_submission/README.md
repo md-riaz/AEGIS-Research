@@ -12,7 +12,9 @@ Official guidance checked: https://link.springer.com/journal/10844/submission-gu
 - `references.bib` - BibTeX references for the manuscript.
 - `fig*.png` - figure assets placed beside `main.tex` for submission-system compatibility.
 - `sn-jnl.cls`, `sn-basic.bst`, `sn-apacite.bst`, `sn-mathphys-num.bst` - Springer Nature template/style files.
-- `AEGIS_JIIS_Manuscript.md` - Markdown source snapshot used to generate the LaTeX package.
+- `ESM_1.pdf` - Online Resource 1 (Electronic Supplementary Material): Appendices A-C. Uploaded as a supplementary file, not as part of the main manuscript.
+- `ESM_1.tex` - LaTeX source for the supplement.
+- `AEGIS_JIIS_Manuscript.md` - Markdown source snapshot used to generate the LaTeX package (full text, appendices included).
 
 ## Build
 

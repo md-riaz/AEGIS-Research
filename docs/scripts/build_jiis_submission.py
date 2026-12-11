@@ -881,7 +881,9 @@ def main() -> None:
             - `references.bib` - BibTeX references for the manuscript.
             - `fig*.png` - figure assets placed beside `main.tex` for submission-system compatibility.
             - `sn-jnl.cls`, `sn-basic.bst`, `sn-apacite.bst`, `sn-mathphys-num.bst` - Springer Nature template/style files.
-            - `AEGIS_JIIS_Manuscript.md` - Markdown source snapshot used to generate the LaTeX package.
+            - `ESM_1.pdf` - Online Resource 1 (Electronic Supplementary Material): Appendices A-C. Uploaded as a supplementary file, not as part of the main manuscript.
+            - `ESM_1.tex` - LaTeX source for the supplement.
+            - `AEGIS_JIIS_Manuscript.md` - Markdown source snapshot used to generate the LaTeX package (full text, appendices included).
 
             ## Build
 
@@ -916,6 +918,8 @@ def main() -> None:
             - Figures are included as separate image files next to `main.tex`.
             - Springer Nature LaTeX style files are included beside the manuscript source.
             - Declarations section is included.
+            - Abstract is within the 150-250 word journal limit.
+            - Appendices A-C are supplied as Online Resource 1 (`ESM_1.pdf`), cited in the main text and in a Supplementary Information statement.
             - The Pundra University thesis-book files are not part of this package.
 
             Before submission:

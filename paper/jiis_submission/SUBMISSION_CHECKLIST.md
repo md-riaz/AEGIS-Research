@@ -9,6 +9,8 @@
 - Figures are included as separate image files next to `main.tex`.
 - Springer Nature LaTeX style files are included beside the manuscript source.
 - Declarations section is included.
+- Abstract is within the 150-250 word journal limit.
+- Appendices A-C are supplied as Online Resource 1 (`ESM_1.pdf`), cited in the main text and in a Supplementary Information statement.
 - The Pundra University thesis-book files are not part of this package.
 
 Before submission:
