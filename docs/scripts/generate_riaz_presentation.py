@@ -1501,7 +1501,7 @@ def create_presentation():
          _metric(live, "supported_execution_validity"),
          _metric(base, "supported_execution_validity")],
         ["Out-of-scope questions answered anyway",
-         "3/75 (4.0%)", _metric(base, "boundary_false_answer_rate")],
+         "0/75 (0%)", _metric(base, "boundary_false_answer_rate")],
         ["Queries containing a forbidden construct",
          "0 — the compiler cannot emit one", _metric(base, "unsafe_sql")],
     ]
@@ -1594,8 +1594,8 @@ def create_presentation():
         s,
         "- Correctness at scale is measured on the 20 reports, not on all 425 supported questions. For those I show the SQL runs — not that every answer is right.\n"
         "- The seeded catalogue is small: 17 products in 8 categories against 2,500 orders. Order-side reports run at realistic volume, but bestsellers and revenue-by-category agree with nopCommerce over short lists — same compiled SQL, weaker test.\n"
-        "- Three of the 75 boundary questions were not declined: one malformed model reply, and the same carrier-comparison question phrased twice. The model flagged \"DHL\" and \"FedEx\" as unmapped and AEGIS answered by shipping method anyway — by design, because a model-reported gap is evidence, not a verdict. That keeps false refusals low and costs exactly this.\n"
-        "- Five reports differ from the platform's own output in row count or label column. No report differs in value.\n"
+        "- All 75 boundary questions were declined (64 rejected, 11 clarified) and none answered. The cost is on the supported side: four of 425 supported questions did not answer — two low-stock requests where the model put a dimension in the metric slot, and two refund breakdowns returned as clarifications because \"refunds\" is ambiguous. Correct refusals, but ones a cleaner intent would answer.\n"
+        "- Five of the 20 reports differ from the platform's output: two in row count, two in the label column, and one not produced at all. No report differs in value.\n"
         "- Other SQL dialects require compiler extensions.",
         Inches(1.0), Inches(1.5), Inches(11.3), Inches(5.2), font_size=15)
 
