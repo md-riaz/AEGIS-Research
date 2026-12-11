@@ -774,9 +774,9 @@ Yeah, that's a fair point — this is the *accuracy* problem, which is separate 
 
 ---
 
-**Q: Why use Llama 3 as the default model rather than GPT-4?**
+**Q: Which model does AEGIS use, and does the choice matter?**
 
-Three reasons: cost, accessibility, and reproducibility. Llama 3 is open-weights and free through Groq's free tier, so AEGIS is deployable without an OpenAI account or billing. The vocabulary injection approach is also model-agnostic — the LLM's only job is to map natural language to known IDs from the system prompt, so even a smaller model handles this constrained classification task well. AEGIS uses `OpenAICompatibleProvider` (the official openai SDK), which supports any endpoint that speaks `/v1/chat/completions`. Just set `LLM_BASE_URL` and `LLM_API_KEY` in `.env` to use GPT-4, Claude, OpenRouter, a local Ollama instance, or any other provider — no code changes needed.
+The evaluation in this repository was run with `gpt-5.6-luna` through an OpenAI-compatible gateway, but the model is not load-bearing. The LLM's only job is to map natural language to known IDs from the system prompt — a constrained classification task — so the architecture is deliberately model-agnostic. AEGIS uses `OpenAICompatibleProvider` (the official openai SDK), which supports any endpoint that speaks `/v1/chat/completions`. Set `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL` in `.env` to use a hosted model, an open-weights model through Groq or OpenRouter, or a local Ollama instance — no code changes needed. Because the model never writes SQL, a weaker or cheaper model only lowers intent-extraction quality; it cannot produce an unsafe query.
 
 ---
 
