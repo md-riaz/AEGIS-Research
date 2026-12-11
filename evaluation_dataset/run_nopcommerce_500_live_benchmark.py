@@ -134,6 +134,7 @@ async def main() -> int:
                 "expected_intent": item.get("intent", {}),
                 "intent_exact": False,
                 "resolution_outcome": "",
+                "unmapped_concepts": [],
                 "expected_behavior_ok": False,
                 "compiled": False,
                 "executed": False,
@@ -163,6 +164,8 @@ async def main() -> int:
                 with stopwatch(row, "resolve_ms"):
                     resolution = mapper.resolve(parsed, item["prompt"])
                 row["resolution_outcome"] = resolution.outcome.value
+                coverage = getattr(resolution, "coverage", None)
+                row["unmapped_concepts"] = list(getattr(coverage, "unmapped_concepts", []) or [])
                 row["message"] = resolution.message or ""
 
                 if item["expected_outcome"] == "reject":
@@ -207,6 +210,9 @@ def write_summary(path: Path, name: str, results: list[dict[str, Any]]) -> None:
         "supported_answer_rate": {"n": sum(1 for r in supported if r["expected_behavior_ok"]), "of": len(supported)},
         "supported_execution_validity": {"n": sum(1 for r in supported if r["executed"]), "of": len(supported)},
         "boundary_rejection_accuracy": {"n": sum(1 for r in boundary if r["expected_behavior_ok"]), "of": len(boundary)},
+        "silent_substitution": {"n": sum(1 for r in results if r["resolution_outcome"] == "answer" and r.get("unmapped_concepts")), "of": len(results)},
+        "boundary_rejected": {"n": sum(1 for r in boundary if r["resolution_outcome"] == "reject"), "of": len(boundary)},
+        "boundary_clarified": {"n": sum(1 for r in boundary if r["resolution_outcome"] == "clarify"), "of": len(boundary)},
     }
     for metric in metrics.values():
         metric["value"] = pct(metric["n"], metric["of"])
