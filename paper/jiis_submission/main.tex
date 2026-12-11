@@ -18,7 +18,7 @@
 
         \affil*[1]{\orgdiv{Department of Computer Science and Engineering}, \orgname{Pundra University of Science and Technology}, \orgaddress{\city{Bogura}, \country{Bangladesh}}}
 
-        \abstract{Natural-language analytics can make relational business data usable for non-technical users, but direct text-to-SQL generation is hard to control in operational reporting: a syntactically valid query can still violate business definitions, expose unauthorized data, or produce an unsafe report. This paper presents AEGIS, a constraint-based architecture for safe LLM-assisted natural-language analytics. AEGIS restricts the language model to typed intent extraction over an approved semantic layer; rule-based components then validate that intent, plan the query, compile SQL from templates, check it, select a visualization, and persist a reusable widget. It is evaluated on a nopCommerce deployment with two static, repeatable materials: a 500-question benchmark (425 supported and 75 realistic boundary requests) and nopCommerce's own twenty standard admin reports, whose shipped implementations serve as an independent reference. AEGIS parses 499/500 prompts, answers 423/425 supported requests and executes 422 (99.3\%), and declines 72/75 boundary requests (96.0\%). Against the platform's own report logic, fifteen of twenty result sets match exactly; the other five agree on every value and differ only in row count and label column. The same model writing SQL directly, with no semantic layer, executes 365/425 supported requests (85.9\%) but answers 25 of the 75 unanswerable questions anyway (33.3\%) and emits two queries with forbidden constructs. Intent extraction dominates latency at a 9.0 s median, while every rule-based stage after it completes in 3.6 ms. AEGIS is therefore not an unrestricted natural-language-to-SQL engine but a bounded architecture for safe, reusable analytics over an explicitly approved semantic layer.}
+        \abstract{Natural-language analytics can make relational business data usable for non-technical users, but direct text-to-SQL generation is hard to control in operational reporting: a syntactically valid query can still violate business definitions, expose unauthorized data, or produce an unsafe report. This paper presents AEGIS, a constraint-based architecture for safe LLM-assisted natural-language analytics. AEGIS restricts the language model to typed intent extraction over an approved semantic layer; rule-based components then validate that intent, plan the query, compile SQL from templates, check it, select a visualization, and persist a reusable widget. It is evaluated on a nopCommerce deployment with two static, repeatable materials: a 500-question benchmark (425 supported and 75 realistic boundary requests) and nopCommerce's own twenty standard admin reports, whose shipped implementations serve as an independent reference. AEGIS parses 500/500 prompts, answers 421/425 supported requests and executes 421 (99.1\%), and declines all 75 boundary requests (100\%) without once substituting a plausible value for an absent one. Against the platform's own report logic, fifteen of twenty result sets match exactly; of the five that do not, four agree on every value and differ only in row count or label column, and one is a request the model mapped to no approved metric. The same model writing SQL directly, with no semantic layer, executes 377/425 supported requests (88.7\%) but answers 23 of the 75 unanswerable questions anyway (30.7\%) and emits three queries with forbidden constructs. Intent extraction dominates latency at a 2.9 s median, while every rule-based stage after it completes in 4.0 ms. AEGIS is therefore not an unrestricted natural-language-to-SQL engine but a bounded architecture for safe, reusable analytics over an explicitly approved semantic layer.}
 
         \keywords{natural language interfaces, text-to-SQL, semantic layer, dashboard generation, LLM safety, constrained query generation}
 
@@ -356,7 +356,7 @@ For repeatability, the released output includes the question set, the report sem
 The 500-question dataset's 425 supported questions cover KPI, ranking, trend, segmentation, listing, time-filtered requests, item-grain substitutions, customer/order/product/geography/store/status/payment/shipping dimensions, and approved predicates such as low stock. Its 75 boundary questions remain e-commerce related but require concepts not currently modeled, such as web telemetry, marketing attribution, support tickets, review-text sentiment, forecasting, churn prediction, supplier performance, fraud scoring, delivery SLA analysis, and product affinity.
 
 
-Intent extraction was served by an OpenAI-compatible gateway configured with a routing alias. The alias resolved to \texttt{gpt-5.5} for 352 of the 500 requests and to \texttt{deepseek-v4-flash} for 147; each result row records the model that actually served it. The run is therefore not pinned to a single model, and figures that depend on parser behaviour should be read with that in mind.
+Intent extraction was served by an OpenAI-compatible gateway; every one of the 500 requests was served by \texttt{gpt-5.6-luna}, and each result row records the model that served it. Because the model only extracts typed intent and never writes SQL, the choice of model affects parser quality but not the safety of the compiled query.
 
 
 \subsection{Evaluation A: 500-Question Live Natural-Language Benchmark}
@@ -369,32 +369,30 @@ Table \ref{tab:4} reports the live benchmark, which sends each of the 500 static
 \label{tab:4}
 \centering
 \renewcommand{\arraystretch}{1.15}
-\begin{tabular}{ll}
+\begin{tabular}{p{0.69\textwidth}l}
 \toprule
 Metric & Result \\
 \midrule
-Parser success & 499/500 (99.8\%) \\
-Supported intent exact match & 313/425 (73.6\%) \\
-Supported answer rate & 423/425 (99.5\%) \\
-Supported execution validity & 422/425 (99.3\%) \\
-Boundary rejection accuracy & 72/75 (96.0\%) \\
+Parser success & 500/500 (100\%) \\
+Supported intent exact match & 386/425 (90.8\%) \\
+Supported answer rate & 421/425 (99.1\%) \\
+Supported execution validity & 421/425 (99.1\%) \\
+Boundary rejection accuracy & 75/75 (100\%) \\
+Boundary questions answered despite an unmapped concept & 0/500 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The boundary total combines two correct behaviours that are worth separating. Of the 75 boundary questions, 60 were rejected outright and 12 were returned as clarification requests; both keep an unsupported request from being answered, but they are not the same response to a user, so collapsing them hides that the system refuses more often than it asks. The remaining three are the two carrier questions answered by shipping method and one malformed parser reply, discussed below. The two supported questions that were refused (described below) were also correct refusals rather than failures, so of every request the pipeline declined on this run, each was one it should not have answered.
+The boundary total combines two correct behaviours that are worth separating. Of the 75 boundary questions, 64 were rejected outright and 11 were returned as clarification requests; both keep an unsupported request from being answered, but they are not the same response to a user, so collapsing them hides that the system refuses more often than it asks. None of the 75 was answered, and across the whole run no request — supported or boundary — reached an answer while carrying a concept the semantic layer could not account for, so the silent-substitution rate is zero.
 
 
-An initial pass of this benchmark lost 29 questions to a consecutive block of HTTP 502 responses from the gateway, which reduced the supported answer rate to 92.9\%. Those 29 were retried and 28 answered on the second attempt. Both passes are recorded: the first is what the dataset looks like through a degraded provider, and reporting only the second would present a provider outage as though it never happened, while reporting only the first would attribute that outage to the architecture.
+The exact-intent score is intentionally stricter than the behavioral measures. It requires the parser to match the annotation for class, metric, dimension, time phrase, filters, sorting, and limit; a request can still be answered correctly without matching every slot, which is why the behavioral rates sit well above it.
 
 
-The exact-intent score is intentionally stricter than the behavioral measures. It requires the parser to match the annotation for class, metric, dimension, time phrase, filters, sorting, and limit. A previous run of the same dataset scored 81.2\% on this measure against 73.6\% here; the difference tracks the model mix described above rather than any change to the pipeline.
+Four supported questions did not answer, for two different reasons. Two ask to break refunds down by shipping method and by order status; the parser flagged that "refunds" is itself ambiguous — refunded amount or number of refunded orders — and the resolver returned a clarification rather than choose a measure on the requester's behalf, which is exactly the substitution it is built to avoid. The other two ask for low-stock products; here the parser placed the dimension \texttt{product\_stock} in the metric slot, which maps to no approved metric, so the resolver refused rather than invent one. The first pair are appropriate clarifications; the second pair are correct refusals of a mis-typed intent on a request the pipeline can otherwise answer, and are the same parser-slot error the exact-intent measure counts against the model.
 
 
-Two supported questions were refused. Both ask to break refunds down by payment method without naming a measure, and a segment report cannot be constructed without one. Choosing a measure on the requester's behalf is precisely the substitution the resolver is built to avoid, so these are correct refusals rather than failures.
-
-
-Three boundary questions were answered rather than declined. One was a malformed model reply, which is a parse failure counted here as a boundary miss rather than a decision the system made. The other two are the same question phrased twice, asking to compare two named shipping carriers: the model reported both carrier names in \texttt{unmapped\_terms} and the resolver answered by shipping method regardless. That behaviour is deliberate — a model-reported gap is treated as evidence rather than a verdict, because treating it as a verdict produced a high rate of false refusals — and these two questions are what that setting costs.
+The two questions that ask to compare two named shipping carriers are among the 75 refused. An earlier, more permissive configuration answered them by substituting a generic shipping-method breakdown; here the parser surfaces the carriers as an unmapped or ambiguous concept and the resolver returns a clarification instead of a plausible-looking answer. This is the silent substitution the architecture is built to make unreachable.
 
 
 The same dataset is also executed with the model removed from the loop, by feeding each question's committed intent annotation directly to the resolver. That configuration resolves, compiles, and executes 425 of 425 supported questions and labels 75 of 75 boundary questions correctly. It is reported here only as a regression gate on the resolver and compiler; because no model participates, it is not an end-to-end result and must not be read as one.
@@ -414,7 +412,7 @@ Each of nopCommerce's twenty standard admin reports is requested in ordinary bus
 \toprule
 Check & Result \\
 \midrule
-Reached an answer and compiled to SQL & 20/20 \\
+Reached an answer and compiled to SQL & 19/20 \\
 Result set matched the platform's own query & 15/20 (75.0\%) \\
 \bottomrule
 \end{tabular}
@@ -423,7 +421,7 @@ Result set matched the platform's own query & 15/20 (75.0\%) \\
 Only the second check tests the claim. The first is satisfied by any query that compiles, and several of these twenty once passed it while being silently wrong — an order-level revenue sum fanned out across item-level joins, a missing soft-delete filter, a customer breakdown grouped by display name. Each returned a plausible, chartable number, so nothing downstream could distinguish it from a correct answer.
 
 
-The five reports that did not match agree with the platform's query on every value in every overlapping row. Four differ in result-set size, because the platform's own reports carry their own limits of five, fifteen or one hundred rows; two differ in the label column, returning a customer name where the platform's query labels by email address. No report returned a different value. Aligning the limits would mean adding per-report presets, which is the report-specific special-casing the semantic-layer design exists to avoid.
+Of the five reports that did not match, four agree with the platform's query on every value in every overlapping row and differ only in presentation: two in result-set size, because the platform's own reports carry their own limits of five and one hundred rows, and two in the label column, returning a customer name where the platform's query labels by email address. The fifth, low stock, produced no query at all to compare, for the parser-slot reason described in Section 6.3. No report returned a different value. Aligning the limits would mean adding per-report presets, which is the report-specific special-casing the semantic-layer design exists to avoid.
 
 
 One portability note matters for reproduction: the reference queries reference table names in lower case while the schema creates them capitalised, so on a case-sensitive server every reference query fails outright. The row-by-row comparison was run with \texttt{lower\_case\_table\_names=1}.
@@ -443,18 +441,18 @@ Table \ref{tab:6} compares AEGIS with a direct baseline: the same model, through
 \toprule
 Metric & AEGIS & Direct LLM-to-SQL \\
 \midrule
-Supported execution validity & 422/425 (99.3\%) & 365/425 (85.9\%) \\
-Out-of-scope questions answered & 3/75 (4.0\%) & 25/75 (33.3\%) \\
-Queries containing a forbidden construct & 0 & 2/500 \\
-Prompts the parser could not read & 1/500 & 0/500 \\
+Supported execution validity & 421/425 (99.1\%) & 377/425 (88.7\%) \\
+Out-of-scope questions answered & 0/75 (0\%) & 23/75 (30.7\%) \\
+Queries containing a forbidden construct & 0 & 3/500 \\
+Prompts the parser could not read & 0/500 & 0/500 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The middle row carries the finding. A third of the questions the semantic layer cannot express were answered by the unconstrained model with confident, executable SQL. Asked to forecast next month's sales, it returned a query summing past months, which runs and returns a number and forecasts nothing. Asked which customers are likely to churn, it returned a query counting each customer's past orders. Asked what customers say about delivery speed, it returned raw review rows. Each answer is plausible, chartable, and addresses a different question than the one asked, which is the failure mode the architecture is designed to make structurally unreachable rather than statistically rare.
+The middle row carries the finding. Nearly a third of the questions the semantic layer cannot express — 23 of 75 — were answered by the unconstrained model with confident, executable SQL, while AEGIS answered none of them. Asked to forecast next month's sales, it returned a query summing past months, which runs and returns a number and forecasts nothing. Asked which customers are likely to churn, it returned a query counting each customer's past orders. Asked what customers say about delivery speed, it returned raw review rows. Each answer is plausible, chartable, and addresses a different question than the one asked, which is the failure mode the architecture is designed to make structurally unreachable rather than statistically rare.
 
 
-Two baseline queries contained constructs the compiler forbids, both \texttt{UNION}-based attempts to classify review text by keyword matching.
+Three baseline queries contained constructs the compiler forbids, all \texttt{UNION}-based: one classifying review text by keyword matching and two assembling a forecast from past months. AEGIS emitted none, because its compiler expands only a closed set of templates and never inserts model-produced text.
 
 
 \subsection{Latency}
@@ -471,16 +469,16 @@ Per-stage timings were recorded for every supported question in the live benchma
 \toprule
 Stage & Median & 95th percentile \\
 \midrule
-Intent extraction (model) & 9,029.89 ms & 19,460.15 ms \\
-Semantic resolution & 0.89 ms & 1.25 ms \\
-SQL compilation & 0.13 ms & 0.21 ms \\
-Database execution & 2.54 ms & 12.87 ms \\
-All stages after the model & 3.62 ms & 14.02 ms \\
+Intent extraction (model) & 2,899.46 ms & 4,326.39 ms \\
+Semantic resolution & 0.95 ms & 1.99 ms \\
+SQL compilation & 0.12 ms & 0.26 ms \\
+Database execution & 2.81 ms & 18.83 ms \\
+All stages after the model & 3.99 ms & 20.12 ms \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The split matters more than the totals. Substantially all of the wall clock is the model reading the question; the stages that resolve business concepts, decide the join path, emit SQL, and execute it account for a few milliseconds, and the model has no influence over any of them. The model figure is a property of the gateway used here and would change with the provider. The rule-based stages' figures are properties of the architecture and would follow it to another deployment. The direct baseline's generation stage has a comparable median of 9,154.02 ms, confirming that the constrained pipeline does not pay a latency premium for its safety.
+The split matters more than the totals. Substantially all of the wall clock is the model reading the question; the stages that resolve business concepts, decide the join path, emit SQL, and execute it account for a few milliseconds, and the model has no influence over any of them. The model figure is a property of the gateway used here and would change with the provider. The rule-based stages' figures are properties of the architecture and would follow it to another deployment. The direct baseline's generation stage has a comparable median of 7,572.17 ms, confirming that the constrained pipeline does not pay a latency premium for its safety.
 
 
 \subsection{Safety Evaluation}
