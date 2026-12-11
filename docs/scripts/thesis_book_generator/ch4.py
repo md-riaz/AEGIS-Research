@@ -97,6 +97,7 @@ def chapter4(doc):
             ["Report oracle source", "nopCommerce source at commit 64bdf2ff (version 5.00.0)"],
             ["Dataset scope", "Orders, customers, products, categories, manufacturers, payments, shipping, refunds, stores, countries, and search terms"],
             ["LLM interface", "OpenAI-compatible /v1/chat/completions API"],
+            ["LLM under test", "gpt-5.6-luna (intent extraction only; the architecture is model-interchangeable and the model carries no SQL-generation authority)"],
             ["Evaluation scope", "Single-domain prototype evaluation over nopCommerce analytics"],
         ],
         col_widths=[1.65, 4.25],

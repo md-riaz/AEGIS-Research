@@ -181,14 +181,14 @@ def chapter7(doc):
     add_para(
         doc,
         "The final evaluation used static nopCommerce datasets rather than an ad hoc "
-        "one-time question set. On the 500-question live benchmark, AEGIS parsed 499 "
-        "of 500 prompts, answered 423 and executed 422 of 425 supported requests, and "
-        "rejected or clarified 72 of 75 realistic boundary requests. Against nopCommerce's "
-        "twenty standard admin reports, every request reached an answer and compiled to "
-        "SQL, and fifteen reproduced the platform's own result set exactly; the other five "
-        "agreed on every value and differed only in row count and label column. The same "
+        "one-time question set. On the 500-question live benchmark, AEGIS parsed 500 "
+        "of 500 prompts, answered 421 and executed 421 of 425 supported requests, and "
+        "rejected or clarified all 75 realistic boundary requests. Against nopCommerce's "
+        "twenty standard admin reports, nineteen of the twenty reached an answer and compiled to "
+        "SQL, and fifteen reproduced the platform's own result set exactly; of the other five, "
+        "four agreed on every value and differed only in row count or label column, and one was not produced. The same "
         "model without the semantic layer, writing SQL directly against the same database, "
-        "executed 365 of 425 supported questions and answered 25 of the 75 questions it "
+        "executed 377 of 425 supported questions and answered 23 of the 75 questions it "
         "should have declined.",
         space_after=12,
     )
