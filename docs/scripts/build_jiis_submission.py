@@ -781,6 +781,10 @@ def make_tex(md: str) -> str:
 
         \textbf{{Author contribution}} Md. Riaz designed the architecture, implemented the prototype, constructed the evaluation datasets, ran the experiments, and wrote the manuscript.
 
+        \bmhead{{Supplementary information}}
+
+        Online Resource 1 (file \texttt{{ESM\_1.pdf}}) contains Appendices A--C: the runtime intent-extraction prompt with the typed intent object (Appendix~A), the semantic-layer object declaration format (Appendix~B), and the approved-metric definitions with their compiled SQL expressions (Appendix~C).
+
         \bibliography{{references}}
 
         \end{{document}}
@@ -816,17 +820,24 @@ def make_esm_tex(appendix_md: str) -> str:
         \setcounter{{table}}{{8}}
         \renewcommand{{\thetable}}{{\arabic{{table}}}}
 
-        \title{{Electronic Supplementary Material\\AEGIS: A Constraint-Based Architecture for Safe LLM-Assisted Natural Language Analytics}}
-        \author{{Md. Riaz}}
-        \date{{}}
+        \title{{Online Resource 1 --- Electronic Supplementary Material\\[4pt]
+        \large AEGIS: A Constraint-Based Architecture for Safe LLM-Assisted Natural Language Analytics}}
+        \author{{Md. Riaz\\
+        Department of Computer Science and Engineering,\\
+        Pundra University of Science and Technology, Bogura, Bangladesh\\
+        Corresponding author: \texttt{{mdriaz.wd@gmail.com}}}}
+        \date{{Submitted to the Journal of Intelligent Information Systems}}
 
         \begin{{document}}
         \maketitle
 
-        This supplement contains Appendices A--C of the manuscript: the
-        intent-extraction prompt, the semantic-layer object format, and the
-        approved-metric definitions. Table and section numbering continues from
-        the main paper.
+        This file is Online Resource 1 for the manuscript above. It contains
+        Appendices A--C: the runtime intent-extraction prompt and the typed
+        intent object, the semantic-layer object declaration format, and the
+        approved-metric definitions with their compiled SQL expressions. Table
+        and section numbering continues from the main paper, so Tables 9--11 and
+        the Section~4 references below point to the corresponding items in the
+        main text.
 
         {body}
 
@@ -842,9 +853,9 @@ def main() -> None:
     (OUT_DIR / "AEGIS_JIIS_Manuscript.md").write_text(md, encoding="utf-8", newline="\n")
     (OUT_DIR / "main.tex").write_text(make_tex(main_md), encoding="utf-8", newline="\n")
     if appendix_md:
-        (OUT_DIR / "esm.tex").write_text(make_esm_tex(appendix_md), encoding="utf-8", newline="\n")
-        (OUT_DIR / "AEGIS_JIIS_ESM.md").write_text(
-            "# Electronic Supplementary Material\n\n" + appendix_md + "\n",
+        (OUT_DIR / "ESM_1.tex").write_text(make_esm_tex(appendix_md), encoding="utf-8", newline="\n")
+        (OUT_DIR / "ESM_1.md").write_text(
+            "# Online Resource 1 (Electronic Supplementary Material)\n\n" + appendix_md + "\n",
             encoding="utf-8",
             newline="\n",
         )

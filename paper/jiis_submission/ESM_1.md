@@ -1,4 +1,4 @@
-# Electronic Supplementary Material
+# Online Resource 1 (Electronic Supplementary Material)
 
 ## Appendix A: Intent-Extraction Prompt
 
