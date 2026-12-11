@@ -35,8 +35,9 @@ distinct run modes:
    loop.**
 
 2. **Live end-to-end** — `run_nopcommerce_500_live_benchmark.py`
-   Runs the full pipeline with the live parser (`LLM_BASE_URL`, default Groq
-   `llama-3.1-8b-instant`). This is the real breadth result: the model is in
+   Runs the full pipeline with the live parser against whatever model
+   `LLM_MODEL` names on an OpenAI-compatible `LLM_BASE_URL`; the reported run
+   used `gpt-5.6-luna`. This is the real breadth result: the model is in
    the loop. Each row stores the **full parsed intent** (`model_dump`), the
    resolved model id, the decision, the credible unmapped concepts, the
    compiled SQL, execution result and per-stage latency.
