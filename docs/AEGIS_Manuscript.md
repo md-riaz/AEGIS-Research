@@ -308,7 +308,7 @@ The three evaluations above all run against one schema, so they establish that t
 
 **Portability cost.** Adding WooCommerce required one new semantic-layer module — twelve metrics, thirteen dimensions, and a ten-edge join graph declaring that platform's grains, mandatory reportable-status predicate, and join paths — and a bounded generalization of the compiler. The compiler changes removed six schema-specific literals (the hub table name, the root-preference order, the bridge-side table sets, and the hub-ranking tie-breaker) by reading them from the semantic layer instead of hard-coding nopCommerce's, and lifted the smart-join map to a per-layer definition. No change was made to the intent parser, the resolver, the safety monitor, or the ANSWER / CLARIFY / REJECT outcome model; the nopCommerce path's emitted SQL is byte-identical before and after the generalization. The LLM was not retrained, re-prompted beyond the injected WooCommerce vocabulary, or otherwise adapted. Portability is therefore a declaration-and-template cost paid once per schema, not a change to the architecture or to the model's role.
 
-**Breadth and boundary results.** A thirty-two-question answerable set and a twenty-one-question boundary set were authored over the WooCommerce schema, each answerable question paired with an oracle query written against that platform's analytics tables. Two configurations were run. With the model removed from the loop — committed intent annotations fed straight to the resolver — all thirty-two answerable questions resolved, compiled, executed, and matched their oracle result set, which is the regression gate on the ported resolver and compiler. The end-to-end live run, over the same gateway and model used for the nopCommerce benchmark, is reported in Table [[tab:woo]].
+**Breadth and boundary results.** A thirty-two-question answerable set and a twenty-one-question boundary set were authored over the WooCommerce schema, each answerable question paired with an oracle query written against that platform's analytics tables. Two configurations were run. With the model removed from the loop — committed intent annotations fed straight to the resolver — all thirty-two answerable questions resolved, compiled, executed, and matched their oracle result set, which is the regression gate on the ported resolver and compiler. The end-to-end live run, over the same gateway and model used for the nopCommerce benchmark, is reported in Table [[tab:8]].
 
 | Measure | Result |
 |---|---:|
@@ -334,7 +334,7 @@ The evaluation indicates that AEGIS is most useful for approved analytical repor
 
 ### 7.1 Comparison with Direct LLM-to-SQL
 
-Table [[tab:8]] sets out the structural difference. Direct LLM-to-SQL systems ask the model to generate executable SQL from natural language. This can be flexible, but it leaves safety and semantic correctness dependent on model behavior. AEGIS changes the role of the model. The model extracts intent, while SQL is produced by a rule-based compiler over a semantic layer.
+Table [[tab:9]] sets out the structural difference. Direct LLM-to-SQL systems ask the model to generate executable SQL from natural language. This can be flexible, but it leaves safety and semantic correctness dependent on model behavior. AEGIS changes the role of the model. The model extracts intent, while SQL is produced by a rule-based compiler over a semantic layer.
 
 | Property | Direct LLM-to-SQL | AEGIS |
 |----------|-------------------|-------|
@@ -396,7 +396,7 @@ AEGIS is therefore not an infinite natural-language-to-SQL engine. It is a bound
 
 The language model receives a single system prompt that is built at runtime from the semantic layer. The approved metric IDs, dimension IDs, and named-condition IDs, each with a short description, are pasted into the prompt, so the model maps the user's wording onto identifiers the rest of the pipeline already understands. This is the vocabulary-injection step of Section 4.4. The model is asked to return one typed JSON object and nothing else; it never writes SQL.
 
-The object the model must return is given in Table [[tab:9]].
+The object the model must return is given in Table [[tab:10]].
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -425,7 +425,7 @@ These rules are what turn a model-reported gap into the ANSWER / CLARIFY / REJEC
 
 ## Appendix B: Semantic-Layer Format
 
-Every answerable concept is declared as a typed object in the semantic layer. The three main object types and their fields are listed in Table [[tab:10]]. A metric or dimension names the one SQL expression it stands for and the table that expression reads from; join paths are declared once and reused, so the compiler never infers a join.
+Every answerable concept is declared as a typed object in the semantic layer. The three main object types and their fields are listed in Table [[tab:11]]. A metric or dimension names the one SQL expression it stands for and the table that expression reads from; join paths are declared once and reused, so the compiler never infers a join.
 
 | Object | Field | Purpose |
 |---|---|---|
@@ -443,7 +443,7 @@ Two kinds of predicate are also declared centrally. Mandatory predicates are app
 
 ## Appendix C: Approved Metric Definitions
 
-Table [[tab:11]] lists the approved metrics and the SQL expression each one compiles to, read directly from the semantic-layer source.
+Table [[tab:12]] lists the approved metrics and the SQL expression each one compiles to, read directly from the semantic-layer source.
 
 | Metric ID | Label | SQL expression |
 |---|---|---|

@@ -35,12 +35,12 @@
 The language model receives a single system prompt that is built at runtime from the semantic layer. The approved metric IDs, dimension IDs, and named-condition IDs, each with a short description, are pasted into the prompt, so the model maps the user's wording onto identifiers the rest of the pipeline already understands. This is the vocabulary-injection step of Section 4.4. The model is asked to return one typed JSON object and nothing else; it never writes SQL.
 
 
-The object the model must return is given in Table \ref{tab:9}.
+The object the model must return is given in Table \ref{tab:10}.
 
 
 \begin{table}[t]
 \caption{Typed intent object the language model returns.}
-\label{tab:9}
+\label{tab:10}
 \centering
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{p{0.30\textwidth}lp{0.30\textwidth}}
@@ -79,12 +79,12 @@ These rules are what turn a model-reported gap into the ANSWER / CLARIFY / REJEC
 
 \section{Appendix B: Semantic-Layer Format}
 
-Every answerable concept is declared as a typed object in the semantic layer. The three main object types and their fields are listed in Table \ref{tab:10}. A metric or dimension names the one SQL expression it stands for and the table that expression reads from; join paths are declared once and reused, so the compiler never infers a join.
+Every answerable concept is declared as a typed object in the semantic layer. The three main object types and their fields are listed in Table \ref{tab:11}. A metric or dimension names the one SQL expression it stands for and the table that expression reads from; join paths are declared once and reused, so the compiler never infers a join.
 
 
 \begin{table}[t]
 \caption{Fields of a semantic-layer object declaration.}
-\label{tab:10}
+\label{tab:11}
 \centering
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{lp{0.37\textwidth}p{0.37\textwidth}}
@@ -109,12 +109,12 @@ Two kinds of predicate are also declared centrally. Mandatory predicates are app
 
 \section{Appendix C: Approved Metric Definitions}
 
-Table \ref{tab:11} lists the approved metrics and the SQL expression each one compiles to, read directly from the semantic-layer source.
+Table \ref{tab:12} lists the approved metrics and the SQL expression each one compiles to, read directly from the semantic-layer source.
 
 
 \begin{table}[t]
 \caption{Approved metric definitions and their SQL expressions.}
-\label{tab:11}
+\label{tab:12}
 \centering
 \renewcommand{\arraystretch}{1.15}
 \begin{tabular}{p{0.29\textwidth}lp{0.29\textwidth}}
