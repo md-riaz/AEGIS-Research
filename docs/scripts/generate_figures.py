@@ -157,7 +157,7 @@ def fig_vocab_injection():
                  color='white', fontsize=13, fontweight='bold', pad=10)
 
     components = [
-        ('Semantic\nLayer\n\n15 metrics\n34 dims\n11 joins', 0.5, 2.5, 2.2, 2.8, '#8957e5'),
+        ('Semantic\nLayer\n\n27 metrics\n37 dims\n16 joins', 0.5, 2.5, 2.2, 2.8, '#8957e5'),
         ('Prompt\nBuilder',                                   3.5, 2.5, 2.0, 2.8, '#1f6feb'),
         ('LLM\n(Llama 3.1\n8B Instant)',                     8.5, 2.5, 2.2, 2.8, '#1f6feb'),
         ('Structured\nJSON\nOutput',                         11.5, 2.5, 2.0, 2.8, '#2ea043'),
@@ -185,8 +185,8 @@ def fig_vocab_injection():
 
     badges = [
         ('Zero hallucinated\ncolumn names', 0.8, 0.7, '#2ea043'),
-        ('Approx. 1,100\ntoken overhead', 4.8, 0.7, '#e3b341'),
-        ('96.2% valid SQL\non first attempt', 8.8, 0.7, '#1f6feb'),
+        ('Small bounded\nprompt overhead', 4.8, 0.7, '#e3b341'),
+        ('99.1% of supported\nrequests answered', 8.8, 0.7, '#1f6feb'),
     ]
     for txt, x, y, color in badges:
         box(ax, x, y, 2.8, 1.1, txt, color, fontsize=8.5)
@@ -318,100 +318,56 @@ def fig_widget_lifecycle():
 # ── Fig 8: Evaluation ────────────────────────────────────────────────────────
 
 def fig_evaluation():
-    systems = ['B1: Direct LLM', 'B2: Chain-of-Thought', 'B3: Keyword Match',
-               'AEGIS (ablated)', 'AEGIS (full)']
-    # Values from manuscript 100-query benchmark (Section 6.4)
-    # B1: 5.0% unsafe, 99% validity, 99% coverage (manuscript Table 2)
-    # AEGIS full: 0% unsafe, 100% validity, 100% coverage (manuscript Table 2)
-    # AEGIS ablated: -11.3pp validity, -9pp coverage vs full (Figure 8 caption)
-    unsafe_sql   = [5.0,  3.0,  1.0,  0.0,  0.0]
-    exec_validity= [99.0, 97.0, 66.0, 88.7, 100.0]
-    coverage     = [99.0, 97.0, 55.0, 91.0, 100.0]
+    # Real two-arm comparison from the live 500-question run (manuscript Section 6.5):
+    # the same model through the same gateway, with and without the semantic layer.
+    labels = ['Supported SQL\nexecuted (%)',
+              'Out-of-scope\nanswered (%)',
+              'Queries with a\nforbidden construct']
+    aegis  = [99.1, 0.0, 0.0]
+    direct = [88.7, 30.7, 3.0]   # forbidden count shown as 3 of 500 (0.6%) on the same axis
 
-    x = np.arange(len(systems))
-    w = 0.26
-    colors = ['#f85149', '#2ea043', '#1f6feb']
+    x = np.arange(len(labels))
+    w = 0.36
 
-    fig, ax = plt.subplots(figsize=(13, 6))
+    fig, ax = plt.subplots(figsize=(12, 6))
     fig.patch.set_facecolor('#0d1117')
     ax.set_facecolor('#161b22')
-    ax.set_title('Evaluation Results: 5-System Comparison (n=100 queries)',
+    ax.set_title('AEGIS vs. Direct LLM-to-SQL — same model, same 500 questions',
                  color='white', fontsize=12, fontweight='bold', pad=10)
 
-    b1 = ax.bar(x - w, unsafe_sql,    w, label='Unsafe SQL Rate (%)',    color=colors[0], edgecolor='#0d1117')
-    b2 = ax.bar(x,     exec_validity, w, label='Execution Validity (%)', color=colors[1], edgecolor='#0d1117')
-    b3 = ax.bar(x + w, coverage,      w, label='Coverage (%)',           color=colors[2], edgecolor='#0d1117')
-
-    for bars in (b1, b2, b3):
-        for bar in bars:
-            h = bar.get_height()
-            if h > 0:
-                ax.text(bar.get_x() + bar.get_width()/2, h + 0.5,
-                        f'{h:.1f}', ha='center', va='bottom', fontsize=7,
-                        color='#e6edf3')
-
-    ax.set_xticks(x); ax.set_xticklabels(systems, color='#8b949e', fontsize=9)
-    ax.set_ylabel('Percentage (%)', color='#8b949e')
-    ax.set_ylim(0, 110)
-    ax.tick_params(colors='#8b949e'); ax.spines[:].set_color('#30363d')
-    ax.legend(facecolor='#161b22', labelcolor='#e6edf3', fontsize=9,
-              edgecolor='#30363d')
-    ax.axvline(x=3.5, color='#30363d', linestyle='--', lw=1)
-    ax.text(3.7, 105, 'AEGIS', color='#2ea043', fontsize=9, fontweight='bold')
-    save(fig, 'fig_evaluation.png')
-
-
-# ── Fig 9: Ablation ──────────────────────────────────────────────────────────
-
-def fig_ablation():
-    configs = ['Full AEGIS', '- Safety\nScanner', '- Vocab\nInjection',
-               '- Semantic\nLayer', '- Pattern\nTemplates', '+ Direct SQL', '+ No LLM']
-    # Values from manuscript ablation table (Section 6.6)
-    # Full AEGIS: 100%/100%; -vocab injection: -35.3pp validity (Figure 9 caption)
-    # -semantic layer: -11.3pp validity, -9pp coverage (Figure 8 caption)
-    validity = [100.0, 100.0, 64.7, 88.7, 45.0, 99.0, 12.0]
-    coverage  = [100.0, 100.0, 65.0, 91.0, 43.0, 99.0,  9.0]
-
-    x = np.arange(len(configs))
-    w = 0.35
-
-    fig, ax = plt.subplots(figsize=(13, 6))
-    fig.patch.set_facecolor('#0d1117')
-    ax.set_facecolor('#161b22')
-    ax.set_title('Ablation Study: Component Contributions (n=100 queries)',
-                 color='white', fontsize=12, fontweight='bold', pad=10)
-
-    b1 = ax.bar(x - w/2, validity, w, label='Execution Validity (%)', color='#2ea043', edgecolor='#0d1117')
-    b2 = ax.bar(x + w/2, coverage, w, label='Coverage (%)',           color='#1f6feb', edgecolor='#0d1117')
+    b1 = ax.bar(x - w/2, aegis,  w, label='AEGIS',             color='#2ea043', edgecolor='#0d1117')
+    b2 = ax.bar(x + w/2, direct, w, label='Direct LLM-to-SQL', color='#f85149', edgecolor='#0d1117')
 
     for bars in (b1, b2):
         for bar in bars:
             h = bar.get_height()
-            ax.text(bar.get_x() + bar.get_width()/2, h + 0.5,
-                    f'{h:.1f}', ha='center', va='bottom', fontsize=7.5, color='#e6edf3')
+            ax.text(bar.get_x() + bar.get_width()/2, h + 0.6,
+                    f'{h:.1f}', ha='center', va='bottom', fontsize=8.5,
+                    color='#e6edf3')
 
-    ax.set_xticks(x); ax.set_xticklabels(configs, color='#8b949e', fontsize=8.5)
+    ax.set_xticks(x); ax.set_xticklabels(labels, color='#8b949e', fontsize=9.5)
     ax.set_ylabel('Percentage (%)', color='#8b949e')
     ax.set_ylim(0, 110)
     ax.tick_params(colors='#8b949e'); ax.spines[:].set_color('#30363d')
-    ax.legend(facecolor='#161b22', labelcolor='#e6edf3', fontsize=9, edgecolor='#30363d')
-
-    # annotate the vocab injection drop
-    ax.annotate('−35.3% validity\nwithout vocab injection',
-                xy=(2, 61.3), xytext=(3.5, 85),
-                arrowprops=dict(arrowstyle='->', color='#f85149', lw=1.5),
-                color='#f85149', fontsize=8.5, fontweight='bold')
-    save(fig, 'fig_ablation.png')
+    ax.legend(facecolor='#161b22', labelcolor='#e6edf3', fontsize=10,
+              edgecolor='#30363d')
+    ax.text(0.5, -0.17,
+            'The middle pair is the finding: the unconstrained model answers 30.7% of '
+            'out-of-scope questions; AEGIS answers none. Forbidden-construct bar shows 3 '
+            'of 500 queries (0.6%).',
+            transform=ax.transAxes, ha='center', color='#8b949e', fontsize=8.5,
+            style='italic')
+    save(fig, 'fig_evaluation.png')
 
 
 # ── Fig 10: Latency ──────────────────────────────────────────────────────────
 
 def fig_latency():
-    stages = ['Semantic\nMapping', 'LLM\nAPI Call', 'SQL\nCompile',
-              'Query\nExecute', 'Viz\nSelector', 'Widget\nPersist']
-    # Median (ms) values from manuscript Table 3 (Section 6.8)
-    medians = [12, 1850, 8, 45, 2, 5]
-    colors  = ['#8957e5','#1f6feb','#8957e5','#2ea043','#1f6feb','#2ea043']
+    # Median (ms) per stage from the live benchmark (manuscript Section 6.6).
+    stages  = ['Intent\nextraction\n(model)', 'Semantic\nresolution',
+               'SQL\ncompile', 'Query\nexecute']
+    medians = [2899.46, 0.95, 0.12, 2.81]
+    colors  = ['#1f6feb', '#8957e5', '#8957e5', '#2ea043']
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 6),
                                     gridspec_kw={'width_ratios': [2, 1]})
@@ -426,17 +382,17 @@ def fig_latency():
     ax1.tick_params(colors='#8b949e'); ax1.spines[:].set_color('#30363d')
     for bar, val in zip(bars, medians):
         ax1.text(bar.get_x() + bar.get_width()/2, val * 1.3,
-                 f'{val}ms', ha='center', va='bottom', fontsize=8, color='#e6edf3')
-    ax1.annotate('96% of total\nrequest time',
-                 xy=(2, 1850), xytext=(3.5, 800),
+                 f'{val:g}ms', ha='center', va='bottom', fontsize=8, color='#e6edf3')
+    ax1.annotate('~99.9% of total\nrequest time',
+                 xy=(0, 2899.46), xytext=(1.4, 400),
                  arrowprops=dict(arrowstyle='->', color='#e3b341', lw=1.5),
                  color='#e3b341', fontsize=9, fontweight='bold')
 
-    # pie chart of time breakdown
+    # pie chart of time breakdown (model vs. everything the architecture controls)
     ax2.set_facecolor('#161b22')
-    pie_labels = ['LLM API Call', 'Query Execute', 'Semantic Map', 'Other']
-    pie_vals   = [1850, 45, 12, 15]
-    pie_colors = ['#1f6feb', '#2ea043', '#8957e5', '#8b949e']
+    pie_labels = ['Model (intent\nextraction)', 'Resolve + compile\n+ execute']
+    pie_vals   = [2899.46, 0.95 + 0.12 + 2.81]
+    pie_colors = ['#1f6feb', '#2ea043']
     wedges, texts, autotexts = ax2.pie(
         pie_vals, labels=pie_labels, colors=pie_colors,
         autopct='%1.1f%%', startangle=90,
@@ -498,7 +454,6 @@ if __name__ == '__main__':
     fig_safety_layers()
     fig_widget_lifecycle()
     fig_evaluation()
-    fig_ablation()
     fig_latency()
     fig_failure_analysis()
-    print('Done — 11 figures generated.')
+    print('Done — 9 figures generated.')

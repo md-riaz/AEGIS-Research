@@ -1,4 +1,16 @@
 ====================================================================
+*** SUPERSEDED — HISTORICAL DRAFT, DO NOT QUOTE ***
+====================================================================
+This planning draft predates the working thesis book. The real,
+regenerable thesis is now produced by docs/scripts/thesis_book_generator/
+(main.py -> AEGIS_Thesis_Final_Md_Riaz.docx) and the authoritative source
+is docs/AEGIS_Manuscript.md. Any numbers below that this file itself marks
+[TODO — NEEDS REAL DATA] (e.g. the B1–B4 baseline table, "98%" accuracy,
+"14 person-hours") were placeholders the supervisor flagged as fabricated;
+they have been replaced in the live deliverables with the committed §6
+evaluation results and must not be quoted from here. Kept only for the
+record of what was proposed.
+====================================================================
 AEGIS THESIS BOOK — PROPOSED CONTENT DRAFT (FOR YOUR REVIEW ONLY)
 ====================================================================
 This is a plain-text draft of what the thesis .docx would contain after

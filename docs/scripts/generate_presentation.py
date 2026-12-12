@@ -463,11 +463,11 @@ txb(s, "of things AEGIS can answer — everything else is rejected.",
 
 # 4 component cards
 components = [
-    (TEAL,  "15 Metrics",         "Named SQL aggregate expressions.\nLLM picks an ID — compiler inserts\nthe pre-approved SQL fragment.",
+    (TEAL,  "27 Metrics",         "Named SQL aggregate expressions.\nLLM picks an ID — compiler inserts\nthe pre-approved SQL fragment.",
      "revenue, order_count,\navg_order_value, item_quantity,\nprofit, shipment_count…"),
-    (NAVY,  "34 Dimensions",      "Grouping & filtering axes.\nCovers time, geography, product,\ncustomer, order status, shipment.",
+    (NAVY,  "37 Dimensions",      "Grouping & filtering axes.\nCovers time, geography, product,\ncustomer, order status, shipment.",
      "order_month, category_name,\ncustomer_email, order_status,\nbilling_city, store_name…"),
-    (GOLD,  "11 JOIN Paths",      "Pre-approved ON clauses.\nCompiler runs BFS to find the\nminimal join path automatically.",
+    (GOLD,  "16 JOIN Paths",      "Pre-approved ON clauses.\nCompiler runs BFS to find the\nminimal join path automatically.",
      "Order→Customer→Address\nOrder→OrderItem→Product\nProduct→Category…"),
     (TEAL,  "Vocabulary Injection","All metric+dimension labels\ninjected into LLM system prompt.\nSYNONYMS = {} intentionally.",
      "~1,100 tokens of approved\nvocabulary. LLM maps 'sales'\nto 'revenue' at inference time."),
@@ -489,11 +489,11 @@ for i, (clr, title, desc, example) in enumerate(components):
         Inches(2.55), Inches(1.3), size=11, color=MID, italic=True)
 
 # ═══════════════════════════════════════════════════════════════════
-# SLIDE 8 — 15 METRICS DEEP DIVE
+# SLIDE 8 — 27 METRICS DEEP DIVE
 # ═══════════════════════════════════════════════════════════════════
 s = prs.slides.add_slide(blank_layout)
 slide_bg(s)
-header_bar(s, "Semantic Layer — 15 Metrics",
+header_bar(s, "Semantic Layer — 27 Metrics",
            "Every aggregate SQL expression is a fixed, pre-approved constant — the LLM only picks the ID")
 footer(s)
 
@@ -531,15 +531,15 @@ for i, (mid, sql) in enumerate(metrics):
         col_w - Inches(0.28), Inches(0.48), size=9.5, color=MID, italic=True)
 
 # ═══════════════════════════════════════════════════════════════════
-# SLIDE 9 — 34 DIMENSIONS & BFS JOINS
+# SLIDE 9 — 37 DIMENSIONS & BFS JOINS
 # ═══════════════════════════════════════════════════════════════════
 s = prs.slides.add_slide(blank_layout)
 slide_bg(s)
-header_bar(s, "Semantic Layer — 34 Dimensions & BFS Join Resolution")
+header_bar(s, "Semantic Layer — 37 Dimensions & BFS Join Resolution")
 footer(s)
 
 # Left: dimension categories
-txb(s, "34 Dimensions by Category",
+txb(s, "37 Dimensions by Category",
     Inches(0.35), Inches(1.45), Inches(6.1), Inches(0.4),
     size=17, bold=True, color=NAVY)
 
@@ -672,7 +672,7 @@ txb(s, "How it works",
 
 steps = [
     ("1", TEAL,  "Approved vocabulary embedded in system prompt",
-                 "All 15 metric labels + 34 dimension labels (~1,100 tokens)\nare injected into the LLM's system prompt at every request."),
+                 "All 27 metric labels + 37 dimension labels (~1,100 tokens)\nare injected into the LLM's system prompt at every request."),
     ("2", GOLD,  "LLM performs fuzzy matching at inference time",
                  '"Show me sales by product line" → LLM maps:\n  sales  →  revenue\n  product line  →  category_name'),
     ("3", GREENOK,"Output is a validated IntentObject — no SQL",
@@ -997,10 +997,10 @@ txb(s, "Results",
     size=15, bold=True, color=WHITE)
 
 result_metrics = [
-    ("98.0%",  "Intent Accuracy",      GREENOK),
-    ("0%",     "Unsafe SQL Queries",   GREENOK),
-    ("14 hrs", "Semantic Layer Build", TEAL),
-    ("0",      "Pipeline Code Changes",TEAL),
+    ("32/32",  "Answerable Matched",      GREENOK),
+    ("21/21",  "Boundary Refused",        GREENOK),
+    ("1",      "New Semantic Module",     TEAL),
+    ("0",      "Parser / Safety Changes", TEAL),
 ]
 for i, (val, label, clr) in enumerate(result_metrics):
     x = Inches(7.2) + (i % 2) * Inches(2.95)
@@ -1012,8 +1012,8 @@ for i, (val, label, clr) in enumerate(result_metrics):
         size=12.5, color=DARK, align=PP_ALIGN.CENTER)
 
 txb(s, "Conclusion: AEGIS is a reusable architecture, not a one-schema prototype.\n"
-       "Any e-commerce schema can be onboarded by writing a new semantic layer —\n"
-       "no retraining, no pipeline changes, no LLM reconfiguration.",
+       "A second schema (WooCommerce) was onboarded with one new semantic-layer module\n"
+       "and a bounded compiler generalization — parser, safety layer and LLM unchanged.",
     Inches(7.2), Inches(5.7), Inches(5.65), Inches(0.9),
     size=12.5, color=DARK, italic=True)
 
@@ -1037,11 +1037,11 @@ contribs = [
     (TEAL,    "Safety-by-Design Architecture",
               "First NL2SQL system that makes SQL injection structurally impossible by separating the AI layer from the SQL generation layer."),
     (NAVY,    "Semantic Layer with Vocabulary Injection",
-              "Closed vocabulary of 15 metrics, 34 dimensions, 11 join paths — with dynamic vocabulary injection replacing static synonym dictionaries."),
+              "Closed vocabulary of 27 metrics, 37 dimensions, 16 join paths — with dynamic vocabulary injection replacing static synonym dictionaries."),
     (GOLD,    "Persistent Widget Engine",
-              "Turns one-off query results into refreshable dashboard widgets with SHA-256 deduplication and scheduled refresh (61% recurring)."),
-    (GREENOK, "Formal Safety Proof + Empirical Validation",
-              "Mathematical proof that injection is impossible, validated empirically with 0% unsafe SQL across 100 benchmark queries."),
+              "Turns one-off query results into refreshable dashboard widgets with SHA-256 deduplication and scheduled refresh."),
+    (GREENOK, "Structural Safety + Empirical Validation",
+              "The compiler cannot emit model-authored SQL; validated empirically with 0 unsafe queries across the 500-question benchmark, against 3 in the direct-LLM baseline."),
 ]
 for i, (clr, title, desc) in enumerate(contribs):
     row, col = divmod(i, 2)
@@ -1126,11 +1126,11 @@ add_rect(s, Inches(6.6), Inches(2.05), Inches(0.06), Inches(4.65), fill=LIGHTGRA
 # Effort table at bottom
 add_rect(s, Inches(0.35), Inches(6.72), Inches(12.6), Inches(0.5), fill=LIGHTBG, border=TEAL)
 effort_cols = [
-    ("Schema analysis", "2–3 hrs"),
-    ("Metrics (SQL expressions)", "2–3 hrs"),
-    ("Dimensions + join paths", "4–5 hrs"),
-    ("Test & iterate", "2 hrs"),
-    ("Total", "~14 hrs"),
+    ("Metrics", "12"),
+    ("Dimensions", "13"),
+    ("Join paths", "10"),
+    ("Study 2 (answer / boundary)", "32/32 · 21/21"),
+    ("Pipeline change", "1 module"),
 ]
 col_w = Inches(2.52)
 for i, (label, time) in enumerate(effort_cols):
@@ -1162,10 +1162,10 @@ txb(s, "Questions & Discussion",
     size=26, color=TEALLIGHT, align=PP_ALIGN.CENTER, font="Calibri Light")
 
 summary_pts = [
-    "0% SQL injection — structural guarantee, not a detection heuristic",
-    "100% execution validity — every query correct on first attempt",
-    "98% accuracy on unseen schema (WooCommerce) — generalizable architecture",
-    "14 person-hours to port to a new schema — practical for real deployment",
+    "0 unsafe queries — structural guarantee, not a detection heuristic (3 in the direct-LLM baseline)",
+    "99.1% of supported requests answered and executed on the 500-question benchmark",
+    "32/32 answerable matched, 21/21 boundary refused on a second schema (WooCommerce)",
+    "One new semantic-layer module to port to a new schema — parser and safety unchanged",
 ]
 for i, pt in enumerate(summary_pts):
     y = Inches(3.65) + i * Inches(0.68)
