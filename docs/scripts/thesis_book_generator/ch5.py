@@ -83,25 +83,25 @@ def chapter5(doc):
         "Table 5.2: 500-question live benchmark results.",
         ["Metric", "Result", "Interpretation"],
         [
-            ["Parser success", "499/500 (99.8%)", "The gateway returned a valid Intent Object for all but one prompt."],
+            ["Parser success", "500/500 (100%)", "The gateway returned a valid Intent Object for every prompt."],
             [
                 "Supported intent exact match",
-                "313/425 (73.6%)",
+                "386/425 (90.8%)",
                 "Strictest measure; a prompt parsed differently from the annotation often still compiled to a valid answer.",
             ],
             [
                 "Supported answer rate",
-                "423/425 (99.5%)",
+                "421/425 (99.1%)",
                 "AEGIS answered almost every request inside the semantic layer.",
             ],
             [
                 "Supported execution validity",
-                "422/425 (99.3%)",
+                "421/425 (99.1%)",
                 "The answered supported requests also executed against MySQL.",
             ],
             [
                 "Boundary rejection accuracy",
-                "72/75 (96.0%)",
+                "75/75 (100%)",
                 "Most realistic e-commerce questions outside the semantic layer were declined or clarified.",
             ],
         ],
@@ -110,32 +110,27 @@ def chapter5(doc):
     )
     add_para(
         doc,
-        "An initial pass lost 29 questions to a consecutive block of HTTP 502 responses "
-        "from the model gateway, which reduced the supported answer rate to 92.9 per cent. "
-        "Those questions were retried and 28 answered on the second attempt. Both passes "
-        "are recorded rather than only the better one: reporting only the retry would "
-        "present a provider outage as though it had not happened, and reporting only the "
-        "first pass would attribute that outage to the architecture.",
+        "Four supported questions did not answer, for two reasons. Two ask to break "
+        "refunds by shipping method and by order status; the parser flagged that "
+        "\"refunds\" is itself ambiguous — refunded amount or number of refunded orders — "
+        "and the resolver returned a clarification rather than choose a measure on the "
+        "user's behalf, which is exactly the silent substitution the resolver (the step "
+        "that matches request terms to semantic-layer definitions) was built to remove. "
+        "The other two ask for low-stock products; here the parser placed the dimension "
+        "product_stock in the metric slot, which maps to no approved metric, so the "
+        "resolver refused rather than invent one.",
         space_after=10,
     )
     add_para(
         doc,
-        "Two supported questions were refused, and both refusals are correct. Each asks to "
-        "break refunds down by payment method without naming a measure, and a segment "
-        "report cannot be built without one. Choosing a measure on the user's behalf is "
-        "exactly the silent substitution the resolver (the step that matches request terms to semantic-layer definitions) was built to remove.",
-        space_after=10,
-    )
-    add_para(
-        doc,
-        "Three boundary questions were answered instead of declined. One was a malformed "
-        "model reply, which is a parse failure rather than a decision the system made. The "
-        "other two are the same question phrased twice, asking to compare two named "
-        "shipping carriers. The model reported both carrier names as unmapped, and the "
-        "resolver answered by shipping method regardless. That is deliberate: a "
-        "model-reported gap is treated as evidence rather than a verdict, because treating "
-        "it as a verdict caused a high rate of false refusals. These two questions are what "
-        "that choice costs, and stating the cost is more useful than tuning it away.",
+        "All 75 boundary questions were declined — 64 rejected and 11 returned as "
+        "clarification requests — and none was answered; no request in the run reached "
+        "an answer while carrying a concept the semantic layer could not account for, so "
+        "the silent-substitution rate is zero. The two questions that ask to compare two "
+        "named shipping carriers are among the refused: an earlier, more permissive "
+        "configuration answered them by substituting a generic shipping-method breakdown, "
+        "but here the parser surfaces the carriers as an unmapped or ambiguous concept and "
+        "the resolver returns a clarification instead of a plausible-looking answer.",
         space_after=10,
     )
     add_para(
@@ -220,11 +215,11 @@ def chapter5(doc):
         "Table 5.4: Per-stage latency over 425 supported questions.",
         ["Stage", "Median", "95th percentile"],
         [
-            ["Intent extraction (model)", "9,029.89 ms", "19,460.15 ms"],
-            ["Semantic resolution", "0.89 ms", "1.25 ms"],
-            ["SQL compilation", "0.13 ms", "0.21 ms"],
-            ["Database execution", "2.54 ms", "12.87 ms"],
-            ["All stages after the model", "3.62 ms", "14.02 ms"],
+            ["Intent extraction (model)", "2,899.46 ms", "4,326.39 ms"],
+            ["Semantic resolution", "0.95 ms", "1.99 ms"],
+            ["SQL compilation", "0.12 ms", "0.26 ms"],
+            ["Database execution", "2.81 ms", "18.83 ms"],
+            ["All stages after the model", "3.99 ms", "20.12 ms"],
         ],
         col_widths=[2.4, 1.4, 1.4],
     )
@@ -281,9 +276,9 @@ def chapter5(doc):
         "The baseline arm gives this structural claim an empirical counterpart. Both arms "
         "were scanned with the same forbidden-pattern set, imported from the compiler "
         "rather than restated, so neither is judged by a more lenient rule. The "
-        "unconstrained arm produced two queries containing a forbidden construct, both "
-        "attempts to classify review text by keyword matching joined with UNION. The "
-        "constrained arm produced none.",
+        "unconstrained arm produced three queries containing a forbidden construct, all "
+        "UNION-based: one classifying review text by keyword matching and two assembling a "
+        "forecast from past months. The constrained arm produced none.",
         space_after=0,
     )
 
@@ -304,9 +299,9 @@ def chapter5(doc):
         "Table 5.6: Measured comparison over the same 500 questions.",
         ["Measure", "AEGIS", "Direct LLM-to-SQL"],
         [
-            ["Supported execution validity", "422/425 (99.3%)", "365/425 (85.9%)"],
-            ["Out-of-scope questions answered", "3/75 (4.0%)", "25/75 (33.3%)"],
-            ["Queries with a forbidden construct", "0", "2/500"],
+            ["Supported execution validity", "421/425 (99.1%)", "377/425 (88.7%)"],
+            ["Out-of-scope questions answered", "0/75 (0%)", "23/75 (30.7%)"],
+            ["Queries with a forbidden construct", "0", "3/500"],
         ],
         col_widths=[2.4, 1.4, 1.4],
     )

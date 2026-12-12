@@ -7,36 +7,36 @@
       "report": "Sales summary by month",
       "compare_mode": "ordered_rows",
       "source": "src/Libraries/Nop.Services/Orders/OrderReportService.cs, SalesSummaryReportAsync, lines 481-613",
-      "aegis_rows": 12,
-      "oracle_rows": 12,
+      "aegis_rows": 13,
+      "oracle_rows": 13,
       "match": true,
       "problems": [],
       "aegis_preview": [
         {
-          "label": "2025-09",
-          "value": "74056960.0000"
+          "label": "2025-12",
+          "value": "39077930.0000"
         },
         {
-          "label": "2025-10",
-          "value": "73765055.0000"
+          "label": "2026-01",
+          "value": "76523645.0000"
         },
         {
-          "label": "2025-11",
-          "value": "71067860.0000"
+          "label": "2026-02",
+          "value": "74504680.0000"
         }
       ],
       "oracle_preview": [
         {
-          "label": "2025-09",
-          "value": "74056960.0000"
+          "label": "2025-12",
+          "value": "39077930.0000"
         },
         {
-          "label": "2025-10",
-          "value": "73765055.0000"
+          "label": "2026-01",
+          "value": "76523645.0000"
         },
         {
-          "label": "2025-11",
-          "value": "71067860.0000"
+          "label": "2026-02",
+          "value": "74504680.0000"
         }
       ]
     },
@@ -63,11 +63,11 @@
       "report": "Bestsellers by quantity",
       "compare_mode": "ordered_rows",
       "source": "src/Libraries/Nop.Services/Orders/OrderReportService.cs, SearchOrderItems lines 119-157 and BestSellersReportAsync lines 686-735; dashboard page size from OrderModelFactory.cs lines 1736-1742",
-      "aegis_rows": 10,
+      "aegis_rows": 15,
       "oracle_rows": 5,
       "match": false,
       "problems": [
-        "row count mismatch: AEGIS=10 oracle=5"
+        "row count mismatch: AEGIS=15 oracle=5"
       ],
       "aegis_preview": [
         {
@@ -102,12 +102,10 @@
       "report": "Bestsellers by amount",
       "compare_mode": "ordered_rows",
       "source": "src/Libraries/Nop.Services/Orders/OrderReportService.cs, SearchOrderItems lines 119-157 and BestSellersReportAsync lines 686-735",
-      "aegis_rows": 10,
+      "aegis_rows": 15,
       "oracle_rows": 15,
-      "match": false,
-      "problems": [
-        "row count mismatch: AEGIS=10 oracle=15"
-      ],
+      "match": true,
+      "problems": [],
       "aegis_preview": [
         {
           "label": "MacBook Pro 16",
@@ -228,11 +226,10 @@
       "report": "Best customers by order count",
       "compare_mode": "ordered_rows",
       "source": "src/Libraries/Nop.Services/Customers/CustomerReportService.cs, GetBestCustomersReportAsync lines 58-105",
-      "aegis_rows": 10,
+      "aegis_rows": 100,
       "oracle_rows": 100,
       "match": false,
       "problems": [
-        "row count mismatch: AEGIS=10 oracle=100",
         "row 1 label mismatch: AEGIS='Robert Begum' oracle='robert.begum709@example.com'"
       ],
       "aegis_preview": [
@@ -289,10 +286,10 @@
       "source": "src/Libraries/Nop.Services/Catalog/ProductService.cs, GetLowStockProductsAsync lines 1220-1249; ReportModelFactory.cs lines 305-318",
       "aegis_rows": 0,
       "oracle_rows": 0,
-      "match": true,
-      "problems": [],
-      "aegis_preview": [],
-      "oracle_preview": []
+      "match": false,
+      "problems": [
+        "AEGIS did not produce SQL for this report"
+      ]
     },
     {
       "report": "Order status breakdown",
@@ -364,17 +361,17 @@
         {
           "Order ID": "2181",
           "Order Total": "461830.0000",
-          "Order Date": "2026-08-29 02:07:27"
+          "Order Date": "2026-12-11 11:08:56"
         },
         {
           "Order ID": "1821",
           "Order Total": "47660.0000",
-          "Order Date": "2026-08-29 02:07:27"
+          "Order Date": "2026-12-11 11:08:56"
         },
         {
           "Order ID": "1461",
           "Order Total": "1088050.0000",
-          "Order Date": "2026-08-29 02:07:27"
+          "Order Date": "2026-12-11 11:08:56"
         }
       ],
       "oracle_preview": [
@@ -552,29 +549,29 @@
       "problems": [],
       "aegis_preview": [
         {
-          "label": "2025-09-04",
+          "label": "2025-12-17",
           "value": "3017095.0000"
         },
         {
-          "label": "2025-09-05",
+          "label": "2025-12-18",
           "value": "1894150.0000"
         },
         {
-          "label": "2025-09-06",
+          "label": "2025-12-19",
           "value": "3020190.0000"
         }
       ],
       "oracle_preview": [
         {
-          "label": "2025-09-04",
+          "label": "2025-12-17",
           "value": "3017095.0000"
         },
         {
-          "label": "2025-09-05",
+          "label": "2025-12-18",
           "value": "1894150.0000"
         },
         {
-          "label": "2025-09-06",
+          "label": "2025-12-19",
           "value": "3020190.0000"
         }
       ]

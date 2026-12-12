@@ -409,6 +409,27 @@ def strip_references(md: str) -> str:
     return md[:idx].strip() if idx != -1 else md.strip()
 
 
+def split_appendices(md: str) -> tuple[str, str]:
+    """Separate the three uncited appendices from the main manuscript.
+
+    JIIS enforces a hard 25-page limit including references, tables, and
+    figures. Appendices A-C (the intent-extraction prompt, the semantic-layer
+    format, and the approved-metric table) are reference material that the body
+    never cross-references, so they move to Electronic Supplementary Material
+    and the main PDF stays within the limit. The full manuscript markdown is
+    still written out intact as the complete record.
+    """
+    marker = "\n## Appendix A"
+    i = md.find(marker)
+    if i == -1:
+        return md, ""
+    j = md.find("\n## References", i)
+    tail = md[j:] if j != -1 else ""
+    appendix_md = (md[i:j] if j != -1 else md[i:]).strip()
+    main_md = (md[:i].rstrip() + ("\n\n" + tail.lstrip() if tail else "")).strip()
+    return main_md, appendix_md
+
+
 def strip_front_matter(md: str) -> str:
     """Drop the title, byline, abstract, and keyword lines from the body.
 
@@ -725,6 +746,13 @@ def make_tex(md: str) -> str:
 
         \raggedbottom
 
+        % Tighten inter-reference spacing so the bibliography does not spill a
+        % handful of lines onto an extra page, keeping the paper within the
+        % hard 25-page JIIS limit.
+        \makeatletter
+        \@ifundefined{{bibsep}}{{}}{{\setlength{{\bibsep}}{{0pt plus 0.4ex}}}}
+        \makeatother
+
         \begin{{document}}
 
         \title[AEGIS: Safe LLM-Assisted Natural-Language Analytics]{{AEGIS: A Constraint-Based Architecture for Safe LLM-Assisted Natural Language Analytics}}
@@ -753,7 +781,65 @@ def make_tex(md: str) -> str:
 
         \textbf{{Author contribution}} Md. Riaz designed the architecture, implemented the prototype, constructed the evaluation datasets, ran the experiments, and wrote the manuscript.
 
+        \bmhead{{Supplementary information}}
+
+        Online Resource 1 (file \texttt{{ESM\_1.pdf}}) contains Appendices A--C: the runtime intent-extraction prompt with the typed intent object (Appendix~A), the semantic-layer object declaration format (Appendix~B), and the approved-metric definitions with their compiled SQL expressions (Appendix~C).
+
         \bibliography{{references}}
+
+        \end{{document}}
+        """
+    ).strip() + "\n"
+
+
+def make_esm_tex(appendix_md: str) -> str:
+    """Standalone Electronic Supplementary Material holding Appendices A-C.
+
+    The appendix tables are Tables 9-11 of the manuscript and the appendix text
+    refers to them by those numbers, so the ESM continues the table counter at 8
+    (first ESM table = Table 9) and the in-text ``\\ref{tab:9}`` references resolve
+    inside this document.
+    """
+    wrapper = "# ESM\n\n**Keywords:** supplementary\n\n" + appendix_md
+    state = {"table_no": 8}
+    body_parts = [block_to_latex(block, state) for block in parse_blocks(wrapper)]
+    body = "\n\n".join(part for part in body_parts if part.strip())
+    body = fix_known_citations(body)
+    return textwrap.dedent(
+        rf"""
+        \documentclass[11pt]{{article}}
+
+        \usepackage[margin=1in]{{geometry}}
+        \usepackage{{graphicx}}
+        \usepackage{{booktabs}}
+        \usepackage{{array}}
+        \usepackage{{amsmath}}
+        \usepackage{{url}}
+        \usepackage{{hyperref}}
+
+        \setcounter{{table}}{{8}}
+        \renewcommand{{\thetable}}{{\arabic{{table}}}}
+
+        \title{{Online Resource 1 --- Electronic Supplementary Material\\[4pt]
+        \large AEGIS: A Constraint-Based Architecture for Safe LLM-Assisted Natural Language Analytics}}
+        \author{{Md. Riaz\\
+        Department of Computer Science and Engineering,\\
+        Pundra University of Science and Technology, Bogura, Bangladesh\\
+        Corresponding author: \texttt{{mdriaz.wd@gmail.com}}}}
+        \date{{Submitted to the Journal of Intelligent Information Systems}}
+
+        \begin{{document}}
+        \maketitle
+
+        This file is Online Resource 1 for the manuscript above. It contains
+        Appendices A--C: the runtime intent-extraction prompt and the typed
+        intent object, the semantic-layer object declaration format, and the
+        approved-metric definitions with their compiled SQL expressions. Table
+        and section numbering continues from the main paper, so Tables 9--11 and
+        the Section~4 references below point to the corresponding items in the
+        main text.
+
+        {body}
 
         \end{{document}}
         """
@@ -763,8 +849,16 @@ def make_tex(md: str) -> str:
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     md = SOURCE_MD.read_text(encoding="utf-8")
+    main_md, appendix_md = split_appendices(md)
     (OUT_DIR / "AEGIS_JIIS_Manuscript.md").write_text(md, encoding="utf-8", newline="\n")
-    (OUT_DIR / "main.tex").write_text(make_tex(md), encoding="utf-8", newline="\n")
+    (OUT_DIR / "main.tex").write_text(make_tex(main_md), encoding="utf-8", newline="\n")
+    if appendix_md:
+        (OUT_DIR / "ESM_1.tex").write_text(make_esm_tex(appendix_md), encoding="utf-8", newline="\n")
+        (OUT_DIR / "ESM_1.md").write_text(
+            "# Online Resource 1 (Electronic Supplementary Material)\n\n" + appendix_md + "\n",
+            encoding="utf-8",
+            newline="\n",
+        )
     (OUT_DIR / "references.bib").write_text(BIB + "\n", encoding="utf-8", newline="\n")
 
     for target, source in FIGURES:
@@ -787,7 +881,9 @@ def main() -> None:
             - `references.bib` - BibTeX references for the manuscript.
             - `fig*.png` - figure assets placed beside `main.tex` for submission-system compatibility.
             - `sn-jnl.cls`, `sn-basic.bst`, `sn-apacite.bst`, `sn-mathphys-num.bst` - Springer Nature template/style files.
-            - `AEGIS_JIIS_Manuscript.md` - Markdown source snapshot used to generate the LaTeX package.
+            - `ESM_1.pdf` - Online Resource 1 (Electronic Supplementary Material): Appendices A-C. Uploaded as a supplementary file, not as part of the main manuscript.
+            - `ESM_1.tex` - LaTeX source for the supplement.
+            - `AEGIS_JIIS_Manuscript.md` - Markdown source snapshot used to generate the LaTeX package (full text, appendices included).
 
             ## Build
 
@@ -822,6 +918,8 @@ def main() -> None:
             - Figures are included as separate image files next to `main.tex`.
             - Springer Nature LaTeX style files are included beside the manuscript source.
             - Declarations section is included.
+            - Abstract is within the 150-250 word journal limit.
+            - Appendices A-C are supplied as Online Resource 1 (`ESM_1.pdf`), cited in the main text and in a Supplementary Information statement.
             - The Pundra University thesis-book files are not part of this package.
 
             Before submission:
