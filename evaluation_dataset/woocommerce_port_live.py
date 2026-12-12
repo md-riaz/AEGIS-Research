@@ -75,6 +75,20 @@ def reconfigure_pipeline_for_woocommerce() -> List[str]:
     return changed
 
 
+def build_woo_mapper():
+    """Construct a SemanticMapper whose grounding engine uses the WooCommerce
+    vocabulary. The engine captures its metric/dimension lists as *default
+    arguments* at import time, so rebinding the module global is not enough —
+    the engine must be constructed explicitly with the WooCommerce objects.
+    """
+    from aegis.server.grounding import GroundingEngine
+    from aegis.server.coverage import CoverageAnalyser
+    from aegis.server.mapper import SemanticMapper
+    engine = GroundingEngine(metrics=W.METRICS, dimensions=W.DIMENSIONS,
+                             synonyms=dict(getattr(W, "SYNONYMS", {}) or {}))
+    return SemanticMapper(engine=engine, analyser=CoverageAnalyser(engine))
+
+
 def _norm(v: Any) -> Any:
     return round(float(v), 2) if isinstance(v, (Decimal, float)) else v
 
@@ -106,7 +120,7 @@ async def main() -> int:
     questions = build_questions()
 
     parser = IntentParser()
-    mapper = SemanticMapper()
+    mapper = build_woo_mapper()
     compiler = SQLCompiler()
 
     conn_kwargs: dict = dict(user=args.user, database=args.db, autocommit=True)
