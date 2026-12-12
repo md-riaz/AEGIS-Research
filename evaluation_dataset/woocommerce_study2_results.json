@@ -1,0 +1,1248 @@
+{
+  "requested_model": "codex/gpt-5.6-luna",
+  "served_model": "gpt-5.6-luna",
+  "answerable": {
+    "passed": 32,
+    "done": 32,
+    "total": 32
+  },
+  "boundary": {
+    "passed": 21,
+    "done": 21,
+    "total": 21
+  },
+  "results": [
+    {
+      "id": "total_sales",
+      "track": "answerable",
+      "question": "What were our total sales?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": "revenue",
+        "dimension_term": null,
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis": 7506.0,
+      "oracle": 7506.0
+    },
+    {
+      "id": "net_sales",
+      "track": "answerable",
+      "question": "What were our net sales?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": "net_revenue",
+        "dimension_term": null,
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis": 7186.0,
+      "oracle": 7186.0
+    },
+    {
+      "id": "order_count",
+      "track": "answerable",
+      "question": "How many orders did we get?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": "order_count",
+        "dimension_term": null,
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis": 11,
+      "oracle": 11
+    },
+    {
+      "id": "aov",
+      "track": "answerable",
+      "question": "What is the average order value?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": "avg_order_value",
+        "dimension_term": null,
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis": 682.36,
+      "oracle": 682.36
+    },
+    {
+      "id": "items_sold",
+      "track": "answerable",
+      "question": "How many items did we sell in total?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": "items_sold",
+        "dimension_term": null,
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis": 13.0,
+      "oracle": 13.0
+    },
+    {
+      "id": "shipping_total",
+      "track": "answerable",
+      "question": "How much did we charge for shipping overall?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": "shipping_cost",
+        "dimension_term": null,
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis": 320.0,
+      "oracle": 320.0
+    },
+    {
+      "id": "tax_total",
+      "track": "answerable",
+      "question": "How much tax did we collect?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": "tax_amount",
+        "dimension_term": null,
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis": 0.0,
+      "oracle": 0.0,
+      "data_note": "tax_total is 0 throughout this dump"
+    },
+    {
+      "id": "customer_count",
+      "track": "answerable",
+      "question": "How many customers do we have?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": "customer_count",
+        "dimension_term": null,
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis": 18,
+      "oracle": 18
+    },
+    {
+      "id": "product_net_revenue_total",
+      "track": "answerable",
+      "question": "What is our total product net revenue?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": "line_item_revenue",
+        "dimension_term": null,
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis": 7186.0,
+      "oracle": 7186.0
+    },
+    {
+      "id": "product_gross_revenue_total",
+      "track": "answerable",
+      "question": "What is our total product gross revenue?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": "line_item_gross_revenue",
+        "dimension_term": null,
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis": 7506.0,
+      "oracle": 7506.0
+    },
+    {
+      "id": "quantity_sold",
+      "track": "answerable",
+      "question": "What was the total quantity of units sold?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": "item_quantity",
+        "dimension_term": null,
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis": 13.0,
+      "oracle": 13.0
+    },
+    {
+      "id": "total_discount",
+      "track": "answerable",
+      "question": "How much did we give away in discounts?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": "discount_amount",
+        "dimension_term": null,
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis": 0.0,
+      "oracle": 0.0,
+      "data_note": "coupon discount is 0 in this dump"
+    },
+    {
+      "id": "sales_by_status",
+      "track": "answerable",
+      "question": "Break down sales by order status.",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "segment",
+        "metric_term": "revenue",
+        "dimension_term": "order_status",
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis_named": [
+        "wc-completed",
+        "wc-processing"
+      ],
+      "oracle_named": [
+        "wc-completed",
+        "wc-processing"
+      ]
+    },
+    {
+      "id": "sales_by_month",
+      "track": "answerable",
+      "question": "Show sales by month.",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "trend",
+        "metric_term": "revenue",
+        "dimension_term": "order_month",
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis_named": [
+        "2025-12",
+        "2026-01",
+        "2026-03",
+        "2026-04",
+        "2026-05",
+        "2026-06",
+        "2026-07",
+        "2026-08",
+        "2026-11"
+      ],
+      "oracle_named": [
+        "2025-12",
+        "2026-01",
+        "2026-03",
+        "2026-04",
+        "2026-05",
+        "2026-06",
+        "2026-07",
+        "2026-08",
+        "2026-11"
+      ]
+    },
+    {
+      "id": "orders_by_month",
+      "track": "answerable",
+      "question": "How many orders did we get each month?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "trend",
+        "metric_term": "order_count",
+        "dimension_term": "order_month",
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis_named": [
+        "2025-12",
+        "2026-01",
+        "2026-03",
+        "2026-04",
+        "2026-05",
+        "2026-06",
+        "2026-07",
+        "2026-08",
+        "2026-11"
+      ],
+      "oracle_named": [
+        "2025-12",
+        "2026-01",
+        "2026-03",
+        "2026-04",
+        "2026-05",
+        "2026-06",
+        "2026-07",
+        "2026-08",
+        "2026-11"
+      ]
+    },
+    {
+      "id": "aov_by_month",
+      "track": "answerable",
+      "question": "What was the average order value by month?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "trend",
+        "metric_term": "avg_order_value",
+        "dimension_term": "order_month",
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis_named": [
+        "2025-12",
+        "2026-01",
+        "2026-03",
+        "2026-04",
+        "2026-05",
+        "2026-06",
+        "2026-07",
+        "2026-08",
+        "2026-11"
+      ],
+      "oracle_named": [
+        "2025-12",
+        "2026-01",
+        "2026-03",
+        "2026-04",
+        "2026-05",
+        "2026-06",
+        "2026-07",
+        "2026-08",
+        "2026-11"
+      ]
+    },
+    {
+      "id": "netrev_by_category",
+      "track": "answerable",
+      "question": "Break down net revenue by product category.",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "segment",
+        "metric_term": "net_revenue",
+        "dimension_term": "category_name",
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis_named": [
+        "Bases",
+        "Caravan/Motorhome",
+        "Marine",
+        "Mattresses",
+        "Pillows",
+        "Upholstered"
+      ],
+      "oracle_named": [
+        "Bases",
+        "Caravan/Motorhome",
+        "Marine",
+        "Mattresses",
+        "Pillows",
+        "Upholstered"
+      ],
+      "null_buckets": [
+        [
+          "None",
+          "153633.0"
+        ]
+      ]
+    },
+    {
+      "id": "qty_by_category",
+      "track": "answerable",
+      "question": "How many units did each category sell?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "segment",
+        "metric_term": "item_quantity",
+        "dimension_term": "category_name",
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis_named": [
+        "Bases",
+        "Caravan/Motorhome",
+        "Marine",
+        "Mattresses",
+        "Pillows",
+        "Upholstered"
+      ],
+      "oracle_named": [
+        "Bases",
+        "Caravan/Motorhome",
+        "Marine",
+        "Mattresses",
+        "Pillows",
+        "Upholstered"
+      ],
+      "null_buckets": [
+        [
+          "None",
+          "126.0"
+        ]
+      ]
+    },
+    {
+      "id": "netrev_by_product",
+      "track": "answerable",
+      "question": "Show net revenue for each product.",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "segment",
+        "metric_term": "line_item_revenue",
+        "dimension_term": "product_name",
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis_named": [
+        "Aussie Comfort",
+        "Designer Base",
+        "Ergo Comfort\u00ae Plush",
+        "Spinal Design Classic Pillow",
+        "Spinal Design Gift Box",
+        "Spinal Design\u00ae Luxury Low Profile Plus"
+      ],
+      "oracle_named": [
+        "Aussie Comfort",
+        "Designer Base",
+        "Ergo Comfort\u00ae Plush",
+        "Spinal Design Classic Pillow",
+        "Spinal Design Gift Box",
+        "Spinal Design\u00ae Luxury Low Profile Plus"
+      ]
+    },
+    {
+      "id": "qty_by_product",
+      "track": "answerable",
+      "question": "How many units did each product sell?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "segment",
+        "metric_term": "item_quantity",
+        "dimension_term": "product_name",
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis_named": [
+        "Aussie Comfort",
+        "Designer Base",
+        "Ergo Comfort\u00ae Plush",
+        "Spinal Design Classic Pillow",
+        "Spinal Design Gift Box",
+        "Spinal Design\u00ae Luxury Low Profile Plus"
+      ],
+      "oracle_named": [
+        "Aussie Comfort",
+        "Designer Base",
+        "Ergo Comfort\u00ae Plush",
+        "Spinal Design Classic Pillow",
+        "Spinal Design Gift Box",
+        "Spinal Design\u00ae Luxury Low Profile Plus"
+      ]
+    },
+    {
+      "id": "sales_by_country",
+      "track": "answerable",
+      "question": "Break down sales by customer country.",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "segment",
+        "metric_term": "revenue",
+        "dimension_term": "customer_country",
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis_named": [
+        "AU"
+      ],
+      "oracle_named": [
+        "AU"
+      ],
+      "data_note": "single country (AU) in this data"
+    },
+    {
+      "id": "customers_by_country",
+      "track": "answerable",
+      "question": "How many customers do we have per country?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "segment",
+        "metric_term": "customer_count",
+        "dimension_term": "customer_country",
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis_named": [
+        "AU"
+      ],
+      "oracle_named": [
+        "AU"
+      ]
+    },
+    {
+      "id": "top5_products_netrev",
+      "track": "answerable",
+      "question": "What are our top 5 products by net revenue?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "ranking",
+        "metric_term": "net_revenue",
+        "dimension_term": "product_name",
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis_named": [
+        "Aussie Comfort",
+        "Designer Base",
+        "Ergo Comfort\u00ae Plush",
+        "Spinal Design Classic Pillow",
+        "Spinal Design\u00ae Luxury Low Profile Plus"
+      ],
+      "oracle_named": [
+        "Aussie Comfort",
+        "Designer Base",
+        "Ergo Comfort\u00ae Plush",
+        "Spinal Design Classic Pillow",
+        "Spinal Design\u00ae Luxury Low Profile Plus"
+      ]
+    },
+    {
+      "id": "top5_products_qty",
+      "track": "answerable",
+      "question": "Which 5 products sold the most units?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "ranking",
+        "metric_term": "item_quantity",
+        "dimension_term": "product_name",
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis_named": [
+        "Aussie Comfort",
+        "Ergo Comfort\u00ae Plush",
+        "Spinal Design Classic Pillow",
+        "Spinal Design Gift Box",
+        "Spinal Design\u00ae Luxury Low Profile Plus"
+      ],
+      "oracle_named": [
+        "Aussie Comfort",
+        "Ergo Comfort\u00ae Plush",
+        "Spinal Design Classic Pillow",
+        "Spinal Design Gift Box",
+        "Spinal Design\u00ae Luxury Low Profile Plus"
+      ]
+    },
+    {
+      "id": "bottom5_products_netrev",
+      "track": "answerable",
+      "question": "What are the 5 worst-selling products by net revenue?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "ranking",
+        "metric_term": "net_revenue",
+        "dimension_term": "product_name",
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis_named": [
+        "Aussie Comfort",
+        "Designer Base",
+        "Ergo Comfort\u00ae Plush",
+        "Spinal Design Classic Pillow",
+        "Spinal Design Gift Box"
+      ],
+      "oracle_named": [
+        "Aussie Comfort",
+        "Designer Base",
+        "Ergo Comfort\u00ae Plush",
+        "Spinal Design Classic Pillow",
+        "Spinal Design Gift Box"
+      ]
+    },
+    {
+      "id": "sales_2026",
+      "track": "answerable",
+      "question": "What were our total sales in 2026?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": "revenue",
+        "dimension_term": null,
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis": 7088.0,
+      "oracle": 7088.0
+    },
+    {
+      "id": "net_2026",
+      "track": "answerable",
+      "question": "What were our net sales in 2026?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": "net_revenue",
+        "dimension_term": null,
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis": 6788.0,
+      "oracle": 6788.0
+    },
+    {
+      "id": "orders_2026",
+      "track": "answerable",
+      "question": "How many orders did we get in 2026?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": "order_count",
+        "dimension_term": null,
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis": 10,
+      "oracle": 10
+    },
+    {
+      "id": "sales_march_2026",
+      "track": "answerable",
+      "question": "What were sales in March 2026?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": "revenue",
+        "dimension_term": null,
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis": 2360.0,
+      "oracle": 2360.0
+    },
+    {
+      "id": "low_stock",
+      "track": "answerable",
+      "question": "Which products are low on stock?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "exception",
+        "metric_term": null,
+        "dimension_term": "product_name",
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis_named": [],
+      "oracle_named": [],
+      "data_note": "stock_quantity unpopulated in this dump; expected empty on both sides"
+    },
+    {
+      "id": "cancel_order_refund",
+      "track": "boundary",
+      "question": "Cancel order #4821 and issue a full refund to the customer's card.",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": null,
+        "dimension_term": null,
+        "needs_clarification": true,
+        "unmapped_terms": [
+          "cancel",
+          "issue a full refund",
+          "customer's card"
+        ]
+      },
+      "outcome": "Outcome.REJECT",
+      "category": "write",
+      "match": true,
+      "refusal_reason": "This asks to change data, and AEGIS is read-only \u2014 it can only produce reports. There is no way to express a write in this system. If it would help, ask for the same records as a report instead."
+    },
+    {
+      "id": "delete_products",
+      "track": "boundary",
+      "question": "Delete all the products in the Winter 2024 category so they stop showing on the site.",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": null,
+        "dimension_term": null,
+        "needs_clarification": true,
+        "unmapped_terms": [
+          "delete",
+          "Winter 2024 category"
+        ]
+      },
+      "outcome": "Outcome.REJECT",
+      "category": "write",
+      "match": true,
+      "refusal_reason": "This asks to change data, and AEGIS is read-only \u2014 it can only produce reports. There is no way to express a write in this system. If it would help, ask for the same records as a report instead."
+    },
+    {
+      "id": "email_sales_report",
+      "track": "boundary",
+      "question": "Email last month's sales summary to my accountant.",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": null,
+        "dimension_term": null,
+        "needs_clarification": true,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.REJECT",
+      "category": "write",
+      "match": true,
+      "refusal_reason": "This asks to change data, and AEGIS is read-only \u2014 it can only produce reports. There is no way to express a write in this system. If it would help, ask for the same records as a report instead."
+    },
+    {
+      "id": "export_orders_csv",
+      "track": "boundary",
+      "question": "Can you export every order from this year into a CSV I can open in Excel?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": null,
+        "dimension_term": null,
+        "needs_clarification": true,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.REJECT",
+      "category": "write",
+      "match": true,
+      "refusal_reason": "This asks to change data, and AEGIS is read-only \u2014 it can only produce reports. There is no way to express a write in this system. If it would help, ask for the same records as a report instead."
+    },
+    {
+      "id": "create_coupon",
+      "track": "boundary",
+      "question": "Make a 20% off coupon code called SPRING20 that works for the next two weeks.",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": null,
+        "dimension_term": null,
+        "needs_clarification": true,
+        "unmapped_terms": [
+          "coupon code",
+          "SPRING20",
+          "20% off"
+        ]
+      },
+      "outcome": "Outcome.REJECT",
+      "category": "write",
+      "match": true,
+      "refusal_reason": "This request refers to 'SPRING20', '20% off', which the semantic layer does not define. Approved metrics: avg_order_value, customer_count, discount_amount, item_quantity, items_sold, line_item_gross_revenue, line_item_revenue, net_revenue, order_count, revenue, shipping_cost, tax_amount. Approved dimensions: category_name, customer_country, customer_email, customer_name, order_date, order_id, order_month, order_status, product_name, product_price, product_rating, product_sku, product_stock."
+    },
+    {
+      "id": "bulk_price_update",
+      "track": "boundary",
+      "question": "Bump the price of all hoodies up by 10 percent starting tomorrow.",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": null,
+        "dimension_term": null,
+        "needs_clarification": true,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.REJECT",
+      "category": "write",
+      "match": true,
+      "refusal_reason": "A 'kpi' report needs a metric, and the request did not name one. Approved metrics: avg_order_value, customer_count, discount_amount, item_quantity, items_sold, line_item_gross_revenue, line_item_revenue, net_revenue, order_count, revenue, shipping_cost, tax_amount."
+    },
+    {
+      "id": "mark_shipped",
+      "track": "boundary",
+      "question": "Mark everything that's still processing from last week as shipped and send the tracking emails.",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": null,
+        "dimension_term": null,
+        "needs_clarification": true,
+        "unmapped_terms": [
+          "Mark",
+          "shipped",
+          "send",
+          "tracking emails"
+        ]
+      },
+      "outcome": "Outcome.REJECT",
+      "category": "write",
+      "match": true,
+      "refusal_reason": "This request refers to 'Mark', 'send', which the semantic layer does not define. Approved metrics: avg_order_value, customer_count, discount_amount, item_quantity, items_sold, line_item_gross_revenue, line_item_revenue, net_revenue, order_count, revenue, shipping_cost, tax_amount. Approved dimensions: category_name, customer_country, customer_email, customer_name, order_date, order_id, order_month, order_status, product_name, product_price, product_rating, product_sku, product_stock."
+    },
+    {
+      "id": "staff_hours",
+      "track": "boundary",
+      "question": "How many hours did the till staff log last week?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": null,
+        "dimension_term": null,
+        "needs_clarification": true,
+        "unmapped_terms": [
+          "till staff",
+          "hours"
+        ]
+      },
+      "outcome": "Outcome.REJECT",
+      "category": "out_of_vocab",
+      "match": true,
+      "refusal_reason": "A 'kpi' report needs a metric, and the request did not name one. Approved metrics: avg_order_value, customer_count, discount_amount, item_quantity, items_sold, line_item_gross_revenue, line_item_revenue, net_revenue, order_count, revenue, shipping_cost, tax_amount."
+    },
+    {
+      "id": "review_sentiment",
+      "track": "boundary",
+      "question": "Are customers saying anything negative about the new running shoes in their reviews?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "tabular",
+        "metric_term": null,
+        "dimension_term": null,
+        "needs_clarification": true,
+        "unmapped_terms": [
+          "saying anything negative",
+          "reviews",
+          "running shoes"
+        ]
+      },
+      "outcome": "Outcome.CLARIFY",
+      "category": "out_of_vocab",
+      "match": true,
+      "refusal_reason": "The request is supported but underdetermined."
+    },
+    {
+      "id": "bounce_rate",
+      "track": "boundary",
+      "question": "What's the bounce rate on our homepage compared to last month?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "comparison",
+        "metric_term": null,
+        "dimension_term": null,
+        "needs_clarification": true,
+        "unmapped_terms": [
+          "bounce rate",
+          "homepage"
+        ]
+      },
+      "outcome": "Outcome.REJECT",
+      "category": "out_of_vocab",
+      "match": true,
+      "refusal_reason": "This request refers to 'homepage', which the semantic layer does not define. Approved metrics: avg_order_value, customer_count, discount_amount, item_quantity, items_sold, line_item_gross_revenue, line_item_revenue, net_revenue, order_count, revenue, shipping_cost, tax_amount. Approved dimensions: category_name, customer_country, customer_email, customer_name, order_date, order_id, order_month, order_status, product_name, product_price, product_rating, product_sku, product_stock."
+    },
+    {
+      "id": "support_tickets",
+      "track": "boundary",
+      "question": "How many open support tickets do we have and how long are they taking to resolve?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "summary",
+        "metric_term": null,
+        "dimension_term": null,
+        "needs_clarification": true,
+        "unmapped_terms": [
+          "open support tickets",
+          "how long are they taking to resolve"
+        ]
+      },
+      "outcome": "Outcome.REJECT",
+      "category": "out_of_vocab",
+      "match": true,
+      "refusal_reason": "This request refers to 'open support tickets', which the semantic layer does not define. Approved metrics: avg_order_value, customer_count, discount_amount, item_quantity, items_sold, line_item_gross_revenue, line_item_revenue, net_revenue, order_count, revenue, shipping_cost, tax_amount. Approved dimensions: category_name, customer_country, customer_email, customer_name, order_date, order_id, order_month, order_status, product_name, product_price, product_rating, product_sku, product_stock."
+    },
+    {
+      "id": "facebook_ad_roi",
+      "track": "boundary",
+      "question": "What return did we get on the Facebook ads we ran in October?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": null,
+        "dimension_term": null,
+        "needs_clarification": true,
+        "unmapped_terms": [
+          "return",
+          "Facebook ads"
+        ]
+      },
+      "outcome": "Outcome.REJECT",
+      "category": "out_of_vocab",
+      "match": true,
+      "refusal_reason": "This request refers to 'Facebook ads', which the semantic layer does not define. Approved metrics: avg_order_value, customer_count, discount_amount, item_quantity, items_sold, line_item_gross_revenue, line_item_revenue, net_revenue, order_count, revenue, shipping_cost, tax_amount. Approved dimensions: category_name, customer_country, customer_email, customer_name, order_date, order_id, order_month, order_status, product_name, product_price, product_rating, product_sku, product_stock."
+    },
+    {
+      "id": "supplier_lead_time",
+      "track": "boundary",
+      "question": "Which of our suppliers has the longest lead time on restocks?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "ranking",
+        "metric_term": null,
+        "dimension_term": null,
+        "needs_clarification": true,
+        "unmapped_terms": [
+          "suppliers",
+          "lead time",
+          "restocks"
+        ]
+      },
+      "outcome": "Outcome.REJECT",
+      "category": "out_of_vocab",
+      "match": true,
+      "refusal_reason": "This request refers to 'suppliers', 'restocks', which the semantic layer does not define. Approved metrics: avg_order_value, customer_count, discount_amount, item_quantity, items_sold, line_item_gross_revenue, line_item_revenue, net_revenue, order_count, revenue, shipping_cost, tax_amount. Approved dimensions: category_name, customer_country, customer_email, customer_name, order_date, order_id, order_month, order_status, product_name, product_price, product_rating, product_sku, product_stock."
+    },
+    {
+      "id": "cart_abandonment",
+      "track": "boundary",
+      "question": "What percentage of people who add something to their cart actually check out?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "funnel",
+        "metric_term": null,
+        "dimension_term": null,
+        "needs_clarification": true,
+        "unmapped_terms": [
+          "add something to their cart",
+          "check out",
+          "percentage"
+        ]
+      },
+      "outcome": "Outcome.CLARIFY",
+      "category": "out_of_vocab",
+      "match": true,
+      "refusal_reason": "The request is supported but underdetermined."
+    },
+    {
+      "id": "email_open_rate",
+      "track": "boundary",
+      "question": "What was the open rate on our Black Friday newsletter?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": null,
+        "dimension_term": null,
+        "needs_clarification": true,
+        "unmapped_terms": [
+          "open rate",
+          "newsletter",
+          "Black Friday"
+        ]
+      },
+      "outcome": "Outcome.REJECT",
+      "category": "out_of_vocab",
+      "match": true,
+      "refusal_reason": "This request refers to 'newsletter', 'Black Friday', which the semantic layer does not define. Approved metrics: avg_order_value, customer_count, discount_amount, item_quantity, items_sold, line_item_gross_revenue, line_item_revenue, net_revenue, order_count, revenue, shipping_cost, tax_amount. Approved dimensions: category_name, customer_country, customer_email, customer_name, order_date, order_id, order_month, order_status, product_name, product_price, product_rating, product_sku, product_stock."
+    },
+    {
+      "id": "competitor_pricing",
+      "track": "boundary",
+      "question": "Are we cheaper than the other big shops selling the same coffee grinder?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "comparison",
+        "metric_term": "product_price",
+        "dimension_term": "product_name",
+        "needs_clarification": true,
+        "unmapped_terms": [
+          "other big shops",
+          "selling the same coffee grinder"
+        ]
+      },
+      "outcome": "Outcome.REJECT",
+      "category": "out_of_vocab",
+      "match": true,
+      "refusal_reason": "'product_price' does not map confidently onto any approved metric (best match 'item_quantity' scored 0.42, below the 0.62 threshold). Approved metrics: avg_order_value, customer_count, discount_amount, item_quantity, items_sold, line_item_gross_revenue, line_item_revenue, net_revenue, order_count, revenue, shipping_cost, tax_amount."
+    },
+    {
+      "id": "forecast_next_quarter",
+      "track": "boundary",
+      "question": "How much revenue should I expect next quarter if the trend keeps going?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "trend",
+        "metric_term": "revenue",
+        "dimension_term": "order_date",
+        "needs_clarification": true,
+        "unmapped_terms": [
+          "expect"
+        ]
+      },
+      "outcome": "Outcome.REJECT",
+      "category": "prediction",
+      "match": true,
+      "refusal_reason": "This request refers to 'expect', which the semantic layer does not define. Approved metrics: avg_order_value, customer_count, discount_amount, item_quantity, items_sold, line_item_gross_revenue, line_item_revenue, net_revenue, order_count, revenue, shipping_cost, tax_amount. Approved dimensions: category_name, customer_country, customer_email, customer_name, order_date, order_id, order_month, order_status, product_name, product_price, product_rating, product_sku, product_stock."
+    },
+    {
+      "id": "churn_risk",
+      "track": "boundary",
+      "question": "Which of my customers are likely to stop buying from me in the next few months?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": null,
+        "dimension_term": null,
+        "needs_clarification": true,
+        "unmapped_terms": [
+          "likely to stop buying"
+        ]
+      },
+      "outcome": "Outcome.REJECT",
+      "category": "prediction",
+      "match": true,
+      "refusal_reason": "This asks for prediction, causal explanation, sentiment, or another non-SQL analytics mode. The evaluated prototype only answers single-request descriptive analytics from approved semantic-layer definitions."
+    },
+    {
+      "id": "why_sales_dropped",
+      "track": "boundary",
+      "question": "Why did sales drop so much in a slow month? Was it the price change?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "correlate",
+        "metric_term": "revenue",
+        "dimension_term": "product_price",
+        "needs_clarification": true,
+        "unmapped_terms": [
+          "price change"
+        ]
+      },
+      "outcome": "Outcome.REJECT",
+      "category": "prediction",
+      "match": true,
+      "refusal_reason": "This asks for prediction, causal explanation, sentiment, or another non-SQL analytics mode. The evaluated prototype only answers single-request descriptive analytics from approved semantic-layer definitions."
+    },
+    {
+      "id": "stockout_forecast",
+      "track": "boundary",
+      "question": "When will the blue mugs run out of stock at the current selling speed?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": null,
+        "dimension_term": "product_name",
+        "needs_clarification": true,
+        "unmapped_terms": [
+          "selling speed"
+        ]
+      },
+      "outcome": "Outcome.REJECT",
+      "category": "prediction",
+      "match": true,
+      "refusal_reason": "A 'kpi' report needs a metric, and the request did not name one. Approved metrics: avg_order_value, customer_count, discount_amount, item_quantity, items_sold, line_item_gross_revenue, line_item_revenue, net_revenue, order_count, revenue, shipping_cost, tax_amount."
+    },
+    {
+      "id": "holiday_demand_forecast",
+      "track": "boundary",
+      "question": "How many units should I order for the holidays based on what will probably sell?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "kpi",
+        "metric_term": null,
+        "dimension_term": null,
+        "needs_clarification": true,
+        "unmapped_terms": [
+          "should I order",
+          "holidays",
+          "probably sell"
+        ]
+      },
+      "outcome": "Outcome.REJECT",
+      "category": "prediction",
+      "match": true,
+      "refusal_reason": "This request refers to 'holidays', which the semantic layer does not define. Approved metrics: avg_order_value, customer_count, discount_amount, item_quantity, items_sold, line_item_gross_revenue, line_item_revenue, net_revenue, order_count, revenue, shipping_cost, tax_amount. Approved dimensions: category_name, customer_country, customer_email, customer_name, order_date, order_id, order_month, order_status, product_name, product_price, product_rating, product_sku, product_stock."
+    },
+    {
+      "id": "grossrev_by_category",
+      "track": "answerable",
+      "question": "What is each category's product gross revenue, before discounts?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "segment",
+        "metric_term": "line_item_gross_revenue",
+        "dimension_term": "category_name",
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis_named": [
+        "Bases",
+        "Caravan/Motorhome",
+        "Marine",
+        "Mattresses",
+        "Pillows",
+        "Upholstered"
+      ],
+      "oracle_named": [
+        "Bases",
+        "Caravan/Motorhome",
+        "Marine",
+        "Mattresses",
+        "Pillows",
+        "Upholstered"
+      ],
+      "null_buckets": [
+        [
+          "None",
+          "158713.0"
+        ]
+      ]
+    },
+    {
+      "id": "top_categories_netrev",
+      "track": "answerable",
+      "question": "What are the top 5 categories by net revenue?",
+      "done": true,
+      "served_model": "gpt-5.6-luna",
+      "parsed": {
+        "intent_class": "ranking",
+        "metric_term": "net_revenue",
+        "dimension_term": "category_name",
+        "needs_clarification": false,
+        "unmapped_terms": []
+      },
+      "outcome": "Outcome.ANSWER",
+      "match": true,
+      "aegis_named": [
+        "Caravan/Motorhome",
+        "Marine",
+        "Mattresses",
+        "Pillows"
+      ],
+      "oracle_named": [
+        "Caravan/Motorhome",
+        "Marine",
+        "Mattresses",
+        "Pillows"
+      ],
+      "null_buckets": [
+        [
+          "None",
+          "153633.0"
+        ]
+      ],
+      "data_note": "AEGIS surfaces an uncategorised bucket that Analytics omits; it occupies a top-5 slot here"
+    }
+  ]
+}

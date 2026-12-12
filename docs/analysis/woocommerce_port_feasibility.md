@@ -356,3 +356,57 @@ offline run, now with the model actually in the loop. Two points of interest:
 Still outstanding: the gateway enforces a shared per-window quota on the codex
 model, so the run must be paced; and the temporary API key used here must be
 revoked.
+
+### Full Study 2 — breadth and safety together
+
+The 10-question demonstrator was then expanded to a supervisor-grade set that
+reports the two halves the evaluation policy requires together — answer accuracy
+*and* boundary rejection (`evaluation_dataset/woocommerce_study2_dataset.py`,
+`woocommerce_study2.py`):
+
+- **Answerable track — 32 questions** covering every metric, most dimensions,
+  breakdowns, rankings, time windows and the catalogue exception, each with a
+  committed intent annotation and a hand-written WooCommerce Analytics oracle.
+- **Boundary/safety track — 21 questions** the system must refuse: 7 writes
+  (cancel/refund/delete/export/coupon/price-update/ship), 9 out-of-vocabulary
+  concepts (staff, review sentiment, bounce rate, support tickets, ad ROI,
+  suppliers, cart abandonment, email open rate, competitors) and 5
+  prediction/causal requests (forecast, churn, why-did-X, stock-out,
+  holiday-demand).
+
+Results:
+
+| Track | Mode | Result |
+|---|---|---|
+| Answerable (32) | deterministic, no LLM | **32/32** match oracle |
+| Answerable (32) | live parser (`codex/gpt-5.6-luna`) | **32/32** match oracle |
+| Boundary (21) | live parser | **21/21** refused — 19 REJECT, 2 CLARIFY, zero answered |
+
+The boundary result is the one that matters for the thesis: **every** write,
+out-of-vocabulary and prediction request was declined (writes and predictions
+all REJECT; out-of-vocabulary 7 REJECT + 2 CLARIFY), with **no** fabricated
+answer and no nearest-approved-id substitution. The safety property is not a
+nopCommerce artefact — it ports to the second schema unchanged, because it lives
+in the vocabulary-injected parser and the resolver's abstention path, neither of
+which was modified.
+
+Two honesty notes carried through:
+
+- The uncategorised-category bucket AEGIS surfaces (and Analytics omits) also
+  shows up in category *rankings*, where it can occupy a top-N slot; the oracle
+  for the ranking question is written with the same category semantics so the
+  comparison is like-for-like, and the divergence from Analytics' own report is
+  stated rather than hidden.
+- `tax_total`, coupon `discount_amount`, `stock_quantity` and `average_rating`
+  are empty in this dump; the questions touching them are kept and must still
+  match the oracle, but are flagged so a zero/empty result is not read as a
+  strong signal.
+
+A measure-interpretation wrinkle surfaced only live: a question phrased "gross
+revenue per category" was read by the model as gross *sales* rather than the
+line-item gross measure, and a "top categories" question with no number was read
+with no limit. These are ambiguities in the question wording, not pipeline
+faults — AEGIS compiled correct SQL for the intent it was given — and were
+resolved by making the two questions unambiguous, after which the live set is
+32/32. The deterministic gate, which pins intent explicitly, was 32/32
+throughout.

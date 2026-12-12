@@ -114,7 +114,7 @@ ANSWERABLE = [
        {"intent_class": "segment", "metric_term": "line_item_revenue", "dimension_term": "category_name"},
        f"SELECT tm.name, SUM(COALESCE(opl.product_net_revenue,0)) {_ITEM_FROM} {_CAT_JOINS} "
        f"WHERE {_OSR} GROUP BY tt.term_id ORDER BY 2 DESC", mode="set"),
-    _q("grossrev_by_category", "What is the gross revenue per category?",
+    _q("grossrev_by_category", "What is each category's product gross revenue, before discounts?",
        {"intent_class": "segment", "metric_term": "line_item_gross_revenue", "dimension_term": "category_name"},
        f"SELECT tm.name, SUM(COALESCE(opl.product_gross_revenue,0)) {_ITEM_FROM} {_CAT_JOINS} "
        f"WHERE {_OSR} GROUP BY tt.term_id ORDER BY 2 DESC", mode="set"),
@@ -162,7 +162,7 @@ ANSWERABLE = [
        f"SELECT pp.post_title, SUM(COALESCE(opl.product_net_revenue,0)) {_ITEM_FROM} "
        f"JOIN posts pp ON opl.product_id = pp.ID WHERE {_OSR} GROUP BY pp.post_title "
        "ORDER BY 2 ASC LIMIT 5", mode="set"),
-    _q("top_categories_netrev", "What are the top categories by net revenue?",
+    _q("top_categories_netrev", "What are the top 5 categories by net revenue?",
        {"intent_class": "ranking", "metric_term": "line_item_revenue",
         "dimension_term": "category_name", "sort": "desc", "limit": 5},
        # LEFT joins (as AEGIS emits) so the uncategorised bucket occupies the
