@@ -1,0 +1,155 @@
+{
+  "passed": 10,
+  "total": 10,
+  "rebound_names": [
+    "compiler.METRICS",
+    "compiler.DIMENSIONS",
+    "compiler.JOIN_GRAPH",
+    "compiler.ALIAS_TO_TABLE",
+    "compiler.APPROVED_PREDICATES",
+    "compiler.MANDATORY_PREDICATES",
+    "compiler.MATRIX_SUMMARIES",
+    "compiler.PREDICATE_FIELD",
+    "compiler.TABLE_DATE_FIELDS",
+    "compiler.ROOT_HUB_TABLE",
+    "compiler.ROOT_PREFERENCE",
+    "compiler.BRIDGE_SIDES",
+    "compiler.HUB_RANKING_ORDER_BY",
+    "SQLCompiler.TABLE_ALIASES",
+    "SQLCompiler.JOIN_ORDER",
+    "SQLCompiler.JOIN_CLAUSES",
+    "SQLCompiler.TABLE_DATE_FIELDS"
+  ],
+  "results": [
+    {
+      "id": "q1_total_sales",
+      "question": "What were our total sales?",
+      "compiled_sql": "SELECT SUM(COALESCE(os.total_sales, 0)) AS value\nFROM `wc_order_stats` os\nWHERE 1=1\n  AND os.status NOT IN ('wc-pending','wc-cancelled','wc-failed','wc-checkout-draft','wc-auto-draft','wc-trash','pending','cancelled','failed','checkout-draft','auto-draft','trash')",
+      "aegis": 7506.0,
+      "oracle": 7506.0,
+      "match": true
+    },
+    {
+      "id": "q2_net_sales",
+      "question": "What were our net sales?",
+      "compiled_sql": "SELECT SUM(COALESCE(os.net_total, 0)) AS value\nFROM `wc_order_stats` os\nWHERE 1=1\n  AND os.status NOT IN ('wc-pending','wc-cancelled','wc-failed','wc-checkout-draft','wc-auto-draft','wc-trash','pending','cancelled','failed','checkout-draft','auto-draft','trash')",
+      "aegis": 7186.0,
+      "oracle": 7186.0,
+      "match": true
+    },
+    {
+      "id": "q3_order_count",
+      "question": "How many orders did we get?",
+      "compiled_sql": "SELECT COUNT(DISTINCT os.order_id) AS value\nFROM `wc_order_stats` os\nWHERE 1=1\n  AND os.status NOT IN ('wc-pending','wc-cancelled','wc-failed','wc-checkout-draft','wc-auto-draft','wc-trash','pending','cancelled','failed','checkout-draft','auto-draft','trash')",
+      "aegis": 11,
+      "oracle": 11,
+      "match": true
+    },
+    {
+      "id": "q4_aov",
+      "question": "What is the average order value?",
+      "compiled_sql": "SELECT AVG(COALESCE(os.total_sales, 0)) AS value\nFROM `wc_order_stats` os\nWHERE 1=1\n  AND os.status NOT IN ('wc-pending','wc-cancelled','wc-failed','wc-checkout-draft','wc-auto-draft','wc-trash','pending','cancelled','failed','checkout-draft','auto-draft','trash')",
+      "aegis": 682.36,
+      "oracle": 682.36,
+      "match": true
+    },
+    {
+      "id": "q5_items_sold",
+      "question": "How many items did we sell?",
+      "compiled_sql": "SELECT SUM(COALESCE(os.num_items_sold, 0)) AS value\nFROM `wc_order_stats` os\nWHERE 1=1\n  AND os.status NOT IN ('wc-pending','wc-cancelled','wc-failed','wc-checkout-draft','wc-auto-draft','wc-trash','pending','cancelled','failed','checkout-draft','auto-draft','trash')",
+      "aegis": 13.0,
+      "oracle": 13.0,
+      "match": true
+    },
+    {
+      "id": "q6_sales_by_status",
+      "question": "Break down sales by order status.",
+      "compiled_sql": "SELECT os.status AS label, SUM(COALESCE(os.total_sales, 0)) AS value\nFROM `wc_order_stats` os\nWHERE 1=1\n  AND os.status NOT IN ('wc-pending','wc-cancelled','wc-failed','wc-checkout-draft','wc-auto-draft','wc-trash','pending','cancelled','failed','checkout-draft','auto-draft','trash')\nGROUP BY os.status\nORDER BY value desc\nLIMIT 100",
+      "aegis_rows": 2,
+      "oracle_rows": 2,
+      "aegis_named_keys": [
+        "wc-completed",
+        "wc-processing"
+      ],
+      "oracle_named_keys": [
+        "wc-completed",
+        "wc-processing"
+      ],
+      "match": true
+    },
+    {
+      "id": "q7_top_products",
+      "question": "What are our top 5 products by net revenue?",
+      "compiled_sql": "SELECT pp.post_title AS label, SUM(COALESCE(opl.product_net_revenue, 0)) AS value\nFROM `wc_order_stats` os\nLEFT JOIN `wc_order_product_lookup` opl ON os.order_id = opl.order_id\nLEFT JOIN `posts` pp ON opl.product_id = pp.ID\nWHERE 1=1\n  AND os.status NOT IN ('wc-pending','wc-cancelled','wc-failed','wc-checkout-draft','wc-auto-draft','wc-trash','pending','cancelled','failed','checkout-draft','auto-draft','trash')\nGROUP BY opl.product_id\nORDER BY value desc\nLIMIT 5",
+      "aegis_rows": 5,
+      "oracle_rows": 5,
+      "aegis_named_keys": [
+        "Aussie Comfort",
+        "Designer Base",
+        "Ergo Comfort\u00ae Plush",
+        "Spinal Design Classic Pillow",
+        "Spinal Design\u00ae Luxury Low Profile Plus"
+      ],
+      "oracle_named_keys": [
+        "Aussie Comfort",
+        "Designer Base",
+        "Ergo Comfort\u00ae Plush",
+        "Spinal Design Classic Pillow",
+        "Spinal Design\u00ae Luxury Low Profile Plus"
+      ],
+      "match": true
+    },
+    {
+      "id": "q8_customer_count",
+      "question": "How many customers do we have?",
+      "compiled_sql": "SELECT COUNT(DISTINCT cl.customer_id) AS value\nFROM `wc_customer_lookup` cl\nWHERE 1=1",
+      "aegis": 18,
+      "oracle": 18,
+      "match": true
+    },
+    {
+      "id": "q9_sales_by_category",
+      "question": "Break down net revenue by product category.",
+      "compiled_sql": "SELECT tm.name AS label, SUM(COALESCE(opl.product_net_revenue, 0)) AS value\nFROM `wc_order_stats` os\nLEFT JOIN `wc_order_product_lookup` opl ON os.order_id = opl.order_id\nLEFT JOIN `term_relationships` tr ON opl.product_id = tr.object_id\nLEFT JOIN `term_taxonomy` tt ON tr.term_taxonomy_id = tt.term_taxonomy_id AND tt.taxonomy = 'product_cat'\nLEFT JOIN `terms` tm ON tt.term_id = tm.term_id\nWHERE 1=1\n  AND os.status NOT IN ('wc-pending','wc-cancelled','wc-failed','wc-checkout-draft','wc-auto-draft','wc-trash','pending','cancelled','failed','checkout-draft','auto-draft','trash')\nGROUP BY tt.term_id\nORDER BY value desc\nLIMIT 100",
+      "aegis_rows": 7,
+      "oracle_rows": 6,
+      "aegis_named_keys": [
+        "Bases",
+        "Caravan/Motorhome",
+        "Marine",
+        "Mattresses",
+        "Pillows",
+        "Upholstered"
+      ],
+      "oracle_named_keys": [
+        "Bases",
+        "Caravan/Motorhome",
+        "Marine",
+        "Mattresses",
+        "Pillows",
+        "Upholstered"
+      ],
+      "match": true,
+      "null_buckets": {
+        "aegis_surfaces": [
+          [
+            "None",
+            "153633.0"
+          ]
+        ],
+        "oracle_surfaces": [],
+        "comment": "Rows AEGIS surfaces that WooCommerce Analytics omits (conservative, non-silent); excluded from the named-category parity check."
+      }
+    },
+    {
+      "id": "q10_low_stock",
+      "question": "Which products are low on stock?",
+      "compiled_sql": "SELECT pml.sku AS `Product SKU`\nFROM `wc_product_meta_lookup` pml\nWHERE 1=1\n  AND (pml.stock_quantity IS NOT NULL AND pml.stock_quantity <= 2 AND pml.stock_status <> 'outofstock')\nLIMIT 100",
+      "aegis_rows": 0,
+      "oracle_rows": 0,
+      "aegis_named_keys": [],
+      "oracle_named_keys": [],
+      "match": true
+    }
+  ]
+}

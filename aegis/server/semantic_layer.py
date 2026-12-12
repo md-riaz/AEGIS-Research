@@ -69,6 +69,27 @@ FAN_OUT_TABLES = {"OrderItem", "Product", "Product_Category_Mapping", "Category"
 #: Metric binding tables that sit at order grain or coarser.
 ORDER_GRAIN_TABLES = {"Order", "Customer"}
 
+#: The hub/fact table the compiler roots the star schema on, and the preferred
+#: root order for non-hub (catalogue/customer-only) queries. The compiler read
+#: the literal "Order" in several places; a second schema has a differently
+#: named hub, so these are declared here and the compiler reads them. For
+#: nopCommerce the values reproduce the previous hard-coded behaviour exactly.
+ROOT_HUB_TABLE = "Order"
+ROOT_PREFERENCE = ["Order", "Product", "Customer"]
+
+#: Disjoint "sides" of the schema used to decide when the hub table must be
+#: pulled in as a bridge between otherwise-unconnected tables.
+BRIDGE_SIDES = {
+    "product": {"Product", "Category", "Product_Category_Mapping",
+                "Manufacturer", "Product_Manufacturer_Mapping"},
+    "customer": {"Customer", "Address", "Country"},
+    "hub": {"Order", "Shipment", "Store"},
+}
+
+#: ORDER BY used when a tabular ranking is rooted on the hub table (newest
+#: first). Schema-specific because it names the hub's own columns.
+HUB_RANKING_ORDER_BY = "o.CreatedOnUtc DESC, o.Id DESC"
+
 #: MANDATORY_PREDICATES — always applied when the table is in the join path.
 #:
 #: nopCommerce soft-deletes: Order, Product and Customer all implement

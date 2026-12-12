@@ -1,6 +1,8 @@
 # WooCommerce Semantic-Layer Port — Feasibility and Plan
 
-**Status:** planning document (no code written yet).
+**Status:** Phase 0–1 executed. §1–§12 are the original plan; §13 records the
+measured results (semantic layer built, 10/10 WooCommerce Analytics parity,
+portability cost quantified).
 **Goal:** reconfigure the AEGIS architecture for a *second* schema — a real
 WooCommerce store — by replacing the semantic layer, to turn the supervisor's
 planned portability study (Study 2) and the manuscript's §8 "future work"
@@ -250,3 +252,71 @@ through the real compiler+executor against WooCommerce Analytics as the oracle �
 the "first real increment." That alone substantiates the portability claim with
 *no LLM required*. Live end-to-end (Phase 4) follows once an LLM endpoint is
 available. Correct the README claims in the same change set.
+
+---
+
+## 13. Phase 0–1 results (executed)
+
+Phase 0–1 is done. A real WooCommerce store dump was loaded into a local
+MariaDB (evaluation-only; the dump, and the real customer PII it contains, were
+never committed and never sent to any LLM — there is no model call in this
+track). The WooCommerce semantic layer was written and driven through the
+**real, unmodified `SQLCompiler`**, and the compiled SQL was compared on the
+database against independently hand-written oracle queries that reproduce
+WooCommerce Analytics' own logic (including its reportable-status filter).
+
+Artifacts:
+
+- `aegis/server/semantic_layer_woocommerce.py` — the WooCommerce semantic layer
+  (12 metrics, 13 dimensions, 9 join paths, the reportable-status mandatory
+  predicate, and the compiler table constants).
+- `evaluation_dataset/woocommerce_port_validation.py` — the differential
+  harness; it swaps the WooCommerce definitions into the compiler and diffs
+  result sets against the oracle.
+- `evaluation_dataset/woocommerce_port_results.json` — the machine-readable run.
+
+### Fidelity result
+
+**10 / 10** business questions returned result sets matching WooCommerce
+Analytics' own logic: total sales, net sales, order count, average order value,
+items sold, sales by status, top-5 products by net revenue (item-grain
+fan-out), customer count, net revenue by category (taxonomy join), and
+low-stock products (catalogue-only query).
+
+Two findings worth stating plainly rather than smoothing over:
+
+- **Reportable-status parity.** Of 23 orders only 11 are reportable; the rest
+  are cancelled/failed. Applying the mandatory status predicate reproduces
+  WooCommerce Analytics' totals exactly (e.g. total sales 7 506, net 7 186).
+  Omitting it would have silently included cancelled/failed orders — the direct
+  WooCommerce analogue of the nopCommerce soft-delete defect.
+- **Category grain and the uncategorised bucket.** This store has two distinct
+  categories both named "Upholstered"; AEGIS groups by category identity
+  (`term_id`), so it does not merge them — the display-name merge defect
+  recorded in `CLAUDE.md`. Separately, AEGIS's category breakdown surfaces an
+  **uncategorised bucket (153 633 in net revenue)** that WooCommerce Analytics'
+  category report omits. This is a conservative, non-silent divergence (AEGIS
+  does not drop revenue); the 6 named categories match exactly, and the harness
+  reports the extra bucket rather than hiding it.
+
+### Portability metric (measured, not estimated)
+
+A faithful second-schema port was **not** "semantic layer only":
+
+- **1 new file** — `semantic_layer_woocommerce.py` — the schema configuration
+  that *should* be the whole change.
+- **2 shared files had to be generalised**, because the compiler hard-coded the
+  hub table as the literal string `"Order"` in six places (root selection for
+  aggregate and tabular queries, the BFS star root, the disjoint-set bridge, and
+  a hub-rooted ranking order-by). These were replaced by four schema-supplied
+  constants (`ROOT_HUB_TABLE`, `ROOT_PREFERENCE`, `BRIDGE_SIDES`,
+  `HUB_RANKING_ORDER_BY`); nopCommerce behaviour is unchanged (its full test
+  suite still passes) and WooCommerce now supplies its own values.
+- The **LLM parser and the safety scanner were genuinely untouched** — that part
+  of the original claim holds.
+
+The honest headline is therefore: *the LLM and safety layers port with zero
+changes; the compiler required a bounded, one-time generalisation to stop
+assuming a table named `Order`, after which the second schema is configuration
+only.* The README must be corrected to this, not to "compiler requires zero
+modification."

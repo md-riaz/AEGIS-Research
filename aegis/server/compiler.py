@@ -19,7 +19,8 @@ from .models import AnalysisPlan, Filter, FilterOperator
 from .semantic_layer import (METRICS, DIMENSIONS, JOIN_GRAPH, ALIAS_TO_TABLE,
                              APPROVED_PREDICATES, MANDATORY_PREDICATES,
                              MATRIX_SUMMARIES, PREDICATE_FIELD,
-                             TABLE_DATE_FIELDS)
+                             TABLE_DATE_FIELDS, ROOT_HUB_TABLE, ROOT_PREFERENCE,
+                             BRIDGE_SIDES, HUB_RANKING_ORDER_BY)
 
 # Configure module-level logger
 logger = logging.getLogger(__name__)
@@ -383,8 +384,8 @@ class SQLCompiler:
 
         # Resolve Join Path (for Tabular, we often have a single table or shallow joins)
         if self._needs_order_bridge(required_tables):
-            required_tables.add("Order")
-            rationale.append("Added 'Order' table as bridge for disjoint tables")
+            required_tables.add(ROOT_HUB_TABLE)
+            rationale.append(f"Added '{ROOT_HUB_TABLE}' table as bridge for disjoint tables")
 
         full_join_path = self._resolve_shortest_join_path(list(required_tables))
         rationale.append(f"Resolved Tabular Join Path: {' -> '.join(full_join_path)}")
@@ -405,8 +406,8 @@ class SQLCompiler:
         # if neither is present there is nothing to order by and the clause is
         # omitted rather than guessed at.
         direction = "DESC" if str(plan.sort).lower() == "desc" else "ASC"
-        if plan.limit and dim_obj and dim_obj.binding_table == "Order" and str(plan.sort).lower() == "desc":
-            sql_parts.append("ORDER BY o.CreatedOnUtc DESC, o.Id DESC")
+        if plan.limit and dim_obj and dim_obj.binding_table == ROOT_HUB_TABLE and str(plan.sort).lower() == "desc":
+            sql_parts.append(f"ORDER BY {HUB_RANKING_ORDER_BY}")
         elif plan.sort:
             if metric_included and metric_obj:
                 sql_parts.append(
@@ -698,10 +699,10 @@ class SQLCompiler:
     def _needs_order_bridge(self, tables: set) -> bool:
         """Check if Order table is needed to bridge disjoint table sets."""
         # If we only have tables from one side of the schema, no bridge needed
-        product_side = {"Product", "Category", "Product_Category_Mapping", "Manufacturer", "Product_Manufacturer_Mapping"}
-        customer_side = {"Customer", "Address", "Country"}
-        order_side = {"Order", "Shipment", "Store"}
-        
+        product_side = BRIDGE_SIDES.get("product", set())
+        customer_side = BRIDGE_SIDES.get("customer", set())
+        order_side = BRIDGE_SIDES.get("hub", set())
+
         has_product = bool(tables & product_side)
         has_customer = bool(tables & customer_side)
         has_order = bool(tables & order_side)
@@ -721,15 +722,9 @@ class SQLCompiler:
         if not join_path:
             return ""
 
-        # Pick root: prefer the table that ISN'T a junction table
-        if "Order" in join_path:
-            root = "Order"
-        elif "Product" in join_path:
-            root = "Product"
-        elif "Customer" in join_path:
-            root = "Customer"
-        else:
-            root = join_path[0]
+        # Pick root: prefer the schema's declared root tables (hub first), then
+        # fall back to whatever the join path starts with.
+        root = next((t for t in ROOT_PREFERENCE if t in join_path), join_path[0])
 
         alias = self.TABLE_ALIASES.get(root, 'root')
         from_clause = f"FROM `{root}` {alias}"
@@ -750,7 +745,7 @@ class SQLCompiler:
         sorted_joins = sorted([t for t in join_path if t != root], key=lambda x: self.JOIN_ORDER.get(x, 999))
 
         for table in sorted_joins:
-            if root != "Order" and table in NON_ORDER_JOINS and root in NON_ORDER_JOINS.get(table, {}):
+            if root != ROOT_HUB_TABLE and table in NON_ORDER_JOINS and root in NON_ORDER_JOINS.get(table, {}):
                 from_clause += f"\n{NON_ORDER_JOINS[table][root]}"
             elif table in self.JOIN_CLAUSES:
                 clause = self.JOIN_CLAUSES[table]
@@ -797,8 +792,8 @@ class SQLCompiler:
         if not target_nodes: return []
         if len(target_nodes) == 1: return target_nodes
         
-        # Prefer 'Order' as the root of the star/snowflake
-        root = "Order" if "Order" in target_nodes else target_nodes[0]
+        # Prefer the schema's hub table as the root of the star/snowflake
+        root = ROOT_HUB_TABLE if ROOT_HUB_TABLE in target_nodes else target_nodes[0]
         full_path_nodes = {root}
         
         for target in target_nodes:
@@ -863,7 +858,7 @@ class SQLCompiler:
         """
         if not join_path: return ""
 
-        root = "Order" if "Order" in join_path else join_path[0]
+        root = ROOT_HUB_TABLE if ROOT_HUB_TABLE in join_path else join_path[0]
         from_clause = f"FROM `{root}` {self.TABLE_ALIASES.get(root, 'root')}"
         
         # Consistent join order for determinism and performance
