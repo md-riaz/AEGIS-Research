@@ -200,15 +200,25 @@ constants (`ROOT_HUB_TABLE`, `ROOT_PREFERENCE`, `BRIDGE_SIDES`,
 `HUB_RANKING_ORDER_BY`); after that, a new schema is configuration only — a
 single `semantic_layer_*.py` module.
 
-This was validated against a **real WooCommerce store**: the semantic layer was
-driven through the unmodified compiler and its SQL diffed on the database
-against WooCommerce Analytics' own logic, matching on **10/10** business
-questions (see
-[`docs/analysis/woocommerce_port_feasibility.md` §13](docs/analysis/woocommerce_port_feasibility.md)
-and `evaluation_dataset/woocommerce_port_validation.py`). An end-to-end run with
-the live LLM parser is future work. See
+This was validated against a **real WooCommerce store**, both offline and
+end-to-end:
+
+- **Offline differential.** The semantic layer was driven through the compiler
+  and its SQL diffed on the database against WooCommerce Analytics' own logic,
+  matching on **10/10** business questions
+  (`evaluation_dataset/woocommerce_port_validation.py`).
+- **Live end-to-end (Study 2).** The full pipeline — live LLM parser included —
+  was run over a thirty-two-question answerable set and a twenty-one-question
+  boundary set. It answered and matched the oracle on **32/32** answerable
+  questions and refused **21/21** boundary ones (19 reject, 2 clarify), with the
+  parser and safety layer unchanged from the nopCommerce deployment
+  (`evaluation_dataset/woocommerce_study2.py`).
+
+See
+[`docs/analysis/woocommerce_port_feasibility.md` §13](docs/analysis/woocommerce_port_feasibility.md),
+Manuscript §6.8, and
 [EXPLAINER.md § Adding a New Schema](EXPLAINER.md#9-adding-a-new-schema-eg-woocommerce)
-for a step-by-step guide.
+for the step-by-step guide.
 
 ---
 
@@ -220,12 +230,13 @@ The full manuscript (`docs/AEGIS_Manuscript.md`) covers:
 - Semantic layer design and structured intent validation (§4.4–4.5)
 - SQL compilation with BFS join resolution (§4.7)
 - Prototype evaluation against 4 baselines (§6)
-- Limitations and future work, including cross-schema generalisation (§8)
+- Cross-schema generalization to WooCommerce (§6.8)
+- Limitations and future work (§8)
 
-The WooCommerce second-schema port is validated separately in
+The WooCommerce second-schema port is documented in full in
 [`docs/analysis/woocommerce_port_feasibility.md`](docs/analysis/woocommerce_port_feasibility.md)
-(10/10 parity against WooCommerce Analytics, offline differential; live
-end-to-end is future work).
+(10/10 offline parity against WooCommerce Analytics, plus live Study 2: 32/32
+answerable matched, 21/21 boundary refused).
 
 For committee Q&A preparation, architecture diagrams, and a complete walkthrough of a query through all 7 stages, see [`EXPLAINER.md`](EXPLAINER.md).
 
