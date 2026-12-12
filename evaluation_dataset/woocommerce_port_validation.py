@@ -73,7 +73,7 @@ def reconfigure_compiler_for_woocommerce() -> List[str]:
         changed.append(f"compiler.{name}")
 
     # Schema-specific dicts the compiler hard-codes as class attributes.
-    class_level = ["TABLE_ALIASES", "JOIN_ORDER", "JOIN_CLAUSES", "TABLE_DATE_FIELDS"]
+    class_level = ["TABLE_ALIASES", "JOIN_ORDER", "JOIN_CLAUSES", "TABLE_DATE_FIELDS", "SMART_JOINS"]
     for name in class_level:
         setattr(C.SQLCompiler, name, getattr(W, name))
         changed.append(f"SQLCompiler.{name}")

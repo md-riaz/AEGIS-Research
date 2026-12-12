@@ -119,6 +119,23 @@ class SQLCompiler:
         "SearchTerm": "",
     }
 
+    # Per-schema smart joins: the ON condition to use when a table is joined
+    # from a non-hub (catalogue/customer) root instead of the order hub. Keyed
+    # [table_being_joined][root_table]. WooCommerce overrides this so a
+    # product-rooted query (e.g. "which products are low on stock") does not
+    # route through the order-item fact and emit a hub-anchored ON condition.
+    SMART_JOINS: Dict[str, Dict[str, str]] = {
+        "Product_Category_Mapping": {
+            "Product": "LEFT JOIN `Product_Category_Mapping` pcm ON p.Id = pcm.ProductId",
+        },
+        "Category": {
+            "Product_Category_Mapping": "LEFT JOIN `Category` c ON pcm.CategoryId = c.Id",
+        },
+        "OrderItem": {
+            "Product": "LEFT JOIN `OrderItem` oi ON p.Id = oi.ProductId",
+        },
+    }
+
     # Standard table aliases
     TABLE_ALIASES: Dict[str, str] = {
         "Order": "o",
@@ -729,18 +746,11 @@ class SQLCompiler:
         alias = self.TABLE_ALIASES.get(root, 'root')
         from_clause = f"FROM `{root}` {alias}"
 
-        # Smart join clauses for non-Order roots
-        NON_ORDER_JOINS = {
-            "Product_Category_Mapping": {
-                "Product": "LEFT JOIN `Product_Category_Mapping` pcm ON p.Id = pcm.ProductId",
-            },
-            "Category": {
-                "Product_Category_Mapping": "LEFT JOIN `Category` c ON pcm.CategoryId = c.Id",
-            },
-            "OrderItem": {
-                "Product": "LEFT JOIN `OrderItem` oi ON p.Id = oi.ProductId",
-            }
-        }
+        # Smart join clauses for non-hub roots: when a join is reached from a
+        # catalogue/customer root rather than the order hub, the ON condition
+        # differs from the hub-anchored one in JOIN_CLAUSES. These are supplied
+        # per schema (self.SMART_JOINS), keyed [table_being_joined][root].
+        NON_ORDER_JOINS = self.SMART_JOINS
 
         sorted_joins = sorted([t for t in join_path if t != root], key=lambda x: self.JOIN_ORDER.get(x, 999))
 

@@ -320,3 +320,38 @@ changes; the compiler required a bounded, one-time generalisation to stop
 assuming a table named `Order`, after which the second schema is configuration
 only.* The README must be corrected to this, not to "compiler requires zero
 modification."
+
+### Live end-to-end result (real LLM parser in the loop)
+
+Phase 4 was then run with the **live intent parser** against the same store DB
+(`evaluation_dataset/woocommerce_port_live.py`): each natural-language question
+goes through the real model (`cx/gpt-5.6-luna-low` via the OmniRoute gateway),
+then semantic resolution, deterministic compilation and execution, and the
+result set is diffed against the WooCommerce Analytics oracle. The model sees
+only the question text and the injected WooCommerce vocabulary — never a
+customer row; there is no row-level data in any prompt.
+
+**Live result: 10/10.** The parser extracted correct typed intent on all ten
+questions (every outcome ANSWER, correct metric and dimension ids), and all ten
+compiled result sets matched WooCommerce Analytics — the same figures as the
+offline run, now with the model actually in the loop. Two points of interest:
+
+- "top products by net revenue" was parsed with an order-grain measure, and the
+  resolver's fan-out guard correctly re-expressed it at line-item grain for the
+  per-product breakdown — the mechanism ported unchanged.
+- The first live attempt exposed **one more compiler coupling** the offline run
+  had not: "which products are low on stock" is a catalogue query the model
+  grounds to a product name plus the low-stock predicate, but the compiler had
+  no direct product-post ⇄ product-meta join, so it bridged through the
+  order-item fact and emitted a hub-anchored `ON` condition with no hub table in
+  the query (invalid SQL). The fix is configuration, matching the pattern above:
+  a direct catalogue join path plus a per-schema `SMART_JOINS` map (promoted
+  from a hard-coded nopCommerce-only dict in the compiler to a schema-supplied
+  class attribute). After it, the live run is 10/10 and nopCommerce is still
+  unchanged. This is logged here rather than smoothed away: a faithful port
+  surfaces exactly these hub-assumption couplings, and finding them is the point
+  of running a second schema.
+
+Still outstanding: the gateway enforces a shared per-window quota on the codex
+model, so the run must be paced; and the temporary API key used here must be
+revoked.

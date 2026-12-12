@@ -312,7 +312,23 @@ JOIN_GRAPH = [
              on_clause="tr.term_taxonomy_id = tt.term_taxonomy_id AND tt.taxonomy = 'product_cat'"),
     JoinPath(source="term_taxonomy", target="terms",
              on_clause="tt.term_id = tm.term_id"),
+    # Direct catalogue edge: a product's post row and its meta-lookup row share
+    # the product id. Without this, a catalogue query joining product name to a
+    # stock predicate would be bridged through the order-item fact and silently
+    # restricted to products that have been ordered.
+    JoinPath(source="posts", target="wc_product_meta_lookup",
+             on_clause="pp.ID = pml.product_id"),
 ]
+
+#: Product-side join variants for catalogue roots (see SQLCompiler.SMART_JOINS).
+SMART_JOINS = {
+    "posts": {
+        "wc_product_meta_lookup": "LEFT JOIN `posts` pp ON pp.ID = pml.product_id",
+    },
+    "wc_product_meta_lookup": {
+        "posts": "LEFT JOIN `wc_product_meta_lookup` pml ON pml.product_id = pp.ID",
+    },
+}
 
 # --------------------------------------------------------------------------
 # Predicates / approved fragments

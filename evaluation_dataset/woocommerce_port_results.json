@@ -18,7 +18,8 @@
     "SQLCompiler.TABLE_ALIASES",
     "SQLCompiler.JOIN_ORDER",
     "SQLCompiler.JOIN_CLAUSES",
-    "SQLCompiler.TABLE_DATE_FIELDS"
+    "SQLCompiler.TABLE_DATE_FIELDS",
+    "SQLCompiler.SMART_JOINS"
   ],
   "results": [
     {
