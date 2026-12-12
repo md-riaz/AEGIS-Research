@@ -233,4 +233,10 @@ def chapter4(doc):
         "What implementation gaps remain after the current semantic-layer and compiler updates?",
         bold_lead="RQ7: ",
     )
+    add_bullet(
+        doc,
+        "Does the architecture transfer to a second, independently authored schema, and at "
+        "what cost in configuration and code change?",
+        bold_lead="RQ8: ",
+    )
     page_break(doc)

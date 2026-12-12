@@ -141,9 +141,13 @@ def chapter6(doc):
     )
     add_bullet(
         doc,
-        "Repeat the static-dataset process on a second schema such as WooCommerce or a "
-        "non-commerce operational database.",
-        bold_lead="Cross-schema evaluation: ",
+        "The architecture has now been evaluated on two independently authored schemas, "
+        "nopCommerce and WooCommerce (Section 5.7), which ports across different storage "
+        "designs at a bounded, declarative cost. Both are e-commerce platforms, so "
+        "cross-domain generality remains open: repeat the static-dataset process on a "
+        "non-commerce operational database, where the vocabulary and reportable-entity "
+        "conventions differ more sharply than between two storefronts.",
+        bold_lead="Cross-domain evaluation beyond e-commerce: ",
     )
     add_bullet(
         doc,
@@ -213,6 +217,19 @@ def chapter7(doc):
         "unreachable rather than statistically rare, and within this scope AEGIS "
         "demonstrates a practical path toward safer, more auditable natural-language "
         "analytics in institutional dashboard systems.",
+        space_after=12,
+    )
+    add_para(
+        doc,
+        "Finally, the architecture was shown to be more than a single-schema result. "
+        "Carrying it to WooCommerce, an independently authored platform, cost one "
+        "declarative semantic-layer module and a bounded compiler generalization, after "
+        "which the ported pipeline answered and matched every supported question in its "
+        "Study 2 set and refused every boundary one, with the intent parser and safety "
+        "layer unchanged (Section 5.7). Portability is thus a per-schema configuration "
+        "cost, not a redesign — evidence that the separation of language understanding "
+        "from approved query compilation is a property of the architecture rather than of "
+        "the nopCommerce deployment.",
         space_after=0,
     )
     page_break(doc)
