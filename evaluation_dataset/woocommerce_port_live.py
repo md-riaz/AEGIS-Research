@@ -201,8 +201,10 @@ async def main() -> int:
     print(f"RESULT: {passed}/{len(results)} live answers match WooCommerce Analytics")
 
     out = ROOT / "evaluation_dataset" / "woocommerce_port_live_results.json"
+    import os
     out.write_text(json.dumps(
-        {"model": model, "passed": passed, "total": len(results),
+        {"requested_model": os.getenv("LLM_MODEL", ""), "served_model": model,
+         "passed": passed, "total": len(results),
          "rebound_names": changed, "results": results}, indent=2, default=str))
     print(f"Wrote {out}")
     return 0

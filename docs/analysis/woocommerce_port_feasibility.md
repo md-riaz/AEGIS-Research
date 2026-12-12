@@ -325,7 +325,8 @@ modification."
 
 Phase 4 was then run with the **live intent parser** against the same store DB
 (`evaluation_dataset/woocommerce_port_live.py`): each natural-language question
-goes through the real model (`cx/gpt-5.6-luna-low` via the OmniRoute gateway),
+goes through the real model (`codex/gpt-5.6-luna` via the OmniRoute gateway,
+served as `gpt-5.6-luna`),
 then semantic resolution, deterministic compilation and execution, and the
 result set is diffed against the WooCommerce Analytics oracle. The model sees
 only the question text and the injected WooCommerce vocabulary — never a
