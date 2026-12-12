@@ -1,8 +1,12 @@
 # WooCommerce Semantic-Layer Port — Feasibility and Plan
 
-**Status:** Phase 0–1 executed. §1–§12 are the original plan; §13 records the
-measured results (semantic layer built, 10/10 WooCommerce Analytics parity,
-portability cost quantified).
+**Status:** Executed. §1–§12 are the original plan, written before the work and
+kept for the record; §13 records the measured results (semantic layer built,
+10/10 WooCommerce Analytics parity, full Study 2, portability cost quantified).
+The pre-work integrity findings in §1 are now **resolved**: the study exists,
+the README has been corrected, and the manuscript carries it as §6.8 "Evaluation
+D" rather than future work. Read §1's present-tense "the evaluation does not
+exist" claims as the state at planning time, not now.
 **Goal:** reconfigure the AEGIS architecture for a *second* schema — a real
 WooCommerce store — by replacing the semantic layer, to turn the supervisor's
 planned portability study (Study 2) and the manuscript's §8 "future work"
@@ -22,19 +26,22 @@ number is quoted here — this document only scopes the work.
   (WooCommerce) by replacing only [the semantic layer] … Portability:
   configuration time and code changes for the second schema."* (Not Northwind —
   WooCommerce.)
-- **Manuscript is honest.** `docs/AEGIS_Manuscript.md` §8 lists this as future
-  work, which is correct today.
-- **README is not.** `README.md` currently states the study as done:
-  - L195: *"The WooCommerce evaluation in this research took 14 person-hours
-    end-to-end."* — the evaluation does not exist.
-  - L195: *"Only the semantic layer changes — the LLM, compiler, and safety
-    scanner require zero modification."* — **inaccurate**: `compiler.py` holds
-    nopCommerce-specific `TABLE_ALIASES` and `JOIN_ORDER` constants (see §7).
-  - L207: *"Generalizability study on WooCommerce (§6.8)"* — manuscript §6.8 is
-    "Interpretation"; there is no such study.
+- **The pre-work audit (now resolved).** At planning time the deliverables
+  disagreed, and this plan existed to fix that. For the record, the findings
+  were:
+  - The README claimed a "14 person-hours end-to-end" WooCommerce evaluation
+    that had not been run. *Resolved:* the study has been run, and no
+    person-hours figure is claimed — the cost is stated as the artifact (one
+    semantic-layer module plus a bounded compiler generalization).
+  - The README claimed the compiler needed "zero modification". *Resolved:* the
+    README now scopes zero-modification to the LLM parser and safety scanner and
+    states the bounded compiler generalization separately (see §7).
+  - A dangling reference pointed to manuscript "§6.8" for a generalizability
+    study that did not exist. *Resolved:* §6.8 is now "Evaluation D:
+    Cross-Schema Generalization (WooCommerce)" and carries the study.
 
-  These claims must either be **made true** (this plan) or **corrected** to
-  match the manuscript's future-work framing. Doing the port is the stronger
+  These claims have been **made true** (this plan was executed). Doing the port
+  is the stronger
   outcome: it converts a stated limitation into a demonstrated strength.
 
 ---
@@ -211,8 +218,10 @@ products.
 | 5 | Write-up: real §6.8 + fix README; figures | 3–4 h | no |
 
 Phases 0–3 and 5 need **no LLM** and prove the port (semantic layer + compiler +
-oracle correctness). The README's "14 person-hours" is in the right order of
-magnitude; ~16–22 h is more realistic including the oracle work and write-up.
+oracle correctness). The estimates above are planning figures; the port was not
+formally timed, and the deliverables now state the cost as the artifact (one
+semantic-layer module plus a bounded compiler generalization) rather than any
+person-hours number.
 
 ---
 
@@ -230,17 +239,20 @@ magnitude; ~16–22 h is more realistic including the oracle work and write-up.
 
 ---
 
-## 11. Integrity fixes needed regardless of the port
+## 11. Integrity fixes (applied)
 
-Independent of whether the full study is done now, the README overstates the
-current state and should be reconciled with the manuscript:
+These were flagged before the port and have since been applied, because the full
+study was executed rather than deferred:
 
-- `README.md` L195 — do **not** claim the WooCommerce evaluation was done /
-  "14 person-hours end-to-end" until it is.
-- `README.md` L195 — correct "compiler … require zero modification" (false:
-  `compiler.py` holds nopCommerce table constants).
-- `README.md` L207 — "Generalizability study on WooCommerce (§6.8)" — either
-  deliver §6.8 or reword to future work, matching manuscript §8.
+- **Done** — the README no longer claims a "14 person-hours end-to-end"
+  evaluation; the study has been run and the cost is stated as the artifact, with
+  no person-hours figure.
+- **Done** — the README now scopes "zero modification" to the LLM parser and
+  safety scanner, and states the bounded compiler generalization separately
+  (`compiler.py` reads `ROOT_HUB_TABLE` and related constants from the semantic
+  layer; see §7).
+- **Done** — manuscript §6.8 is now "Evaluation D: Cross-Schema Generalization
+  (WooCommerce)" and carries the study; the dangling reference is resolved.
 
 ---
 
