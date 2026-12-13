@@ -4,7 +4,7 @@
 
 The language model receives a single system prompt that is built at runtime from the semantic layer. The approved metric IDs, dimension IDs, and named-condition IDs, each with a short description, are pasted into the prompt, so the model maps the user's wording onto identifiers the rest of the pipeline already understands. This is the vocabulary-injection step of Section 4.4. The model is asked to return one typed JSON object and nothing else; it never writes SQL.
 
-The object the model must return is given in Table [[tab:9]].
+The object the model must return is given in Table [[tab:10]].
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -33,7 +33,7 @@ These rules are what turn a model-reported gap into the ANSWER / CLARIFY / REJEC
 
 ## Appendix B: Semantic-Layer Format
 
-Every answerable concept is declared as a typed object in the semantic layer. The three main object types and their fields are listed in Table [[tab:10]]. A metric or dimension names the one SQL expression it stands for and the table that expression reads from; join paths are declared once and reused, so the compiler never infers a join.
+Every answerable concept is declared as a typed object in the semantic layer. The three main object types and their fields are listed in Table [[tab:11]]. A metric or dimension names the one SQL expression it stands for and the table that expression reads from; join paths are declared once and reused, so the compiler never infers a join.
 
 | Object | Field | Purpose |
 |---|---|---|
@@ -51,7 +51,7 @@ Two kinds of predicate are also declared centrally. Mandatory predicates are app
 
 ## Appendix C: Approved Metric Definitions
 
-Table [[tab:11]] lists the approved metrics and the SQL expression each one compiles to, read directly from the semantic-layer source.
+Table [[tab:12]] lists the approved metrics and the SQL expression each one compiles to, read directly from the semantic-layer source.
 
 | Metric ID | Label | SQL expression |
 |---|---|---|

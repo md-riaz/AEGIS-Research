@@ -27,6 +27,7 @@ TABLE_CAPTIONS = [
     "Fidelity against nopCommerce's own report implementations.",
     "AEGIS and a direct LLM-to-SQL baseline on the same 500 questions.",
     "Per-stage latency over the supported questions of the live benchmark.",
+    "WooCommerce second-schema results (Study 2).",
     "Structural comparison between direct LLM-to-SQL and AEGIS.",
     "Typed intent object the language model returns.",
     "Fields of a semantic-layer object declaration.",
@@ -795,13 +796,13 @@ def make_tex(md: str) -> str:
 def make_esm_tex(appendix_md: str) -> str:
     """Standalone Electronic Supplementary Material holding Appendices A-C.
 
-    The appendix tables are Tables 9-11 of the manuscript and the appendix text
-    refers to them by those numbers, so the ESM continues the table counter at 8
-    (first ESM table = Table 9) and the in-text ``\\ref{tab:9}`` references resolve
-    inside this document.
+    The appendix tables are Tables 10-12 of the manuscript and the appendix text
+    refers to them by those numbers, so the ESM continues the table counter at 9
+    (first ESM table = Table 10) and the in-text ``\\ref{tab:10}`` references
+    resolve inside this document.
     """
     wrapper = "# ESM\n\n**Keywords:** supplementary\n\n" + appendix_md
-    state = {"table_no": 8}
+    state = {"table_no": 9}
     body_parts = [block_to_latex(block, state) for block in parse_blocks(wrapper)]
     body = "\n\n".join(part for part in body_parts if part.strip())
     body = fix_known_citations(body)

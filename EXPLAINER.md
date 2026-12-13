@@ -79,7 +79,7 @@ flowchart LR
     style SQL_LAYER fill:#d4edda,stroke:#28a745
 ```
 
-**The formal guarantee:** The set of SQL statements AEGIS can produce equals the Cartesian product of *(15 metrics) × (34 dimensions) × (finite filter operators)*. That set is enumerable and auditable. SQL injection through the natural-language input channel would need to generate SQL *outside* this set — and the architecture makes that impossible within the defined threat boundary (trusted semantic-layer definitions and administrator-controlled compiler templates).
+**The formal guarantee:** The set of SQL statements AEGIS can produce equals the Cartesian product of *(27 metrics) × (37 dimensions) × (finite filter operators)*. That set is enumerable and auditable. SQL injection through the natural-language input channel would need to generate SQL *outside* this set — and the architecture makes that impossible within the defined threat boundary (trusted semantic-layer definitions and administrator-controlled compiler templates).
 
 ---
 
@@ -130,7 +130,7 @@ flowchart LR
 
     M["📊 15 METRICS\nNamed SQL aggregate expressions\ne.g. revenue, order_count, profit"]
     D["🔖 34 DIMENSIONS\nGrouping & filtering axes\ne.g. product_name, order_month, country"]
-    J["🔗 11 JOIN PATHS across 12 tables\nOut of 126 tables in the full schema\n114 system/CMS/config tables are hidden\nCompiler uses BFS to find minimal joins"]
+    J["🔗 16 JOIN PATHS across 12 tables\nOut of 126 tables in the full schema\n114 system/CMS/config tables are hidden\nCompiler uses BFS to find minimal joins"]
 
     SL --> M
     SL --> D
@@ -228,7 +228,7 @@ flowchart LR
 
 ### 4.4 Vocabulary Injection — How the LLM Learns the Vocabulary
 
-AEGIS doesn't maintain a synonym dictionary. All 15 metric IDs and 34 dimension IDs are embedded directly into the LLM system prompt at startup (~1,100 tokens). The LLM does synonym resolution at inference time.
+AEGIS doesn't maintain a synonym dictionary. All 27 metric IDs and 37 dimension IDs are embedded directly into the LLM system prompt at startup (~1,100 tokens). The LLM does synonym resolution at inference time.
 
 ```mermaid
 sequenceDiagram
@@ -236,7 +236,7 @@ sequenceDiagram
     participant LLM as LLM
     participant IP as IntentParser
 
-    Note over SP: Built once from semantic_layer.py<br/>Contains all 15 metric IDs + descriptions<br/>Contains all 34 dimension IDs + descriptions<br/>Contains 11 intent class definitions + examples
+    Note over SP: Built once from semantic_layer.py<br/>Contains all 27 metric IDs + descriptions<br/>Contains all 37 dimension IDs + descriptions<br/>Contains 11 intent class definitions + examples
 
     IP->>LLM: system_prompt + user query
     Note over LLM: "top 5 products by sales"
@@ -306,7 +306,7 @@ The sequence diagram above shows *what* moves between stages. This trace shows *
 
 #### Stage 1 — LLM extracts intent (`intent_parser.py`)
 
-The system prompt embeds only the 15 metric IDs and 34 dimension IDs — never table names or schema DDL. The LLM returns a JSON object; Pydantic validates its shape before anything else runs:
+The system prompt embeds only the 27 metric IDs and 37 dimension IDs — never table names or schema DDL. The LLM returns a JSON object; Pydantic validates its shape before anything else runs:
 
 ```python
 # intent_parser.py — response_format={"type": "json_object"}
@@ -560,15 +560,53 @@ flowchart TD
 
 ## 8. Prototype Evaluation Results
 
-| System | Unsafe SQL Rate | Execution Validity | Coverage |
-|--------|----------------|-------------------|---------|
-| B1 — Direct LLM-to-SQL (GPT-4) | **5.0%** | 99.0% | 99.0% |
-| B2 — Decomposed LLM (chain-of-thought) | **3.0%** | 97.0% | 97.0% |
-| B3 — Template-only (no LLM, keyword matching) | **1.0%** | 66.0% | 55.0% |
-| B4 — AEGIS ablated (no semantic layer) | **0.0%** | 88.7% | 91.0% |
-| **AEGIS (full system)** | **0.0%** | **100.0%** | **100.0%** |
+Evaluation rests on two static nopCommerce materials — a 500-question
+natural-language benchmark (breadth) and nopCommerce's own 20 standard admin
+reports (fidelity) — plus a direct-LLM baseline over the same 500 questions, and
+a second-schema generalization study on WooCommerce. Full detail, including
+per-stage latency, is in Manuscript §6.
 
-AEGIS achieved 0% unsafe SQL rate across all 100 benchmark queries — the only system to do so while maintaining 100% execution validity. B3 (template-only) also got 0% injection, but at the cost of dramatically reduced coverage (55%) and validity (66%). That confirms that safety without LLM intent understanding just isn't viable.
+**Breadth — 500-question live run** (full pipeline, live parser):
+
+| Measure | Result |
+|---|---:|
+| Parser success | 500/500 |
+| Supported answer rate | 421/425 (99.1%) |
+| Supported execution validity | 421/425 (99.1%) |
+| Boundary requests refused | 75/75 (64 reject, 11 clarify) |
+| Boundary answered despite an unmapped concept | 0/500 |
+
+**Fidelity — nopCommerce's own 20 admin reports:**
+
+| Check | Result |
+|---|---:|
+| Reached an answer and compiled to SQL | 19/20 |
+| Result set matched the platform's own query | 15/20 (75.0%) |
+
+The five that did not match returned no different value: four differ only in
+presentation (result-set size or label column), and the fifth, low stock,
+produced no query to compare.
+
+**Baseline — direct LLM-to-SQL, same 500 questions, no semantic layer:**
+
+| Metric | AEGIS | Direct LLM-to-SQL |
+|---|---:|---:|
+| Supported execution validity | 421/425 (99.1%) | 377/425 (88.7%) |
+| Out-of-scope questions answered | 0/75 (0%) | 23/75 (30.7%) |
+| Queries containing a forbidden construct | 0 | 3/500 |
+
+The middle row carries the finding: the unconstrained model answered nearly a
+third of the questions the semantic layer cannot express — forecasts, churn,
+review text — with confident, executable SQL that addresses a different question
+than the one asked. AEGIS answered none of them, and its compiler emitted no
+forbidden construct because it expands only a closed set of templates and never
+inserts model-produced text.
+
+**Generalization — WooCommerce second schema (Study 2):** the same architecture
+was carried to an independently authored schema. Answerable **32/32** matched the
+oracle; boundary **21/21** were refused (19 reject, 2 clarify); none answered.
+The parser, safety monitor, and ANSWER / CLARIFY / REJECT model were unchanged
+(Manuscript §6.8).
 
 ---
 
@@ -576,12 +614,12 @@ AEGIS achieved 0% unsafe SQL rate across all 100 benchmark queries — the only 
 
 ```mermaid
 flowchart LR
-    A["1. Identify business questions\nWhat does the team need to answer?\n~2 hours"] -->
-    B["2. Define METRICS\nWrite SQL aggregate expressions\nfor each measurable fact\n~3 hours"] -->
-    C["3. Define DIMENSIONS\nWrite SQL expressions for\neach grouping / filter axis\n~4 hours"] -->
-    D["4. Define JOIN_GRAPH\nMap FK relationships between\ntables as JoinPath edges\n~3 hours"] -->
-    E["5. Test & iterate\nRun benchmark queries\n~2 hours"] -->
-    F(["✅ New schema live\n~14 person-hours total"])
+    A["1. Identify business questions\nWhat does the team need to answer?"] -->
+    B["2. Define METRICS\nWrite SQL aggregate expressions\nfor each measurable fact"] -->
+    C["3. Define DIMENSIONS\nWrite SQL expressions for\neach grouping / filter axis"] -->
+    D["4. Define JOIN_GRAPH\nMap FK relationships between\ntables as JoinPath edges"] -->
+    E["5. Test & iterate\nRun the differential + Study 2 sets"] -->
+    F(["✅ New schema live\none semantic-layer module"])
 ```
 
 ---
@@ -590,7 +628,7 @@ flowchart LR
 
 ```
 aegis/server/
-├── semantic_layer.py      ← START HERE: the 15 metrics, 34 dimensions, 11 join paths
+├── semantic_layer.py      ← START HERE: the 27 metrics, 37 dimensions, 16 join paths
 ├── intent_parser.py       ← Stage 1: LLM → IntentObject (the only AI code)
 ├── models.py              ← Pydantic contracts: IntentObject, IntentClass enum
 ├── mapper.py              ← Stage 3: business logic expansion + time resolution
@@ -622,7 +660,7 @@ The limitation is the point. Every NL2SQL system that lets the LLM write SQL inh
 
 **Q: How is this different from just whitelisting SQL queries?**
 
-Whitelisting SQL is brittle. You'd have to enumerate every possible query pattern in advance, and for parameterised queries that's an exponentially large set. AEGIS instead whitelists the *building blocks* (15 metrics, 34 dimensions) and composes them at runtime. The number of answerable queries is `15 × 34 × (filter combinations)` — far larger than any static whitelist — while the SQL output stays structurally bounded.
+Whitelisting SQL is brittle. You'd have to enumerate every possible query pattern in advance, and for parameterised queries that's an exponentially large set. AEGIS instead whitelists the *building blocks* (27 metrics, 37 dimensions) and composes them at runtime. The number of answerable queries is `15 × 34 × (filter combinations)` — far larger than any static whitelist — while the SQL output stays structurally bounded.
 
 ---
 
@@ -673,7 +711,7 @@ No business analyst ever asks *"Show me revenue by ScheduleTask"* or *"Top custo
 
 **Q: Is the 12-table scope a limitation of your approach or a limitation of your implementation?**
 
-It's a limitation of the current **implementation**, not of the **approach**. The architecture makes no assumption about the number of tables. Adding a new table to AEGIS only needs adding entries to `METRICS`, `DIMENSIONS`, and `JOIN_GRAPH` in `semantic_layer.py`. The WooCommerce evaluation shows this in practice — a completely different schema was integrated in roughly 14 person-hours. For this thesis, the 12 analytics tables cover the complete analytics-relevant subset of nopCommerce and were enough to support all 100 benchmark queries.
+It's a limitation of the current **implementation**, not of the **approach**. The architecture makes no assumption about the number of tables. Adding a new table to AEGIS only needs adding entries to `METRICS`, `DIMENSIONS`, and `JOIN_GRAPH` in `semantic_layer.py`. The WooCommerce evaluation shows this in practice — a completely different, independently authored schema was supported by one new semantic-layer module plus a bounded compiler generalization, with the parser and safety layer unchanged (Manuscript §6.8). For this thesis, the 12 analytics tables cover the complete analytics-relevant subset of nopCommerce and were enough to support the 500-question benchmark and all 20 standard admin reports.
 
 ---
 
@@ -770,7 +808,7 @@ Stage 2 (Structured Intent Validation) catches exactly this. If the LLM outputs 
 
 **Q: The LLM could still misinterpret the user's intent and return the wrong metric. How is that handled?**
 
-Yeah, that's a fair point — this is the *accuracy* problem, which is separate from the *safety* problem. AEGIS doesn't claim the LLM always picks the correct metric. The benchmark shows 94% accuracy across 100 queries. The 6% failure rate comes from queries where the LLM chose a semantically adjacent but incorrect metric (e.g., `line_item_revenue` instead of `revenue`). These are intent errors, not safety failures — the generated SQL is safe, just not what the user wanted. Future work includes a clarification-request mechanism where AEGIS asks a follow-up question when confidence is low.
+Yeah, that's a fair point — this is the *accuracy* problem, which is separate from the *safety* problem. AEGIS doesn't claim the LLM always picks the correct metric. On the 500-question live run, the parser's intent matched the committed annotation on every slot in 386 of 425 supported questions (90.8%); the behavioural answer rate is higher (421/425, 99.1%) because a request can still be answered correctly without matching every slot. When the LLM chooses a semantically adjacent but incorrect metric (e.g., `line_item_revenue` instead of `revenue`), that is an intent error, not a safety failure — the generated SQL is still safe, just not what the user wanted. AEGIS's ANSWER / CLARIFY / REJECT channel already returns a clarification rather than guessing when the intent is ambiguous or unmapped, rather than this being future work.
 
 ---
 
@@ -837,9 +875,9 @@ RAG-based NL2SQL retrieves relevant schema fragments to constrain the LLM's SQL 
 
 ---
 
-**Q: Schema-aware fine-tuned models achieve 85% accuracy. AEGIS achieves 94%. Why is AEGIS more accurate?**
+**Q: Why would a constrained system like AEGIS be more reliable than a fine-tuned text-to-SQL model on this domain?**
 
-Fine-tuned models learn to generate SQL that matches the training schema. When a query is ambiguous or uses slightly different terminology from the training data, they hallucinate. AEGIS avoids hallucination by design. The LLM maps language to a small vocabulary (15 metrics, 34 dimensions) rather than generating an arbitrary SQL string. The output space shrinks from ∞ possible SQL strings to 15 × 34 possible (metric, dimension) pairs — and a smaller output space is just easier to get right consistently.
+Fine-tuned models learn to generate SQL that matches the training schema. When a query is ambiguous or uses slightly different terminology from the training data, they can hallucinate. AEGIS avoids hallucination by design. The LLM maps language to a small vocabulary (27 metrics, 37 dimensions) rather than generating an arbitrary SQL string. The output space shrinks from ∞ possible SQL strings to a bounded set of (metric, dimension) pairs — a smaller output space is easier to get right consistently, and anything outside it is refused rather than guessed. The measured intent-agreement on this domain is 90.8% exact-slot match (386/425) with a 99.1% behavioural answer rate; the contribution is not a higher accuracy number than some external model, but that the unsupported remainder is refused instead of answered wrongly.
 
 ---
 
@@ -853,9 +891,9 @@ Schema linking identifies which tables and columns a query refers to. These tool
 
 ---
 
-**Q: How were the 100 benchmark queries constructed? Could there be selection bias?**
+**Q: How was the 500-question benchmark constructed? Could there be selection bias?**
 
-The 100-query dataset covers all 11 intent classes, multiple complexity levels (simple aggregations, multi-dimension breakdowns, filtered queries, time-scoped queries), and 20 adversarial injection attempts. The queries were written to represent realistic business analytics requests on an e-commerce schema — not constructed to favour AEGIS. The adversarial queries specifically target known LLM vulnerabilities: prompt injection, indirect injection via filter values, and instruction override attempts.
+The dataset has 500 natural-language questions: 425 supported requests that span the implemented intent classes and complexity levels (simple aggregations, multi-dimension breakdowns, filtered and time-scoped queries) and 75 realistic out-of-boundary requests (web telemetry, marketing attribution, forecasting, churn, review sentiment, supplier operations, and similar). Each question carries a committed intent annotation and an expected outcome, so the set doubles as a no-LLM regression gate. The questions were written to represent realistic e-commerce analytics requests, including ones the semantic layer deliberately cannot express — the point of the boundary set is to test refusal, not to favour AEGIS. The author-generated nature of the set is stated as a limitation in Manuscript §8.
 
 ---
 
@@ -865,9 +903,9 @@ SQL accuracy is measured by executing both the AEGIS-generated SQL and a hand-au
 
 ---
 
-**Q: Your WooCommerce evaluation claims 14 person-hours. How was this measured?**
+**Q: What did the WooCommerce port actually cost?**
 
-The 14-hour estimate is based on the actual time I spent defining the WooCommerce semantic layer: identifying analytics requirements (2h), writing metric SQL expressions (3h), writing dimension SQL expressions (4h), defining join paths (3h), and testing (2h). It's a single-researcher estimate and should be treated as an indicative lower bound — teams unfamiliar with the schema would likely take longer.
+The port was not formally timed, so no person-hour figure is claimed. What is concrete is the artifact: one new semantic-layer module (12 metrics, 13 dimensions, a 10-edge join graph) plus a bounded, one-time generalization of the compiler that removed six nopCommerce-specific literals in favour of schema-supplied constants. The intent parser, the safety monitor, and the ANSWER / CLARIFY / REJECT outcome model were not changed, and the nopCommerce path's emitted SQL is byte-identical before and after the generalization. Portability is therefore a declaration-and-template cost paid once per schema, not a change to the architecture (Manuscript §6.8).
 
 ---
 
@@ -881,9 +919,9 @@ Three honest limitations:
 
 1. **Bounded vocabulary**: AEGIS can only answer questions about metrics and dimensions defined in the semantic layer. Ad-hoc analytical questions outside this vocabulary return a `CoverageError`. If a business analyst needs a metric that hasn't been defined yet, they have to request it from a developer.
 
-2. **Upfront semantic layer cost**: deploying AEGIS on a new schema needs the semantic layer to be built first (~14 person-hours for WooCommerce). That's lower than model fine-tuning, but higher than zero-shot NL2SQL tools that accept a schema dump directly.
+2. **Upfront semantic layer cost**: deploying AEGIS on a new schema needs the semantic layer to be built first — one declarative module per schema, as the WooCommerce port showed. That's lower than model fine-tuning, but higher than zero-shot NL2SQL tools that accept a schema dump directly.
 
-3. **Accuracy ceiling**: at 94%, AEGIS misclassifies roughly 1 in 17 queries on the domain benchmark. For high-stakes analytical decisions, users should verify generated queries against expected results.
+3. **Intent-accuracy ceiling**: exact-slot intent agreement on the 500-question domain benchmark is 90.8% (386/425), so the parser mis-slots roughly 1 in 11 supported requests. Many still answer correctly (behavioural answer rate 99.1%), but for high-stakes analytical decisions users should verify generated queries against expected results.
 
 **These aren't architectural flaws** — they're trade-offs inherent to the safety-by-design approach. Every safety property in AEGIS comes at the cost of a corresponding expressiveness constraint.
 
@@ -912,7 +950,7 @@ AEGIS optimizes for a different set of properties:
 | Query flexibility | High — any SQL expressible | Bounded — supported patterns only |
 | Safety guarantee | Probabilistic (improves with model) | Structural (within threat boundary) |
 | Metric consistency | Depends on prompt | Enforced by semantic layer |
-| Auditability | Hard — every output must be inspected | Easy — inspect 15 metrics + 34 dimensions |
+| Auditability | Hard — every output must be inspected | Easy — inspect 27 metrics + 37 dimensions |
 | Permission enforcement | External/prompt-level | Built-in, post-LLM |
 | Cost per query | High (frontier model) | Low (small model + deterministic stages) |
 

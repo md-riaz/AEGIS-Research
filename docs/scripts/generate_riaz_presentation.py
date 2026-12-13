@@ -218,9 +218,10 @@ SQL চলে, প্রতিটা উত্তর সঠিক তা নয�
 জন্য একটা constraint-based আর্কিটেকচার।" """,
 
 "Future Work": """দ্রুত যান — এটা শেষের দিকের স্লাইড, কমিটি ততক্ষণে প্রশ্নের জন্য তৈরি।
-সবচেয়ে শক্ত পয়েন্টটা প্রথমে বলুন: "শুধু semantic layer বদলে অন্য একটা
-ই-কমার্স সিস্টেমে চালানো — এটাই পরবর্তী আসল পরীক্ষা, কারণ এতেই প্রমাণ হবে
-আর্কিটেকচারটা schema-নিরপেক্ষ।"
+সবচেয়ে শক্ত পয়েন্টটা প্রথমে বলুন: "শুধু semantic layer বদলে WooCommerce-এ
+চালিয়ে আমরা ইতিমধ্যেই দেখিয়েছি আর্কিটেকচারটা schema-নিরপেক্ষ (Track 3) —
+একটা declarative module, parser ও safety layer অপরিবর্তিত। তাই পরবর্তী
+আসল পরীক্ষা হলো ই-কমার্সের বাইরে একটা অপারেশনাল ডেটাবেস।"
 বাকিগুলো এক নিঃশ্বাসে: আরও reference রিপোর্ট, PostgreSQL ও SQL Server,
 clarification আচরণ, চার্ট সুপারিশ।""",
 
@@ -1141,7 +1142,7 @@ def create_presentation():
 
     # 2
     s = add_content_slide("Outline")
-    add_bullet_text(s, "1. Introduction and Problem Statement\n2. The Idea in One Picture\n3. Literature Review and Research Gap\n4. Objectives and Methodology\n5. AEGIS Architecture (Stages 1-7)\n6. Semantic Layer and Compiler\n7. Query-to-SQL Walkthrough, Including Joins\n8. Prototype Implementation\n9. Evaluation: 500 Questions and 20 Admin Reports\n10. Limitations, Conclusion, and Future Work\n11. Appendix: Schema, Semantic Layer, Compiler Code", Inches(1.55), Inches(1.75), Inches(10.3), Inches(4.8), font_size=18)
+    add_bullet_text(s, "1. Introduction and Problem Statement\n2. The Idea in One Picture\n3. Literature Review and Research Gap\n4. Objectives and Methodology\n5. AEGIS Architecture (Stages 1-7)\n6. Semantic Layer and Compiler\n7. Query-to-SQL Walkthrough, Including Joins\n8. Prototype Implementation\n9. Evaluation: 500 Questions, 20 Admin Reports, and a Second Schema\n10. Limitations, Conclusion, and Future Work\n11. Appendix: Schema, Semantic Layer, Compiler Code", Inches(1.55), Inches(1.75), Inches(10.3), Inches(4.8), font_size=18)
 
     # 3
     s = add_content_slide("Introduction")
@@ -1556,23 +1557,67 @@ def create_presentation():
                      fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
     style_table(tbl, margin_left=0.06, margin_right=0.06, margin_top=0.025, margin_bottom=0.025)
     add_flat_box(s, "The five reports that did not match, and why", Inches(0.85), Inches(3.62), Inches(11.5), Inches(0.44), soft_green, primary_color, font_size=12.5)
-    tbl = s.shapes.add_table(4, 2, Inches(0.85), Inches(4.16), Inches(11.5), Inches(1.5)).table
+    tbl = s.shapes.add_table(5, 2, Inches(0.85), Inches(4.16), Inches(11.5), Inches(1.72)).table
     tbl.columns[0].width = Inches(4.6)
     tbl.columns[1].width = Inches(6.9)
     add_header_row(tbl, ["Difference", "Reports affected"], size=11)
     rows = [
-        ["Row count only — the platform's report\ncarries its own LIMIT (5, 15, 100)",
-         "Bestsellers by quantity, Bestsellers by amount, Latest orders, Best customers by order count"],
+        ["Row count only — the platform's report\ncarries its own LIMIT (5, 100)",
+         "Bestsellers by quantity, Latest orders, Best customers by order count"],
         ["Label column — customer name where the\nplatform's query labels by email",
          "Best customers by order total, Best customers by order count"],
+        ["Not produced — dimension placed in the\nmetric slot, so no query to compare",
+         "Low stock"],
         ["Wrong value", "None. Every overlapping row agrees to the last decimal."],
     ]
     for r, row in enumerate(rows, start=1):
         for c, text in enumerate(row):
-            set_cell(tbl.cell(r, c), text, size=10.5, bold=(r == 3),
+            set_cell(tbl.cell(r, c), text, size=10.5, bold=(r == 4),
                      fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
     style_table(tbl, margin_left=0.06, margin_right=0.06, margin_top=0.02, margin_bottom=0.02)
     add_plain_line(s, "Where the numbers differ from nopCommerce's own reports, they do not — only how many rows and which label.")
+
+    # Track 3 — second schema. Loaded from the committed Study 2 artifacts, so a
+    # re-run and rebuild keep the deck and the JSON in step.
+    woo = load_result_json('woocommerce_study2_results.json')
+    woo_port = load_result_json('woocommerce_port_results.json')
+    s = add_content_slide("Evaluation Track 3: a Second Schema (WooCommerce)")
+    add_bullet_text(
+        s,
+        "The same architecture carried to an independently authored platform. WooCommerce's analytics tables form a "
+        "different star schema — different table names, grains, and status rules than nopCommerce.",
+        Inches(0.85), Inches(1.4), Inches(11.5), Inches(0.72), font_size=13.5)
+    def _woo(payload, track, field="passed"):
+        if not payload or track not in payload:
+            return "not measured"
+        t = payload[track]
+        return f"{t.get(field)}/{t.get('total')}"
+    woo_ans = _woo(woo, 'answerable')
+    woo_bnd = _woo(woo, 'boundary')
+    woo_off = (f"{woo_port['passed']}/{woo_port['total']}" if woo_port else "not measured")
+    tbl = s.shapes.add_table(4, 2, Inches(0.85), Inches(2.15), Inches(11.5), Inches(1.9)).table
+    tbl.columns[0].width = Inches(6.5)
+    tbl.columns[1].width = Inches(5.0)
+    add_header_row(tbl, ["Measure", "Result"], size=12)
+    rows = [
+        ["Answerable questions matching the oracle (live pipeline)", woo_ans],
+        ["Boundary questions refused — 19 rejected, 2 clarified, none answered", woo_bnd],
+        ["Offline differential parity against WooCommerce Analytics", woo_off],
+    ]
+    for r, row in enumerate(rows, start=1):
+        for c, text in enumerate(row):
+            set_cell(tbl.cell(r, c), text, size=12, bold=(c == 1),
+                     align=PP_ALIGN.LEFT if c == 0 else PP_ALIGN.CENTER,
+                     fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
+    style_table(tbl, margin_left=0.07, margin_right=0.07, margin_top=0.03, margin_bottom=0.03)
+    add_flat_box(s, "What the port cost", Inches(0.85), Inches(4.25), Inches(11.5), Inches(0.44), soft_green, primary_color, font_size=12.5)
+    add_bullet_text(
+        s,
+        "- One new semantic-layer module: 12 metrics, 13 dimensions, a 10-edge join graph.\n"
+        "- A bounded compiler generalization: six nopCommerce-specific literals replaced by values read from the semantic layer.\n"
+        "- The intent parser, the safety monitor, and the answer/clarify/reject model were unchanged; the nopCommerce SQL is byte-identical.",
+        Inches(0.95), Inches(4.75), Inches(11.4), Inches(1.4), font_size=12.5)
+    add_plain_line(s, "A new schema is a declarative module, not a redesign — and it refuses out-of-scope questions as reliably as the first.")
 
     # 19
     # Split across two slides. As one slide this content only fitted by dropping
@@ -1605,7 +1650,7 @@ def create_presentation():
 
     # 21
     s = add_content_slide("Future Work")
-    add_bullet_text(s, "Possible extensions:\n- Evaluate AEGIS on another e-commerce system by replacing only the semantic layer.\n- Add more reference reports from real admin and business workflows.\n- Extend compiler modules for PostgreSQL and SQL Server.\n- Improve clarification behavior for ambiguous but answerable user questions.\n- Add richer chart recommendation while keeping SQL generation deterministic.", Inches(1.25), Inches(1.8), Inches(10.7), Inches(4.35), font_size=18)
+    add_bullet_text(s, "Possible extensions:\n- Carry AEGIS to a non-commerce operational database — the WooCommerce port (Track 3) already showed the second e-commerce schema costs one declarative module.\n- Add more reference reports from real admin and business workflows.\n- Extend compiler modules for PostgreSQL and SQL Server.\n- Improve clarification behavior for ambiguous but answerable user questions.\n- Add richer chart recommendation while keeping SQL generation deterministic.", Inches(1.25), Inches(1.8), Inches(10.7), Inches(4.35), font_size=18)
 
     # 22
     s = add_content_slide("References")

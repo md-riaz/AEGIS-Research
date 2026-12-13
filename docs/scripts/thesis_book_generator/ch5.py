@@ -162,8 +162,8 @@ def chapter5(doc):
         [
             [
                 "Reached an answer and compiled",
-                "20/20",
-                "Every standard report can be requested in ordinary language.",
+                "19/20",
+                "Nineteen reports compiled; low stock produced no query, for the parser-slot reason in Section 5.2.",
             ],
             [
                 "Result set matched the platform",
@@ -173,7 +173,7 @@ def chapter5(doc):
             [
                 "Reports differing in value",
                 "0/20",
-                "The five mismatches differ in row count or label column, never in a number.",
+                "The four compiled mismatches differ in row count or label column, never in a number.",
             ],
         ],
         col_widths=[1.75, 1.15, 3.3],
@@ -191,13 +191,15 @@ def chapter5(doc):
     )
     add_para(
         doc,
-        "The five reports that did not match agree with the platform on every value in "
-        "every overlapping row. Four differ in result-set size, because nopCommerce's own "
-        "reports carry their own limits of five, fifteen or one hundred rows. Two differ in "
-        "the label column, returning a customer name where the platform labels by email "
-        "address; one of the five (best customers by order count) differs in both. Matching "
-        "them exactly would require per-report presets, which is the report-specific "
-        "special-casing the semantic layer exists to avoid.",
+        "Of the five reports that did not match, four compiled and agree with the platform "
+        "on every value in every overlapping row. They differ only in presentation: two in "
+        "result-set size, because nopCommerce's own reports carry their own limits of five "
+        "and one hundred rows, and two in the label column, returning a customer name where "
+        "the platform labels by email address (best customers by order count differs in "
+        "both). The fifth, low stock, produced no query at all to compare, for the "
+        "parser-slot reason in Section 5.2. No report returned a different value. Matching "
+        "the presentational four exactly would require per-report presets, which is the "
+        "report-specific special-casing the semantic layer exists to avoid.",
         space_after=0,
     )
 
@@ -333,10 +335,75 @@ def chapter5(doc):
         col_widths=[1.35, 2.25, 2.6],
     )
 
-    add_section_heading(doc, "5.7", "Interpretation")
+    add_section_heading(doc, "5.7", "Cross-Schema Generalization")
     add_para(
         doc,
-        "The evaluation supports three conclusions. First, a semantic-layer architecture "
+        "The evaluations above all run against one schema, so they establish that the "
+        "architecture works on nopCommerce, not that it transfers. To separate the "
+        "architecture from that particular schema, the same semantic-layer-and-compiler "
+        "design was carried to a second, independently authored e-commerce platform, "
+        "WooCommerce, whose WordPress-based storage and analytics lookup tables form a "
+        "different star schema with different table names, grains and status conventions. "
+        "The question is not whether a new schema can be supported in principle, which is a "
+        "design claim, but what it costs to support one and whether the ported pipeline "
+        "refuses out-of-boundary requests as reliably on the new schema as on the first.",
+        space_after=10,
+    )
+    add_para(
+        doc,
+        "Adding WooCommerce required one new semantic-layer module — twelve metrics, "
+        "thirteen dimensions and a ten-edge join graph declaring that platform's grains, "
+        "mandatory reportable-status predicate and join paths — and a bounded generalization "
+        "of the compiler that removed six nopCommerce-specific literals (the hub table name, "
+        "the root-preference order, the bridge-side table sets and the hub-ranking "
+        "tie-breaker) in favour of values read from the semantic layer. No change was made "
+        "to the intent parser, the resolver, the safety monitor or the "
+        "answer/clarify/reject outcome model, and the nopCommerce path's emitted SQL is "
+        "byte-identical before and after the generalization. The port was not formally "
+        "timed, so no person-hour figure is claimed; the cost is this declarative artifact, "
+        "paid once per schema.",
+        space_after=10,
+    )
+    add_table_with_caption(
+        doc,
+        "Table 5.8: WooCommerce second-schema results (Study 2).",
+        ["Measure", "Result", "Interpretation"],
+        [
+            [
+                "Answerable questions matching the oracle",
+                "32/32",
+                "Each answerable question was paired with an oracle query over WooCommerce's analytics tables.",
+            ],
+            [
+                "Boundary questions refused",
+                "21/21",
+                "Nineteen rejected and two returned as clarification requests; none answered.",
+            ],
+            [
+                "Offline differential parity",
+                "10/10",
+                "The compiled SQL matched WooCommerce Analytics' own logic on the database.",
+            ],
+        ],
+        font_size=8.8,
+        col_widths=[2.2, 1.1, 2.7],
+    )
+    add_para(
+        doc,
+        "The point is the contrast between the two columns. The portability cost is a "
+        "finite, declarative module added alongside the existing one; the behavioural result "
+        "on the new schema — full answer-and-match on supported questions, full refusal on "
+        "boundary ones — matches the first schema's, with the parser, safety layer and "
+        "outcome model untouched. That is the sense in which the generality is architectural "
+        "rather than incidental to nopCommerce. Both schemas are e-commerce platforms, so "
+        "generality beyond commerce remains open and is stated as future work in Chapter 6.",
+        space_after=0,
+    )
+
+    add_section_heading(doc, "5.8", "Interpretation")
+    add_para(
+        doc,
+        "The evaluation supports four conclusions. First, a semantic-layer architecture "
         "can cover a broad set of natural e-commerce analytics questions without exposing "
         "users to raw SQL. Second, refusal is part of correctness: the same model without "
         "the semantic layer answered a third of the unanswerable questions anyway, and a "
@@ -344,7 +411,11 @@ def chapter5(doc):
         "less trustworthy than one that declines. Third, the differences that remain "
         "against nopCommerce's own reports are presentational rather than numerical, which "
         "locates the gap in row limits and label choices rather than in the compiled "
-        "semantics.",
+        "semantics. Fourth, carrying the architecture to a second, independently authored "
+        "schema cost one declarative semantic-layer module and a bounded compiler "
+        "generalization, after which the ported pipeline answered and matched every "
+        "supported question and refused every boundary one — the same behaviour as on the "
+        "first schema, with the model's role unchanged.",
         space_after=10,
     )
     add_para(

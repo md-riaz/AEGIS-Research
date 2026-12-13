@@ -1,0 +1,252 @@
+{
+  "requested_model": "codex/gpt-5.6-luna",
+  "served_model": "gpt-5.6-luna",
+  "passed": 10,
+  "total": 10,
+  "rebound_names": [
+    "compiler.METRICS",
+    "compiler.DIMENSIONS",
+    "compiler.JOIN_GRAPH",
+    "compiler.ALIAS_TO_TABLE",
+    "compiler.APPROVED_PREDICATES",
+    "compiler.MANDATORY_PREDICATES",
+    "compiler.MATRIX_SUMMARIES",
+    "compiler.PREDICATE_FIELD",
+    "compiler.TABLE_DATE_FIELDS",
+    "compiler.ROOT_HUB_TABLE",
+    "compiler.ROOT_PREFERENCE",
+    "compiler.BRIDGE_SIDES",
+    "compiler.HUB_RANKING_ORDER_BY",
+    "coverage.APPROVED_PREDICATES",
+    "coverage.BUSINESS_LOGIC_MAPPINGS",
+    "explain.METRICS",
+    "explain.DIMENSIONS",
+    "grounding.METRICS",
+    "grounding.DIMENSIONS",
+    "grounding.SYNONYMS",
+    "intent_parser.METRICS",
+    "intent_parser.DIMENSIONS",
+    "intent_parser.APPROVED_PREDICATES",
+    "mapper.METRICS",
+    "mapper.DIMENSIONS",
+    "mapper.ALIAS_TO_TABLE",
+    "mapper.APPROVED_PREDICATES",
+    "mapper.MATRIX_SUMMARIES",
+    "mapper.PREDICATE_FIELD",
+    "mapper.TABLE_DATE_FIELDS",
+    "mapper.FAN_OUT_TABLES",
+    "mapper.ORDER_GRAIN_TABLES",
+    "mapper.LISTING_PATTERNS",
+    "mapper.BUSINESS_LOGIC_MAPPINGS",
+    "visualization.METRICS",
+    "visualization.DIMENSIONS",
+    "visualization.MATRIX_SUMMARIES",
+    "SQLCompiler.TABLE_ALIASES",
+    "SQLCompiler.JOIN_ORDER",
+    "SQLCompiler.JOIN_CLAUSES",
+    "SQLCompiler.TABLE_DATE_FIELDS",
+    "SQLCompiler.SMART_JOINS"
+  ],
+  "results": [
+    {
+      "id": "q1_total_sales",
+      "question": "What were our total sales?",
+      "model_served": "gpt-5.6-luna",
+      "intent": {
+        "intent_class": "kpi",
+        "metric_term": "revenue",
+        "dimension_term": null,
+        "needs_clarification": false
+      },
+      "outcome": "Outcome.ANSWER",
+      "compiled_sql": "SELECT SUM(COALESCE(os.total_sales, 0)) AS value\nFROM `wc_order_stats` os\nWHERE 1=1\n  AND os.status NOT IN ('wc-pending','wc-cancelled','wc-failed','wc-checkout-draft','wc-auto-draft','wc-trash','pending','cancelled','failed','checkout-draft','auto-draft','trash')",
+      "match": true,
+      "aegis": 7506.0,
+      "oracle": 7506.0
+    },
+    {
+      "id": "q2_net_sales",
+      "question": "What were our net sales?",
+      "model_served": "gpt-5.6-luna",
+      "intent": {
+        "intent_class": "kpi",
+        "metric_term": "net_revenue",
+        "dimension_term": null,
+        "needs_clarification": false
+      },
+      "outcome": "Outcome.ANSWER",
+      "compiled_sql": "SELECT SUM(COALESCE(os.net_total, 0)) AS value\nFROM `wc_order_stats` os\nWHERE 1=1\n  AND os.status NOT IN ('wc-pending','wc-cancelled','wc-failed','wc-checkout-draft','wc-auto-draft','wc-trash','pending','cancelled','failed','checkout-draft','auto-draft','trash')",
+      "match": true,
+      "aegis": 7186.0,
+      "oracle": 7186.0
+    },
+    {
+      "id": "q3_order_count",
+      "question": "How many orders did we get?",
+      "model_served": "gpt-5.6-luna",
+      "intent": {
+        "intent_class": "kpi",
+        "metric_term": "order_count",
+        "dimension_term": null,
+        "needs_clarification": false
+      },
+      "outcome": "Outcome.ANSWER",
+      "compiled_sql": "SELECT COUNT(DISTINCT os.order_id) AS value\nFROM `wc_order_stats` os\nWHERE 1=1\n  AND os.status NOT IN ('wc-pending','wc-cancelled','wc-failed','wc-checkout-draft','wc-auto-draft','wc-trash','pending','cancelled','failed','checkout-draft','auto-draft','trash')",
+      "match": true,
+      "aegis": 11,
+      "oracle": 11
+    },
+    {
+      "id": "q4_aov",
+      "question": "What is the average order value?",
+      "model_served": "gpt-5.6-luna",
+      "intent": {
+        "intent_class": "kpi",
+        "metric_term": "avg_order_value",
+        "dimension_term": null,
+        "needs_clarification": false
+      },
+      "outcome": "Outcome.ANSWER",
+      "compiled_sql": "SELECT AVG(COALESCE(os.total_sales, 0)) AS value\nFROM `wc_order_stats` os\nWHERE 1=1\n  AND os.status NOT IN ('wc-pending','wc-cancelled','wc-failed','wc-checkout-draft','wc-auto-draft','wc-trash','pending','cancelled','failed','checkout-draft','auto-draft','trash')",
+      "match": true,
+      "aegis": 682.36,
+      "oracle": 682.36
+    },
+    {
+      "id": "q5_items_sold",
+      "question": "How many items did we sell?",
+      "model_served": "gpt-5.6-luna",
+      "intent": {
+        "intent_class": "kpi",
+        "metric_term": "item_quantity",
+        "dimension_term": null,
+        "needs_clarification": false
+      },
+      "outcome": "Outcome.ANSWER",
+      "compiled_sql": "SELECT SUM(COALESCE(opl.product_qty, 0)) AS value\nFROM `wc_order_stats` os\nLEFT JOIN `wc_order_product_lookup` opl ON os.order_id = opl.order_id\nWHERE 1=1\n  AND os.status NOT IN ('wc-pending','wc-cancelled','wc-failed','wc-checkout-draft','wc-auto-draft','wc-trash','pending','cancelled','failed','checkout-draft','auto-draft','trash')",
+      "match": true,
+      "aegis": 13.0,
+      "oracle": 13.0
+    },
+    {
+      "id": "q6_sales_by_status",
+      "question": "Break down sales by order status.",
+      "model_served": "gpt-5.6-luna",
+      "intent": {
+        "intent_class": "segment",
+        "metric_term": "revenue",
+        "dimension_term": "order_status",
+        "needs_clarification": false
+      },
+      "outcome": "Outcome.ANSWER",
+      "compiled_sql": "SELECT os.status AS label, SUM(COALESCE(os.total_sales, 0)) AS value\nFROM `wc_order_stats` os\nWHERE 1=1\n  AND os.status NOT IN ('wc-pending','wc-cancelled','wc-failed','wc-checkout-draft','wc-auto-draft','wc-trash','pending','cancelled','failed','checkout-draft','auto-draft','trash')\nGROUP BY os.status\nORDER BY value desc\nLIMIT 100",
+      "match": true,
+      "aegis_named": [
+        "wc-completed",
+        "wc-processing"
+      ],
+      "oracle_named": [
+        "wc-completed",
+        "wc-processing"
+      ]
+    },
+    {
+      "id": "q7_top_products",
+      "question": "What are our top 5 products by net revenue?",
+      "model_served": "gpt-5.6-luna",
+      "intent": {
+        "intent_class": "ranking",
+        "metric_term": "net_revenue",
+        "dimension_term": "product_name",
+        "needs_clarification": false
+      },
+      "outcome": "Outcome.ANSWER",
+      "compiled_sql": "SELECT pp.post_title AS label, SUM(COALESCE(opl.product_net_revenue, 0)) AS value\nFROM `wc_order_stats` os\nLEFT JOIN `wc_order_product_lookup` opl ON os.order_id = opl.order_id\nLEFT JOIN `posts` pp ON opl.product_id = pp.ID\nWHERE 1=1\n  AND os.status NOT IN ('wc-pending','wc-cancelled','wc-failed','wc-checkout-draft','wc-auto-draft','wc-trash','pending','cancelled','failed','checkout-draft','auto-draft','trash')\nGROUP BY opl.product_id\nORDER BY value desc\nLIMIT 5",
+      "match": true,
+      "aegis_named": [
+        "Aussie Comfort",
+        "Designer Base",
+        "Ergo Comfort\u00ae Plush",
+        "Spinal Design Classic Pillow",
+        "Spinal Design\u00ae Luxury Low Profile Plus"
+      ],
+      "oracle_named": [
+        "Aussie Comfort",
+        "Designer Base",
+        "Ergo Comfort\u00ae Plush",
+        "Spinal Design Classic Pillow",
+        "Spinal Design\u00ae Luxury Low Profile Plus"
+      ]
+    },
+    {
+      "id": "q8_customer_count",
+      "question": "How many customers do we have?",
+      "model_served": "gpt-5.6-luna",
+      "intent": {
+        "intent_class": "kpi",
+        "metric_term": "customer_count",
+        "dimension_term": null,
+        "needs_clarification": false
+      },
+      "outcome": "Outcome.ANSWER",
+      "compiled_sql": "SELECT COUNT(DISTINCT cl.customer_id) AS value\nFROM `wc_customer_lookup` cl\nWHERE 1=1",
+      "match": true,
+      "aegis": 18,
+      "oracle": 18
+    },
+    {
+      "id": "q9_sales_by_category",
+      "question": "Break down net revenue by product category.",
+      "model_served": "gpt-5.6-luna",
+      "intent": {
+        "intent_class": "segment",
+        "metric_term": "net_revenue",
+        "dimension_term": "category_name",
+        "needs_clarification": false
+      },
+      "outcome": "Outcome.ANSWER",
+      "compiled_sql": "SELECT tm.name AS label, SUM(COALESCE(opl.product_net_revenue, 0)) AS value\nFROM `wc_order_stats` os\nLEFT JOIN `wc_order_product_lookup` opl ON os.order_id = opl.order_id\nLEFT JOIN `term_relationships` tr ON opl.product_id = tr.object_id\nLEFT JOIN `term_taxonomy` tt ON tr.term_taxonomy_id = tt.term_taxonomy_id AND tt.taxonomy = 'product_cat'\nLEFT JOIN `terms` tm ON tt.term_id = tm.term_id\nWHERE 1=1\n  AND os.status NOT IN ('wc-pending','wc-cancelled','wc-failed','wc-checkout-draft','wc-auto-draft','wc-trash','pending','cancelled','failed','checkout-draft','auto-draft','trash')\nGROUP BY tt.term_id\nORDER BY value desc\nLIMIT 100",
+      "match": true,
+      "aegis_named": [
+        "Bases",
+        "Caravan/Motorhome",
+        "Marine",
+        "Mattresses",
+        "Pillows",
+        "Upholstered"
+      ],
+      "oracle_named": [
+        "Bases",
+        "Caravan/Motorhome",
+        "Marine",
+        "Mattresses",
+        "Pillows",
+        "Upholstered"
+      ],
+      "null_buckets": {
+        "aegis": [
+          [
+            "None",
+            "153633.0"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "q10_low_stock",
+      "question": "Which products are low on stock?",
+      "model_served": "gpt-5.6-luna",
+      "intent": {
+        "intent_class": "exception",
+        "metric_term": null,
+        "dimension_term": "product_name",
+        "needs_clarification": false
+      },
+      "outcome": "Outcome.ANSWER",
+      "compiled_sql": "SELECT pp.post_title AS `Product Name`\nFROM `wc_product_meta_lookup` pml\nLEFT JOIN `posts` pp ON pp.ID = pml.product_id\nWHERE 1=1\n  AND (pml.stock_quantity IS NOT NULL AND pml.stock_quantity <= 2 AND pml.stock_status <> 'outofstock')\nLIMIT 100",
+      "match": true,
+      "aegis_named": [],
+      "oracle_named": []
+    }
+  ]
+}

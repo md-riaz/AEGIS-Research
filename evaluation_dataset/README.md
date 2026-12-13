@@ -133,17 +133,17 @@ variation until it has been.
 
 | Check | Value | Artifact |
 |---|---|---|
-| Reproduced (ANSWER + SQL emitted) | 20/20 | `report_suite_results.json` |
-| Result set matches nopCommerce's own report logic | 12/20 (60.0%) | `report_differential_results.json` |
+| Reproduced (ANSWER + SQL emitted) | 19/20 | `report_suite_results.json` |
+| Result set matches nopCommerce's own report logic | 15/20 (75.0%) | `report_differential_results.json` |
 
-**The differential figure must be re-run before it is quoted.**
-`report_differential_results.json` was written before the parity fixes in
-`aegis/server/compiler.py` and the intent-validation changes that followed.
-Several of the eight recorded mismatches have exactly the shape of defects
-`docs/analysis/nopcommerce_sql_parity.md` reports as fixed — a customer
-breakdown labelled by display name rather than the oracle's email, and
-ordering/limit differences on otherwise row-matched results. What the number is
-today is unknown, and 60.0% should not be quoted as the current result.
+`report_differential_results.json` was re-run after the parity fixes in
+`aegis/server/compiler.py` and the intent-validation changes that followed; the
+current figure is **15/20 (75.0%)** and is the one to quote. Of the five that do
+not match, four differ only in presentation — two in result-set size (the
+platform's own reports carry limits of five and one hundred rows) and two in the
+label column (a customer name where the platform labels by email) — and the
+fifth, low stock, produced no query to compare. No report returned a different
+value. Re-run the differential whenever the compiler changes.
 
 ## nopCommerce Report Semantics Reference
 

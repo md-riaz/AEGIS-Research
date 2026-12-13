@@ -123,5 +123,25 @@ silent-substitution fix (supervisor item 9).
 | `nopcommerce_report_semantics.json` / `nopcommerce_report_oracles.json` | the 20 reports and nopCommerce's own reference SQL |
 | `verify_report_suite.py` / `verify_report_differential.py` | fidelity: compile, then result-set comparison |
 | `run_500_baseline_llm.py` | same questions, same model, no semantic layer (baseline) |
+| `woocommerce_study2_dataset.py` | Study 2 (second schema): 32 answerable + 21 boundary WooCommerce questions with oracle SQL |
+| `woocommerce_study2.py` | Study 2 runner: `--mode deterministic` (no LLM) and `--mode live` (full pipeline) |
+| `woocommerce_port_validation.py` / `woocommerce_port_live.py` | offline and live 10-question port differential against WooCommerce Analytics |
 | `*_results.json` | committed run outputs |
 | `RUNBOOK_item9.md` | re-measurement steps for the item-9 fix |
+
+### Study 2 — cross-schema generalization (WooCommerce)
+
+A second, independently authored schema. The semantic layer is driven through
+the same compiler and the live parser is unchanged from nopCommerce.
+
+```bash
+# second schema loaded into a LOCAL MySQL (PII never leaves the box; see note below)
+python3 evaluation_dataset/woocommerce_study2.py --mode deterministic   # no-LLM regression gate
+python3 evaluation_dataset/woocommerce_study2.py --mode live            # full pipeline
+```
+
+Committed results (`woocommerce_study2_results.json`): answerable **32/32**
+matched the oracle, boundary **21/21** refused (19 reject, 2 clarify), none
+answered. The WooCommerce dump holds real customer PII, so it is loaded only
+into a local database for evaluation; no question emits a per-customer row, and
+every committed result file is scanned to confirm it carries no row-level data.

@@ -261,8 +261,8 @@ Dimension(
     add_para(doc,
               "Vocabulary injection makes Stage 1 practical. At startup, AEGIS builds the system "
               "prompt from the semantic layer. The prompt lists every approved metric and dimension "
-              "identifier with a plain-English description. In the current prototype, 15 metrics and "
-              "34 dimensions take about 1,100 tokens. The LLM maps user phrasing to these identifiers "
+              "identifier with a plain-English description. In the current prototype, 27 metrics and "
+              "37 dimensions add a small, bounded block to the system prompt. The LLM maps user phrasing to these identifiers "
               "without a hand-written synonym list. When the system owner adds a metric, the prompt "
               "vocabulary changes with the semantic layer.", space_after=10)
     add_para(doc,

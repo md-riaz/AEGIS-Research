@@ -203,12 +203,13 @@ TOC_ENTRIES = [
     (1, "5.4 Latency", "29"),
     (1, "5.5 Safety Evaluation", "29"),
     (1, "5.6 Comparison With Direct LLM-to-SQL", "30"),
-    (1, "5.7 Interpretation", "31"),
-    (0, "Chapter 6: Limitations and Future Work", "32"),
-    (1, "6.1 Limitations", "32"),
-    (1, "6.2 Future Work", "33"),
-    (0, "Chapter 7: Conclusion", "35"),
-    (0, "References", "36"),
+    (1, "5.7 Cross-Schema Generalization", "31"),
+    (1, "5.8 Interpretation", "32"),
+    (0, "Chapter 6: Limitations and Future Work", "33"),
+    (1, "6.1 Limitations", "33"),
+    (1, "6.2 Future Work", "34"),
+    (0, "Chapter 7: Conclusion", "36"),
+    (0, "References", "37"),
 ]
 
 
@@ -251,6 +252,7 @@ LOT = [
     ("Table 5.5: Safety interpretation", "30"),
     ("Table 5.6: Measured comparison over the same 500 questions", "30"),
     ("Table 5.7: Structural comparison", "31"),
+    ("Table 5.8: WooCommerce second-schema results (Study 2)", "31"),
 ]
 
 

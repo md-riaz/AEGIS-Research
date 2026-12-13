@@ -89,8 +89,8 @@ Metrics:
 
 Current result:
 
-- Reproduced (ANSWER + SQL emitted): 20/20.
-- Result set matches platform report logic: 12/20 (60.0%).
+- Reproduced (ANSWER + SQL emitted): 19/20.
+- Result set matches platform report logic: 15/20 (75.0%).
 
 Interpretation:
 
@@ -100,11 +100,13 @@ across item-level joins, a missing soft-delete filter, a customer breakdown
 grouped by display name — each returning a plausible, chartable number. Those
 defects are documented in `docs/analysis/nopcommerce_sql_parity.md`.
 
-The differential is the check that tests the claim, and its recorded 12/20 must
-be re-run before it is quoted: the artifact was written before the parity fixes
-in `aegis/server/compiler.py` and the intent-validation changes that followed,
-and several of the eight recorded mismatches have exactly the shape of defects
-that parity work reports as fixed.
+The differential is the check that tests the claim. It was re-run after the
+parity fixes in `aegis/server/compiler.py` and the intent-validation changes
+that followed, and now reads 15/20 (75.0%). Of the five that do not match, four
+differ only in presentation (result-set size or label column) and the fifth,
+low stock, produced no query to compare; no report returned a different value.
+This is the current figure to quote; re-run the differential whenever the
+compiler changes.
 
 ## Thesis Framing
 

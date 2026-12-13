@@ -144,8 +144,8 @@ against the same database.
 
 | Check | Script | Result | Artifact |
 |---|---|---:|---|
-| Reproduced (ANSWER outcome + SQL emitted) | `verify_report_suite.py` | 20/20 | `report_suite_results.json` |
-| Result set matches nopCommerce's own report logic | `verify_report_differential.py` | 12/20 (60.0%) | `report_differential_results.json` |
+| Reproduced (ANSWER outcome + SQL emitted) | `verify_report_suite.py` | 19/20 | `report_suite_results.json` |
+| Result set matches nopCommerce's own report logic | `verify_report_differential.py` | 15/20 (75.0%) | `report_differential_results.json` |
 
 The first check is a proxy and must be labelled as one: it measures coverage of
 the report *shape*, not correctness. Several of the twenty passed it while being
@@ -154,12 +154,13 @@ a missing soft-delete filter, a customer breakdown grouped by display name — a
 each returned a plausible, chartable number. Those defects are documented in
 `docs/analysis/nopcommerce_sql_parity.md`.
 
-The differential is the check that tests the claim. **Its recorded 12/20 must
-be re-run before it is quoted.** `report_differential_results.json` was written
-before the parity fixes in `aegis/server/compiler.py` and the intent-validation
-changes that followed, and several of the eight recorded mismatches have exactly
-the shape of defects that parity work reports as fixed. What the figure is today
-is unknown.
+The differential is the check that tests the claim. It was re-run after the
+parity fixes in `aegis/server/compiler.py` and the intent-validation changes
+that followed, and now reads **15/20 (75.0%)** — the current figure to quote. Of
+the five that do not match, four differ only in presentation (result-set size,
+because the platform's reports carry their own limits, or label column) and the
+fifth, low stock, produced no query to compare. No report returned a different
+value. Re-run the differential whenever the compiler changes.
 
 Six of the twenty reports could not be pinned to a single implementing method in
 nopCommerce's order/customer report services; each such entry says so in its own
