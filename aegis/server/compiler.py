@@ -834,7 +834,10 @@ class SQLCompiler:
         measures returns three columns instead of one silently chosen for the
         user.
         """
-        measures = [f"{metric.sql_expr} AS value"]
+        expression = metric.sql_expr
+        if not dimension and metric.id == "revenue":
+            expression = f"COALESCE({expression}, 0)"
+        measures = [f"{expression} AS value"]
         for extra in extra_metrics or []:
             measures.append(f"{extra.sql_expr} AS `{extra.id}`")
         projected = ", ".join(measures)

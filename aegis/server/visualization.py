@@ -559,7 +559,6 @@ class VisualizationSelector:
             options["show_legend"] = True
             options["show_percentages"] = True
         elif chart_type == "kpi_card":
-            options["show_trend_arrow"] = True
             options["decimal_places"] = 2
         elif chart_type == "table":
             options["sortable"] = True

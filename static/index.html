@@ -515,28 +515,15 @@ function renderWidgetCard(w, container) {
       let prefix = '';
       if (valObj) {
           const key = Object.keys(valObj).find(k => k.toLowerCase().includes('value') || k.toLowerCase().includes('total') || k.toLowerCase().includes('count') || k.toLowerCase().includes('sum') || k.toLowerCase().includes('avg')) || Object.keys(valObj)[0];
-          val = valObj[key];
+          val = valObj[key] ?? 'N/A';
           if (typeof val === 'number') {
              if (val > 1000 || key.toLowerCase().includes('revenue') || key.toLowerCase().includes('amount')) prefix = '৳ ';
              const dec = vis.options?.decimal_places !== undefined ? vis.options.decimal_places : 0;
              val = val.toFixed(dec).replace(/\B(?=(\d{3})+(?!\d))/g,',');
           }
-      } else {
-          val = (Math.random()*100000+5000).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',');
-          prefix = '৳ ';
       }
-      
-      const showTrend = vis.options?.show_trend_arrow;
-      const trendHtml = showTrend ? `
-        <div class="flex items-center justify-center gap-1.5 mt-1.5">
-          <div class="flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 text-[0.7rem] font-bold border border-emerald-500/20">
-            <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
-            <span>12.4%</span>
-          </div>
-          <span class="text-[0.65rem] text-text3 uppercase tracking-wider font-medium">vs last month</span>
-        </div>` : '';
 
-      bodyHtml = `<div><div class="text-[2.4rem] font-extrabold text-gradient text-center leading-tight">${prefix}${val}</div>${trendHtml}<div class="text-[0.8rem] text-text2 text-center mt-2">${w.original_query}</div></div>`;
+      bodyHtml = `<div><div class="text-[2.4rem] font-extrabold text-gradient text-center leading-tight">${prefix}${val}</div><div class="text-[0.8rem] text-text2 text-center mt-2">${w.original_query}</div></div>`;
     } else if(visualType === 'table') {
       let tableHtml = '<div class="text-[0.8rem] text-text2 text-center">No data</div>';
       if (w.data && w.data.length > 0) {
