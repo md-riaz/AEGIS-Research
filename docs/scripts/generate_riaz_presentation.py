@@ -8,7 +8,7 @@ import pptx
 from pptx.util import Inches, Pt
 from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
-from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.shapes import MSO_SHAPE, MSO_SHAPE_TYPE
 
 TEMPLATE_FONT = 'Times New Roman'  # matches university template typography throughout
 ACCENT_GREEN = RGBColor(0x70, 0xAD, 0x47)  # theme accent6 - matches template's actual brand palette
@@ -24,231 +24,45 @@ CODE_COLOR = RGBColor(80, 80, 80)
 # not a script to read out. Presenter view shows them; the projected slide
 # does not.
 SPEAKER_NOTES = {
-
-"Outline": """আউটলাইনটা পড়ে শোনাবেন না — এক নজর বুলিয়ে নিন।
-বলুন: "আজ তিনটা জিনিস দেখাব — সমস্যাটা কী, আমার আর্কিটেকচার কীভাবে সেটা সরায়,
-আর আমি কীভাবে মেপে দেখিয়েছি যে কাজ করে।"
-তারপর সরাসরি পরের স্লাইডে যান।""",
-
-"Introduction": """মূল সুরটা এখানেই ঠিক করবেন।
-বলুন: "ই-কমার্স সিস্টেমে ডেটা আছে, কিন্তু ড্যাশবোর্ড শুধু আগে থেকে বানানো প্রশ্নের
-উত্তর দেয়। নতুন কম্বিনেশন লাগলেই ডেভেলপারের কাছে যেতে হয়।"
-তারপর টানটা টানুন: "LLM এই দেরিটা কমাতে পারে — কিন্তু সে যদি নিজে SQL লেখে,
-তাহলে ডেটাবেসে কোড লেখার অধিকার তাকে দিয়ে দেওয়া হলো।"
-শেষ করুন এক বাক্যে: "AEGIS-এ মডেল শুধু বোঝে, চালায় না।" """,
-
-"Problem Statement": """তিনটা ঝুঁকি — নাম ধরে বলুন, পড়বেন না।
-১. Injection — প্রম্পট ঘুরিয়ে DROP বা DELETE বের করে আনা যায়।
-২. Hallucination — না-থাকা টেবিল, না-থাকা join, না-থাকা কলাম।
-৩. Access control — generated query অ্যাপের row-level নিয়ম জানেই না।
-জোর দিন: "তিনটাই এক জায়গা থেকে আসে — মডেলকে SQL লেখার ক্ষমতা দেওয়া হয়েছে।
-তাই আমার সমাধান ওই ক্ষমতাটাই কেড়ে নেয়।" """,
-
-"The Idea in One Picture": """এটাই পুরো থিসিসের সবচেয়ে সহজ স্লাইড — ধীরে বলুন।
-রেস্তোরাঁর উপমাটা বলুন: "ওয়েটার অর্ডার লেখে — কোন খাবার, কয় প্লেট।
-ওয়েটার কখনো রান্নাঘরে ঢুকে রান্না করে না।"
-তারপর টেবিলটা দেখিয়ে: ওয়েটার = মডেল, অর্ডার ফর্ম = Intent Object,
-রান্নাঘর = compiler।
-শেষ বাক্য: "মডেল অনুমোদিত তালিকা থেকে নাম বাছে। query সে লেখে না।"
-কমিটির কেউ টেকনিক্যাল না হলে তিনি এই স্লাইডটাই মনে রাখবেন।""",
-
-"Literature Review": """পাঁচটা সারি এক এক করে পড়বেন না — "Gap for AEGIS" কলামটাই আসল।
-এগুলো প্রতিটা গবেষণা-ঘরানার একটা করে প্রতিনিধি; পূর্ণ পর্যালোচনা থিসিসের
-Chapter 2-তে (১১টা সিস্টেম, ১৬টা রেফারেন্স)।
-বলুন: "এই কাজগুলো SQL তৈরির নির্ভুলতা বাড়ায়। কিন্তু প্রতিটাতেই SQL-টা
-শেষ পর্যন্ত মডেলই লেখে।"
-PICARD আলাদা করে বলুন: "এটা benchmark নয়, constrained decoding —
-অবৈধ syntax আটকায়, কিন্তু মডেল তবু SQL-ই তৈরি করে, শুধু বৈধ SQL।"
-পরের স্লাইডে সেতু: "এই ফাঁকটাই AEGIS পূরণ করে — মডেলকে SQL তৈরির
-জায়গাতেই রাখে না।" """,
-
-"Research Gap": """সংক্ষেপে, তিন বাক্য।
-"অনেকে SQL-এর নির্ভুলতা বাড়িয়েছেন, কিন্তু লেখার অধিকার মডেলের কাছেই।"
-"Syntax ঠিক মানেই নিরাপদ বা অর্থে সঠিক নয়।"
-"যা দরকার — ভাষা গ্রহণ করা হবে, কিন্তু executable SQL আসবে শুধু একটা স্পষ্ট
-semantic layer আর deterministic compiler থেকে। সেটাই এই কাজ।" """,
-
-"Objectives and Contributions": """চারটা সারি, প্রতিটায় এক বাক্য।
-ঝুঁকি কমানো — বোঝা আর চালানো আলাদা করে।
-Auditable করা — সংজ্ঞাগুলো ফাইলে লেখা, কোডে লুকানো নয়।
-বাস্তব রিপোর্ট — nopCommerce-এ চালিয়ে দেখানো।
-স্বাধীন reference রিপোর্টে মাপা — এটায় জোর দিন, কারণ পরের অংশে এটাই ফিরে আসবে।""",
-
-"Research Methodology": """Design Science Research — চক্রটা দেখিয়ে বলুন।
-"সমস্যা চিহ্নিত করা, আর্টিফ্যাক্ট ডিজাইন, প্রদর্শন, মূল্যায়ন — আর মূল্যায়ন
-থেকে শেখা জিনিস ডিজাইনে ফিরে গেছে।"
-একটা উদাহরণ দিন: "যেমন রো-বাই-রো মিলিয়ে দেখায় ধরা পড়েছিল order-লেভেলের যোগফল
-line item-এ ছড়িয়ে যাচ্ছে — সেটা compiler-এ ফিরে গিয়ে ঠিক হয়েছে।"
-এতে চক্রটা কাগুজে না থেকে বাস্তব শোনায়।""",
-
-"Proposed AEGIS Architecture": """সাতটা ধাপ — একটা একটা করে পড়বেন না।
-যেটা বলবেন: "সাতটা ধাপের মধ্যে মডেল আছে শুধু প্রথমটায়। বাকি ছয়টা সাধারণ
-deterministic কোড — LLM আসার আগেও যা লেখা যেত।"
-হাত দিয়ে ১ আর ২-এর মাঝের সীমাটা দেখান: "এই লাইনটা পার হয় শুধু একটা ছোট
-JSON — কোনো query না, কোনো টেবিলের নাম না।" """,
-
-"Semantic Layer Implementation": """এটা আপনার লেখা ফাইল — সেটাই জোর দেওয়ার জিনিস।
-বলুন: "metric, dimension, join policy, output contract — সবই আমি লিখেছি,
-মডেল নয়। 'revenue' মানে কী, সেই সংজ্ঞা একটাই, একটা ফাইলে।"
-যোগ করুন: "এখানে না থাকলে প্রশ্নটা করাই যাবে না — আর এটাই সুবিধা,
-কারণ এর ফলেই 'না' বলা বাগ না হয়ে সঠিক আচরণ হয়।" """,
-
-"Intent Extraction Boundary": """তিনটা বাক্সে বাঁ থেকে ডানে যান।
-"ইউজার প্রশ্ন করল। প্রম্পটে আমরা অনুমোদিত শব্দভাণ্ডার দিলাম — সেটাও
-runtime-এ semantic layer থেকে বানানো। মডেল একটা JSON ফেরত দিল।"
-নিচের টেবিলটাই মূল: "মডেল পারে — তালিকা থেকে id বাছতে। পারে না — SQL,
-join, টেবিলের নাম, কোনো লেখার কাজ।"
-শেষ বাক্য: "সে টেবিলের নামই দেখে না।" """,
-
-"The Intent Object, and What It Selects": """কোডটা দেখান, আর শেষ কমেন্ট লাইনে আঙুল রাখুন।
-বলুন: "এই টাইপে কোনো sql ফিল্ড নেই। শুধু যে আমরা লিখিনি তা নয় — টাইপটা
-ওটা প্রকাশই করতে পারে না।"
-confidence ফিল্ডটা দেখিয়ে: "ডিফল্ট LOW। অনুপস্থিতি মানে আত্মবিশ্বাস নয়।"
-নিচের টেবিল: "intent_class ঠিক করে কোন compiler path যাবে — এগারোটা
-নির্দিষ্ট আকৃতি, প্রশ্ন অনুযায়ী বানানো নয়।"
-শেষে: "semantic layer যে id চেনে না, সেটা এখানেই বাতিল — কোনো SQL তৈরির আগেই।" """,
-
-"Semantic Mapping Under the Hood": """টেবিলের 'SQL expression' কলামটাই দেখার জিনিস।
-বলুন: "মডেল বলেছে avg_order_value। ওই নামের পেছনের সংজ্ঞাটা —
-AVG(COALESCE(o.OrderTotal, 0)) — প্রশাসক লিখেছেন, মডেল নয়।"
-তৃতীয় সারিটা আলাদা করে দেখান: "o.Deleted = 0 কেউ চায়নি। এটা সংজ্ঞার
-অবিচ্ছেদ্য অংশ, তাই সবসময় বসে।"
-শেষে পার্থক্যটা বলুন: "Intent Object হলো মডেল যা বলেছে। Analysis Plan হলো
-AEGIS যা বাঁধতে পেরেছে।" """,
-
-"Template-Based SQL Compilation": """বাঁ দিকের টেমপ্লেটে আঙুল রেখে শুরু করুন।
-"query-র আকৃতি আগে থেকে ঠিক করা। শুধু ফাঁকা জায়গাগুলো পূরণ হয়।"
-মাঝখানে: "কী দিয়ে পূরণ হয় — semantic layer-এর অনুমোদিত expression দিয়ে।"
-ডানে: "ফল — একটা read-only SELECT।"
-সবচেয়ে জরুরি বাক্যটা শেষে: "ইউজারের লেখা কোনো টেক্সট কখনো query-র
-কাঠামোর সাথে জোড়া লাগে না।" এটাই নিরাপত্তার যুক্তি।""",
-
-"Walkthrough: A Question That Needs Four Joins": """এই স্লাইডটা সন্দেহ দূর করার জন্য — ধীরে যান।
-"কেউ ভাবতে পারেন সহজ প্রশ্নেই এটা কাজ করে। তাই এমন একটা নিলাম যেটায়
-চারটা টেবিল জোড়া লাগে।"
-মডেলের JSON দেখান: "মডেল দিয়েছে শুধু দুটো নাম। কোনো join বলেনি।"
-join path দেখিয়ে: "পথটা BFS বের করেছে আমার ঘোষিত join graph থেকে।"
-নিচের দুই সারি ভুলবেন না — এ দুটোই সবচেয়ে বেশি মনে থাকবে:
-"stock less than 10" — সংখ্যাটা bound parameter, query-তে পেস্ট হয়নি।
-"revenue from Google Ads" — না বলেছে, কারণ traffic_source মডেল করা নেই।
-কাছাকাছি কিছু ধরে নেয়নি।""",
-
-"Output Generation": """সংক্ষেপে — এটা হালকা স্লাইড।
-"আউটপুটের ধরন ঠিক হয় result-এর আকৃতি থেকে, মডেলের বর্ণনা থেকে নয়।
-একটা সংখ্যা হলে KPI, সারি হলে টেবিল, সময় হলে চার্ট।"
-শেষ বাক্যে মূল্য যোগ করুন: "আর প্রোটোটাইপ শুধু উত্তর দেখায় না —
-কোন পথে উত্তরটা এলো সেটাও দেখায়।" """,
-
-"Prototype Implementation": """স্ট্যাকটা দ্রুত বলুন, সংখ্যাগুলোয় থামুন।
-"FastAPI, MySQL, OpenAI-compatible API, আর semantic-layer ফাইল।"
-সিড ডেটার সংখ্যাগুলো নিজে থেকে বলুন — ২,৫০০ অর্ডার, ৬,৩২০ order item,
-১,২০০ কাস্টমার, ১৭টা প্রোডাক্ট।
-১৭ সংখ্যাটা নিজেই তুলে ধরুন: "ক্যাটালগটা ছোট — এটা limitations-এ ফিরে আসবে।"
-আগে বললে পরে দুর্বলতা মনে হয় না।""",
-
-"Evaluation Track 1: 500 Natural-Language Questions": """শুরুতেই বাঁ কলামের সীমা বলুন — ধরা পড়ার অপেক্ষা করবেন না।
-"বাঁ কলামে কোনো মডেল নেই। committed intent annotation সরাসরি mapper-এ
-দেওয়া। ওটা end-to-end ফল নয়, ওটা compiler-এর regression gate।
-ডান কলামটাই আসল সিস্টেম।"
-তারপর দুটো সংখ্যা একসাথে বলুন, কখনো আলাদা নয়:
-"৪২৩/৪২৫ উত্তর দিয়েছে, আর ৭২/৭৫ না বলেছে।"
-কেন একসাথে: "সব প্রশ্নে না বললে রিজেকশনে ১০০% পাওয়া যায়।
-৯৯.৫% উত্তরের হারটাই ৯৬%-কে অর্থ দেয়।"
-৭৩.৬% নিজে থেকে ব্যাখ্যা করুন: "এটা সবচেয়ে কড়া মাপ — সাতটা slot হুবহু
-মিলতে হবে। শব্দ মেলানোটা আংশিক-মিল (fuzzy), তাই আচরণে ৯৯.৫%।" """,
-
-"Where the Time Goes": """এক বাক্যে সারসংক্ষেপ, তারপর থামুন।
-"পুরো সময়টাই মডেলের বাক্য পড়া। আমার বানানো সবকিছু ৩.৬ মিলিসেকেন্ড।"
-৯ সেকেন্ড শুনে কেউ যেন ধীর না ভাবেন — সেটা আগেই সামলান:
-"ওই ৯ সেকেন্ড gateway-র সম্পত্তি, আর্কিটেকচারের নয়। প্রোভাইডার বদলালে
-বদলাবে। ৩.৬ ms আর্কিটেকচারের — যেকোনো deployment-এ যাবে।"
-আর ব্যবহারিক ফলটা বলুন: "সেভ করা widget refresh করলে মডেল লাগে না,
-তাই ওটা কার্যত সাথে সাথে।" """,
-
-"Without the Semantic Layer: the Same Model, Unconstrained": """এটাই আপনার সবচেয়ে শক্ত স্লাইড — সময় দিন।
-আগে পরীক্ষার ন্যায্যতা প্রতিষ্ঠা করুন: "একই মডেল, একই gateway, একই ৫০০
-প্রশ্ন, একই ডেটাবেস। পার্থক্য একটাই — query কে লেখে।"
-তারপর মাঝের সারিতে আঙুল রাখুন: "৪% বনাম ৩৩%। যে প্রশ্নের উত্তর ডেটায় নেই,
-অনিয়ন্ত্রিত মডেল প্রতি তিনবারে একবার তবু উত্তর দিয়েছে।"
-নিচের একটা উদাহরণ পড়ুন — forecast-এরটা সবচেয়ে ভালো: "অতীতের মাস যোগ
-করেছে। চলে, চার্ট হয়, কিন্তু forecast করে না।"
-শেষ বাক্যে দুটো শব্দে জোর দিন: "এটা আর্কিটেকচার কমায় না — সরিয়ে দেয়।" """,
-
-"Evaluation Track 2: nopCommerce's Own 20 Admin Reports": """কেন এটা ট্র্যাক ১-এর চেয়ে শক্ত — সেটাই প্রথমে।
-"৫০০ প্রশ্ন আমি লিখেছি। এই ২০টা আমি লিখিনি। তালিকাটা nopCommerce-এর নিজের
-admin menu, আর মিলিয়ে দেখার লক্ষ্য ওদের নিজের কোড, source থেকে পড়া।"
-দুটো চেকের পার্থক্য নিজে থেকে বলুন: "২০/২০ মানে শুধু SQL বেরিয়েছে —
-ওটা কোনো টেস্ট নয়। এই বিশটার কয়েকটা এক সময় ওই চেক পাস করেও ভুল ছিল।
-১৫/২০-টাই দাবি পরীক্ষা করে।"
-৭৫% নিয়ে প্রশ্নের অপেক্ষা করবেন না, আগেই বলুন: "পাঁচটা মেলেনি, কিন্তু
-কোনোটাই ভিন্ন মান দেয়নি। চারটার সারিসংখ্যা আলাদা — ওদের রিপোর্টে নিজস্ব
-limit বসানো; দুটোর লেবেল কলাম আলাদা — নাম বনাম ইমেইল।" """,
-
-"Beneficiaries and Expected Impact": """চারটা সারি দ্রুত, DBA-রটায় থামুন।
-"ব্যবসার লোক নিজেই প্রশ্ন করতে পারেন। ডেভেলপারের বারবার রিপোর্ট বানানো কমে।"
-DBA: "model-লেখা SQL audit করা কঠিন। এখানে শুধু অনুমোদিত metric, dimension
-আর join চলে — সবই version control-এ।"
-গবেষকদের জন্য: "ভাষা বোঝা আর query তৈরির অধিকার — দুটো আলাদা করা যায়,
-এটা দেখানো।" """,
-
-"Scope of the Evaluation": """আত্মরক্ষার সুরে নয়, স্পষ্ট করে বলুন।
-"nopCommerce, MySQL — semantic layer ইচ্ছে করেই সীমিত আর deployment-specific।"
-Spider/BIRD নিয়ে আগেই বলুন, কারণ প্রশ্নটা আসবেই:
-"ওগুলো অচেনা schema-তে generalisation মাপে। deployment-specific semantic
-layer সংজ্ঞাগতভাবেই তা করে না — তাই ওখানে মাপলে এমন জিনিস মাপা হতো
-যা এই আর্কিটেকচার দাবিই করে না।"
-model alias-এর কথাটাও নিজে বলুন: "gateway প্রতি রিকোয়েস্টে alias resolve
-করেছে, তাই রানটা এক মডেলে বাঁধা নয়। প্রতিটা সারিতে কোন মডেল দিয়েছে তা লেখা।" """,
-
-"Limitations I Would Raise First": """স্লাইডের নামটাই আপনার ভঙ্গি — মাথা উঁচু রেখে বলুন।
-"পরীক্ষক জিজ্ঞেস করার আগে আমি নিজেই তুলছি।"
-পাঁচটা দ্রুত যান, দুটোয় থামুন:
-"correctness ২০টা রিপোর্টে মাপা, ৪২৫টা প্রশ্নে নয় — ওগুলোর জন্য দেখিয়েছি
-SQL চলে, প্রতিটা উত্তর সঠিক তা নয়।"
-"ক্যাটালগ ছোট — ১৭টা প্রোডাক্ট। অর্ডার-দিকের রিপোর্ট বাস্তব আয়তনে চলে,
-কিন্তু bestsellers-এর তালিকা ছোট ক্যাটালগে কম অর্থবহ।"
-এই স্লাইডটা দুর্বলতা নয় — এটাই দেখায় আপনি নিজের কাজ জানেন।""",
-
-"Conclusion": """চারটা বুলেট পড়বেন না। তিন বাক্যে বলুন।
-"AEGIS মডেলকে ভাষা বোঝার কাজে রাখে, কিন্তু SQL লেখার অধিকার কেড়ে নেয়।"
-"সংজ্ঞাগুলো স্পষ্ট, auditable, আর পুনর্ব্যবহারযোগ্য।"
-"আর এটা শুধু ধারণা নয় — প্রোটোটাইপ, ৫০০ প্রশ্ন, আর প্ল্যাটফর্মের নিজের
-রিপোর্টের বিপরীতে রো-বাই-রো মিলিয়ে মেপে দেখানো।"
-মূল অবদান এক বাক্যে: "নিরাপদ LLM-সহায়ক ন্যাচারাল ল্যাঙ্গুয়েজ অ্যানালিটিক্সের
-জন্য একটা constraint-based আর্কিটেকচার।" """,
-
-"Future Work": """দ্রুত যান — এটা শেষের দিকের স্লাইড, কমিটি ততক্ষণে প্রশ্নের জন্য তৈরি।
-সবচেয়ে শক্ত পয়েন্টটা প্রথমে বলুন: "শুধু semantic layer বদলে অন্য একটা
-ই-কমার্স সিস্টেমে চালানো — এটাই পরবর্তী আসল পরীক্ষা, কারণ এতেই প্রমাণ হবে
-আর্কিটেকচারটা schema-নিরপেক্ষ।"
-বাকিগুলো এক নিঃশ্বাসে: আরও reference রিপোর্ট, PostgreSQL ও SQL Server,
-clarification আচরণ, চার্ট সুপারিশ।""",
-
-"References": """থামবেন না, পড়বেন না।
-"রেফারেন্সগুলো এখানে আছে" বলে পরের স্লাইডে যান।""",
-
-"Thank You & Discussion": """ধন্যবাদ দিন, তারপর চুপ করুন।
-"শুনবার জন্য ধন্যবাদ। প্রশ্ন থাকলে করতে পারেন।"
-তারপর সত্যিই থামুন — নিজের কথায় ফাঁক ভরাট করবেন না।
-মনে রাখবেন: তিনটা appendix স্লাইড পেছনে আছে — semantic layer ফাইল,
-compiler কোড, আর constrained decoding-এর তুলনা। প্রশ্ন এলে ওগুলোয় যান।""",
-
-"Appendix A: The Semantic Layer Is a File I Wrote": """শুধু প্রশ্ন এলে দেখাবেন — "সংজ্ঞাগুলো কোথায়?" বা "কে ঠিক করে revenue মানে কী?"
-বলুন: "এটা আমার লেখা একটা ফাইল। মডেল এটা তৈরি করে না, বদলাতেও পারে না।
-নতুন metric লাগলে আমি এখানে লিখি — মডেলকে নতুন করে কিছু শেখাতে হয় না।" """,
-
-"Appendix B: The Compiler Fills Blanks, It Does Not Write SQL": """প্রশ্ন এলে দেখাবেন — "compiler আসলে কী করে?" বা "SQL কোথা থেকে আসে?"
-কোডে আঙুল রেখে বলুন: "এই f-string-এ কী কী পরিবর্তনশীল দেখুন। expression
-আসে আমার config থেকে, join আসে আমার graph থেকে, আর ইউজারের প্রতিটা মান
-যায় bound parameter হিসেবে।"
-শেষ বাক্য: "ইউজার বা মডেলের কোনো স্ট্রিং কখনো SQL-এর কাঠামোয় জোড়া লাগে না।" """,
-
-"Appendix C: Why Templates Instead of Constrained Decoding": """প্রশ্ন এলে দেখাবেন — "PICARD-এর মতো constrained decoding করলেন না কেন?"
-মূল পার্থক্যটা বলুন: "constrained decoding নিশ্চিত করে SQL-টা বৈধ।
-কিন্তু বৈধ SQL-ও ভুল টেবিল পড়তে পারে, ভুল সংজ্ঞা ব্যবহার করতে পারে,
-row-level নিয়ম অগ্রাহ্য করতে পারে।"
-তারপর: "টেমপ্লেট syntax নিয়ন্ত্রণ করে না — কোন প্রশ্নগুলো আদৌ জিজ্ঞেস করা
-যাবে সেটা নিয়ন্ত্রণ করে। ওটা ভিন্ন আর শক্ত গ্যারান্টি।" """,
+"Outline": """আজ প্রথমে সমস্যাটি তুলে ধরব। এরপর AEGIS আর্কিটেকচার কীভাবে কাজ করে এবং কীভাবে এর মূল্যায়ন করেছি, তা আলোচনা করব।""",
+"Introduction": """ই-কমার্স সিস্টেমে প্রচুর ডেটা থাকলেও ড্যাশবোর্ড সাধারণত আগে থেকে তৈরি প্রশ্নের উত্তর দেয়। নতুন ধরনের বিশ্লেষণের জন্য প্রায়ই ডেভেলপারের সাহায্য লাগে। LLM এই ব্যবধান কমাতে পারে, কিন্তু তাকে সরাসরি SQL লিখতে দিলে নিরাপত্তা ও সঠিকতার ঝুঁকি তৈরি হয়। AEGIS-এ মডেল প্রশ্নের উদ্দেশ্য বোঝে, SQL লেখে না।""",
+"Problem Statement": """সরাসরি মডেল দিয়ে SQL তৈরিতে তিনটি প্রধান ঝুঁকি আছে। প্রম্পট ম্যানিপুলেশনের মাধ্যমে ডেটা পরিবর্তনকারী নির্দেশনা বেরিয়ে আসতে পারে। মডেল অস্তিত্বহীন টেবিল, কলাম বা join তৈরি করতে পারে। আবার তৈরি করা query অ্যাপ্লিকেশনের access control এবং row-level নিয়ম অতিক্রম করতে পারে। AEGIS মডেলের কাছ থেকে SQL লেখার দায়িত্ব সরিয়ে এই ঝুঁকিগুলো মোকাবিলা করে।""",
+"The Idea in One Picture": """একটি রেস্তোরাঁর উদাহরণ দিয়ে ধারণাটি বোঝানো যায়। ওয়েটার খাবার ও পরিমাণ লিখে অর্ডার নেন, কিন্তু রান্না করেন না। এখানে মডেল ওয়েটারের মতো প্রশ্ন থেকে উদ্দেশ্য বোঝে, Intent Object অর্ডার ফর্মের মতো সেই তথ্য ধরে রাখে, আর compiler অনুমোদিত সংজ্ঞা দিয়ে query তৈরি করে। মডেল নিজে query লেখে না।""",
+"Literature Review": """এই ক্ষেত্রের কাজগুলোর উদ্দেশ্য এক নয়। NaLIR প্রশ্ন বোঝার ওপর কাজ করে, আর nl4dv ও DashBot visualization নিয়ে কাজ করে। PICARD মডেলের তৈরি SQL সীমিত করে, G-SQL নিয়ম ও template ব্যবহার করে, এবং TriSQL SQL তৈরি ও পরিমার্জন করে। AEGIS-এ LLM উদ্দেশ্য বের করে, তারপর অনুমোদিত semantic layer ও deterministic compiler SQL তৈরি করে।""",
+"Research Gap": """অনেক পদ্ধতি SQL তৈরির নির্ভুলতা বাড়ানোর দিকে মনোযোগ দেয়। তবে syntax সঠিক হলেই query নিরাপদ বা অর্থের দিক থেকে সঠিক হয় না। এই কাজে প্রাকৃতিক ভাষা বোঝার দায়িত্ব মডেলের কাছে রেখে SQL তৈরি করা হয়েছে স্পষ্ট semantic layer ও deterministic compiler দিয়ে।""",
+"Objectives and Contributions": """এই গবেষণার উদ্দেশ্য হলো ভাষা বোঝা ও query তৈরি আলাদা করে ঝুঁকি কমানো। বিশ্লেষণের সংজ্ঞাগুলো ফাইলে রাখায় সেগুলো যাচাই করা যায়। nopCommerce-এ একটি prototype তৈরি করে প্রশ্ন এবং প্ল্যাটফর্মের নিজস্ব reference রিপোর্টের বিপরীতে সেটি মূল্যায়ন করা হয়েছে।""",
+"Research Methodology": """গবেষণায় Design Science Research পদ্ধতি অনুসরণ করেছি। সমস্যা চিহ্নিত করার পর artifact তৈরি, প্রদর্শন ও মূল্যায়ন করেছি এবং মূল্যায়নের ফল আবার ডিজাইনে ফিরিয়ে নিয়েছি। যেমন, row-by-row তুলনায় order-level যোগফল line item-এর join-এ বেড়ে যাওয়ার সমস্যা ধরা পড়ে, যা পরে compiler-এ সংশোধন করা হয়।""",
+"Proposed AEGIS Architecture": """AEGIS-এর সাতটি ধাপের প্রথমটিতে মডেল প্রশ্ন থেকে structured intent বের করে। পরবর্তী ধাপগুলো deterministic কোড দিয়ে সেই intent যাচাই করে, অনুমোদিত সংজ্ঞার সঙ্গে মেলায় এবং ফল তৈরি করে। মডেলের পাঠানো intent কোনো executable query নয়।""",
+"Semantic Layer Implementation": """Semantic layer-এ metric, dimension, join policy এবং output contract-এর অনুমোদিত সংজ্ঞা থাকে। যেমন, revenue কীভাবে গণনা হবে তা মডেল নয়, এই সংজ্ঞাই নির্ধারণ করে। কোনো প্রশ্নের জন্য প্রয়োজনীয় ধারণা সেখানে মডেল করা না থাকলে সেটিকে অনুমান করে উত্তর দেওয়ার বদলে সিস্টেম প্রত্যাখ্যান বা clarification চাইতে পারে।""",
+"Intent Extraction Boundary": """ব্যবহারকারীর প্রশ্নের সঙ্গে semantic layer থেকে তৈরি অনুমোদিত শব্দভাণ্ডার মডেলকে দেওয়া হয়। মডেল তার উত্তর structured JSON হিসেবে ফেরত দেয়। সেই intent-এ অনুমোদিত ধারণাগুলোর পরিচয় থাকে, কিন্তু SQL তৈরি বা join নির্ধারণের দায়িত্ব থাকে না।""",
+"The Intent Object, and What It Selects": """Intent Object-এ SQL-এর কোনো field নেই। এতে প্রশ্নের উদ্দেশ্য ও নির্বাচিত ধারণাগুলো প্রকাশ করা হয়, আর confidence অনুপস্থিত থাকলে তার ডিফল্ট LOW। intent_class অনুযায়ী এগারোটি নির্দিষ্ট compiler path-এর একটি বেছে নেওয়া হয়। Semantic layer-এ অচেনা identifier SQL তৈরির আগেই প্রত্যাখ্যাত হয়।""",
+"Semantic Mapping Under the Hood": """মডেল avg_order_value নির্বাচন করলে তার পেছনের SQL expression, AVG(COALESCE(o.OrderTotal, 0)), আসে প্রশাসকের নির্ধারিত সংজ্ঞা থেকে। একইভাবে প্রযোজ্য সংজ্ঞায় o.Deleted = 0-এর মতো শর্ত থাকে। Intent Object-এ মডেলের বোঝা উদ্দেশ্য থাকে, আর Analysis Plan-এ থাকে AEGIS অনুমোদিত সংজ্ঞার সঙ্গে যা মেলাতে পেরেছে।""",
+"Template-Based SQL Compilation": """Compiler আগে থেকে নির্ধারিত query template ব্যবহার করে। Semantic layer-এর অনুমোদিত expression দিয়ে template পূরণ হয় এবং ফল হিসেবে read-only SELECT তৈরি হয়। ব্যবহারকারীর দেওয়া মান query-র কাঠামোয় জুড়ে না দিয়ে parameter হিসেবে ব্যবহার করা হয়।""",
+"Walkthrough: A Question That Needs Four Joins": """এই উদাহরণে প্রশ্নের উত্তর দিতে চারটি join দরকার। মডেল প্রয়োজনীয় ধারণাগুলো নির্বাচন করে, কিন্তু join path দেয় না। ঘোষিত join graph থেকে BFS সেই পথ খুঁজে বের করে। Stock কম দশের প্রশ্নে সংখ্যাটি bound parameter হিসেবে ব্যবহৃত হয়। আর Google Ads থেকে revenue জানতে চাইলে traffic_source মডেল করা না থাকায় সিস্টেম কাছাকাছি কোনো মান ধরে নেয় না।""",
+"Output Generation": """ফলাফলের আকৃতি অনুযায়ী আউটপুটের ধরন নির্ধারিত হয়। একটি সংখ্যা KPI হিসেবে, সারিগুলো টেবিল হিসেবে এবং সময়ভিত্তিক ফল চার্টে দেখানো যায়। Prototype উত্তরটির পাশাপাশি তা কোন পথে তৈরি হয়েছে, সেটিও দেখায়।""",
+"Prototype Implementation": """Prototype-এ FastAPI, MySQL, একটি OpenAI-compatible API এবং semantic-layer ফাইল ব্যবহার করেছি। Seed data-তে ২,৫০০টি order, ৬,৩২০টি order item, ১,২০০ জন customer এবং ১৭টি product আছে। ছোট product catalogue মূল্যায়নের একটি সীমা, বিশেষ করে bestseller ধরনের প্রতিবেদনের ক্ষেত্রে।""",
+"Evaluation Track 1: 500 Natural-Language Questions": """পাঁচশো প্রশ্নের মূল্যায়ন দুটি আলাদা উপায়ে করা হয়েছে। Deterministic run-এ সংরক্ষিত intent সরাসরি mapper-এ দেওয়া হয়, তাই এটি মডেল ছাড়া regression check, end-to-end ফল নয়। Live parser-এর run পুরো pipeline মূল্যায়ন করে। সমর্থিত প্রশ্নে উত্তর দেওয়ার হার এবং আওতার বাইরের প্রশ্ন প্রত্যাখ্যানের হার একসঙ্গে দেখতে হয়, কারণ সব প্রশ্ন প্রত্যাখ্যান করলেও rejection rate বেশি হতে পারে। Intent-এর exact match আরও কঠোর মাপ; SQL চলা বা প্রশ্নের উত্তর পাওয়া প্রতিটি ফলের অর্থগত সঠিকতা প্রমাণ করে না।""",
+"Where the Time Goes": """সময়ের বড় অংশ মডেলের মাধ্যমে intent পাওয়ার পেছনে ব্যয় হয়, আর অন্যান্য ধাপে অপেক্ষাকৃত কম সময় লাগে। মডেলের response time নির্দিষ্ট gateway ও provider-এর ওপর নির্ভর করে, তাই অন্য deployment-এ তা ভিন্ন হতে পারে। সংরক্ষিত widget refresh করতে মডেলকে আবার ডাকতে হয় না।""",
+"Without the Semantic Layer: the Same Model, Unconstrained": """এই তুলনায় একই মডেল ও gateway দিয়ে একই পাঁচশো প্রশ্নে সরাসরি MySQL লেখার পদ্ধতি পরীক্ষা করা হয়েছে। Semantic layer ছাড়া মডেল আওতার বাইরের প্রশ্নেও উত্তর দেওয়ার চেষ্টা করতে পারে। যেমন, পরের মাসের sales forecast চাওয়া হলে অতীতের মাসগুলোর যোগফল দেওয়া একটি query চলতে পারে, কিন্তু সেটি forecast নয়। তাই query চললেই প্রশ্নের সঠিক উত্তর পাওয়া যায় না।""",
+"Evaluation Track 2: nopCommerce's Own 20 Admin Reports": """দ্বিতীয় মূল্যায়নে nopCommerce-এর নিজস্ব admin menu-র বিশটি রিপোর্ট এবং তার নিজস্ব report code তুলনার ভিত্তি। একটি চেক দেখে রিপোর্টের জন্য SQL তৈরি হয়েছে কি না। অন্যটি একই database-এ ফলাফলের সারি ও মান প্ল্যাটফর্মের query-র সঙ্গে মেলে কি না, তা পরীক্ষা করে। শুধু SQL তৈরি হওয়া correctness প্রমাণ করে না। Differential ফলাফল compiler ও intent-validation সংশোধনের পর আবার চালানো প্রয়োজন, তাই আগের সংখ্যাকে বর্তমান ফল হিসেবে ধরা যায় না।""",
+"Beneficiaries and Expected Impact": """ব্যবসায়িক ব্যবহারকারীরা প্রাকৃতিক ভাষায় প্রশ্ন করার সুযোগ পান এবং ডেভেলপারের বারবার নির্দিষ্ট রিপোর্ট তৈরির প্রয়োজন কমতে পারে। DBA অনুমোদিত metric, dimension ও join-এর সংজ্ঞা পর্যালোচনা করতে পারেন। গবেষণার দিক থেকে কাজটি ভাষা বোঝা ও query তৈরির কর্তৃত্ব আলাদা করার একটি পদ্ধতি দেখায়।""",
+"Scope of the Evaluation": """এই prototype nopCommerce ও MySQL-এ মূল্যায়ন করা হয়েছে। Semantic layer সীমিত এবং প্রতিটি deployment-এর জন্য নির্ধারিত। Spider ও BIRD-এর মতো benchmark অপরিচিত schema-তে generalisation মাপে, যা এই deployment-specific মূল্যায়নের লক্ষ্য নয়। Gateway প্রতিটি request-এ model alias resolve করে এবং ফলাফলের প্রতিটি সারিতে কোন মডেল সাড়া দিয়েছে তা সংরক্ষিত থাকে। গবেষণার পরিধি single-request analytics।""",
+"Limitations I Would Raise First": """বিশটি reference রিপোর্টে ফলাফলের correctness পরীক্ষা করা হয়েছে, কিন্তু ৪২৫টি সমর্থিত প্রশ্নের প্রতিটি উত্তরের correctness পরীক্ষা করা হয়নি। ছোট catalogue-এ ১৭টি product থাকায় bestseller-এর মতো রিপোর্টের মূল্যায়ন সীমিত। কিছু সমর্থিত প্রশ্ন intent-এর অস্পষ্টতা বা ভুল slot নির্বাচনের কারণে উত্তর পায়নি। অন্য SQL dialect সমর্থন করতে compiler বাড়াতে হবে। রিপোর্টের সর্বশেষ differential ফল জানতে সংশোধনের পর পরীক্ষাটি পুনরায় চালানো দরকার।""",
+"Conclusion": """AEGIS ভাষা বোঝার কাজে LLM ব্যবহার করে, কিন্তু SQL লেখার দায়িত্ব মডেলকে দেয় না। Semantic layer বিশ্লেষণের সংজ্ঞাগুলো স্পষ্ট ও যাচাইযোগ্য রাখে, আর compiler অনুমোদিত সংজ্ঞা থেকে read-only SQL তৈরি করে। nopCommerce prototype, পাঁচশো প্রশ্নের পরীক্ষা এবং প্ল্যাটফর্মের নিজস্ব রিপোর্টের সঙ্গে তুলনা এই পদ্ধতি বাস্তবায়ন ও মূল্যায়নের পথ দেখায়।""",
+"Future Work": """পরবর্তী কাজের একটি লক্ষ্য হলো semantic layer বদলে অন্য একটি ই-কমার্স সিস্টেমে পদ্ধতিটি পরীক্ষা করা। আরও reference রিপোর্ট যোগ করা, PostgreSQL ও SQL Server-এর জন্য compiler বাড়ানো, অস্পষ্ট প্রশ্নে clarification উন্নত করা এবং deterministic SQL generation বজায় রেখে chart recommendation সমৃদ্ধ করাও সম্ভাব্য কাজ।""",
+"References": """এই উপস্থাপনায় ব্যবহৃত গবেষণা ও প্রযুক্তিগত উৎসগুলো এখানে দেওয়া হয়েছে।""",
+"Thank You & Discussion": """মনোযোগ দিয়ে শোনার জন্য ধন্যবাদ। এখন আপনাদের প্রশ্ন ও আলোচনার জন্য প্রস্তুত আছি।""",
+"Appendix A: The Semantic Layer Is a File I Wrote": """Semantic layer-এর সংজ্ঞাগুলো একটি ফাইলে লেখা থাকে। মডেল এই ফাইল তৈরি বা পরিবর্তন করে না। নতুন metric দরকার হলে তার সংজ্ঞা semantic layer-এ যোগ করা যায়, মডেলকে নতুন করে প্রশিক্ষণ না দিয়েই।""",
+"Appendix B: The Compiler Fills Blanks, It Does Not Write SQL": """Compiler-এর template-এ expression আসে configuration থেকে এবং join আসে ঘোষিত graph থেকে। ব্যবহারকারীর দেওয়া মান bound parameter হিসেবে পাঠানো হয়। ফলে ব্যবহারকারী বা মডেলের লেখা দিয়ে SQL-এর কাঠামো তৈরি করা হয় না।""",
+"Appendix C: Why Templates Instead of Constrained Decoding": """Constrained decoding মডেলের তৈরি SQL-কে নির্দিষ্ট syntax বা নিয়মের মধ্যে রাখতে পারে। কিন্তু বৈধ SQL-ও ভুল টেবিল বা ভুল সংজ্ঞা ব্যবহার করতে পারে, কিংবা প্রয়োজনীয় row-level নিয়ম বাদ দিতে পারে। AEGIS-এর template ও semantic layer অনুমোদিত query-র কাঠামো এবং ব্যবহৃত সংজ্ঞা নির্ধারণ করে।""",
+"How the Intent Becomes SQL": """এখানে category অনুযায়ী product revenue বের করার প্রক্রিয়া দেখানো হয়েছে। মডেল একটি typed intent দেয়, যেখানে metric ও dimension-এর পরিচয় থাকে। Compiler intent class অনুযায়ী নির্দিষ্ট template বেছে নিয়ে semantic layer থেকে অনুমোদিত SQL expression খুঁজে নেয় এবং নির্ধারিত graph থেকে join path বের করে। Filter-এর মান parameter হিসেবে যুক্ত হয় এবং নিষিদ্ধ pattern পরীক্ষা করা হয়। এই ধাপে মডেলকে আর ডাকা হয় না।""",
+"In the Prototype: the Prompt, the Intent, and the SQL": """এখানে মাসভিত্তিক sales summary-এর একটি উদাহরণ দেখানো হয়েছে। প্রশ্নের সঙ্গে অনুমোদিত metric ও dimension-এর তালিকা মডেলকে পাঠানো হয়। মডেল trend, revenue এবং order_month দিয়ে একটি intent ফেরত দেয়, SQL নয়। এরপর compiler নির্দিষ্ট নিয়মে মাস অনুযায়ী revenue-এর read-only query তৈরি করে। Prototype-এর Debug panel-এ এই তিনটি ধাপ দেখা যায়।""",
+"Appendix D: Research Methodology (Design Science Research)": """এই গবেষণায় Design Science Research পদ্ধতিতে প্রথমে সমস্যাটি চিহ্নিত করেছি। এরপর প্রস্তাবিত artifact তৈরি ও প্রদর্শন করে তার মূল্যায়ন করেছি। মূল্যায়নে পাওয়া সমস্যাগুলো সংশোধন করে আবার পরীক্ষার মাধ্যমে ডিজাইন উন্নত করেছি।""",
+"Appendix E: The Intent Object, and What It Selects": """Intent Object-এ intent class, metric, dimension, সময়ের উল্লেখ এবং filter-এর মতো তথ্য থাকে, কিন্তু SQL-এর কোনো field নেই। Confidence দেওয়া না থাকলে সেটি LOW থাকে। Intent class অনুযায়ী compiler এগারোটি নির্দিষ্ট পথের একটি বেছে নেয়। Semantic layer-এ অচেনা identifier SQL তৈরির আগেই প্রত্যাখ্যাত হয়।""",
+"Appendix F: Semantic Mapping Under the Hood": """এই উদাহরণে মডেল avg_order_value এবং order_status নির্বাচন করে। Semantic layer থেকে তাদের অর্থ ও SQL expression এবং soft-deleted order বাদ দেওয়ার নিয়ম খুঁজে নেওয়া হয়। মডেলের ফেরত দেওয়া Intent Object থেকে AEGIS একটি Analysis Plan তৈরি করে, যাতে অনুমোদিত binding ও প্রয়োজনীয় তথ্য থাকে। এই plan-ই compiler-এর কাছে যায়।""",
+"Appendix G: Template-Based SQL Compilation": """এই উদাহরণে compiler একটি নির্দিষ্ট template-এর ঘরগুলো semantic layer-এর অনুমোদিত expression দিয়ে পূরণ করে। Order status অনুযায়ী গড় order value বের করতে এখানে কোনো join দরকার হয় না এবং deleted order বাদ দেওয়ার শর্ত যুক্ত থাকে। Query-র কাঠামো template নির্ধারণ করে, ব্যবহারকারীর লেখা দিয়ে সেই কাঠামো তৈরি হয় না।""",
+"Appendix H: Where the Time Goes": """পাঁচশো প্রশ্নের সেটের সমর্থিত প্রশ্নগুলোতে প্রতিটি ধাপের median ও পঁচানব্বইতম percentile সময় এখানে দেখানো হয়েছে। সময়ের বড় অংশ মডেলের intent extraction-এ যায়। Semantic resolution, SQL compilation এবং database execution আলাদাভাবে দেখানো হয়েছে। মডেলের সময় ব্যবহৃত gateway ও provider-এর ওপর নির্ভর করে, তাই অন্য deployment-এ তা ভিন্ন হতে পারে।""",
+"Appendix I: Beneficiaries and Expected Impact": """ব্যবসায়িক ব্যবহারকারীরা প্রাকৃতিক ভাষায় বিশ্লেষণের প্রশ্ন করতে পারেন। পুনর্ব্যবহারযোগ্য সংজ্ঞা সাধারণ রিপোর্টের জন্য ডেভেলপার ও BI দলের বারবার SQL লেখার প্রয়োজন কমাতে পারে। DBA অনুমোদিত metric, dimension ও join পর্যালোচনা করতে পারেন। গবেষকদের জন্য এটি ভাষা বোঝা এবং SQL তৈরির কর্তৃত্ব আলাদা করার একটি উদাহরণ।""",
 }
 
 
@@ -513,7 +327,7 @@ def _is_content_shape(shape):
     width = shape.width / 914400.0
     if width >= 13.0 and not (shape.has_text_frame and shape.text_frame.text.strip()):
         return False
-    return height > 0.05 and 1.0 <= top < 6.85
+    return (height > 0.05 or shape.shape_type == MSO_SHAPE_TYPE.LINE) and 1.0 <= top < 6.85
 
 
 def _is_anchored(shape):
@@ -792,7 +606,7 @@ def create_presentation():
     # Shown in the footer of every content slide. Set this to the defense date
     # before the deck is presented — a stale date is the first thing a committee
     # notices, and it appears on all twenty-odd slides.
-    footer_date = "Saturday, November 7, 2026"
+    footer_date = "Tuesday, December 22, 2026"
 
     for s in list(prs.slides._sldIdLst):
         prs.part.drop_rel(s.rId)
@@ -1132,12 +946,9 @@ def create_presentation():
 
     # 1
     add_title_slide(notes=
-        "শান্ত থাকুন, তাড়াহুড়ো করবেন না। শুরুর বাক্যটা:\n"
-        "\"Good morning, respected chairperson and committee members. I am presenting "
-        "the final defense of AEGIS — a constraint-based architecture for safe "
-        "LLM-assisted natural language analytics.\"\n\n"
-        "নাম আর সুপারভাইজারের নাম পড়ে শোনাবেন না, স্লাইডেই আছে। "
-        "সরাসরি আউটলাইনে যান।")
+        "সম্মানিত সভাপতি ও কমিটির সদস্যবৃন্দ, আজ আমি AEGIS নিয়ে আমার গবেষণা উপস্থাপন করছি। "
+        "এটি LLM-এর সহায়তায় নিরাপদ প্রাকৃতিক ভাষাভিত্তিক বিশ্লেষণের জন্য একটি নিয়ন্ত্রণভিত্তিক আর্কিটেকচার। "
+        "আমি মো. রিয়াজ, এবং আমার গবেষণার তত্ত্বাবধায়ক মিসেস সাহেলা রহমান।")
 
     # 2
     s = add_content_slide("Outline")
@@ -1186,23 +997,23 @@ def create_presentation():
 
     # 5
     s = add_content_slide("Literature Review")
-    tbl = s.shapes.add_table(6, 4, Inches(0.78), Inches(1.55), Inches(11.82), Inches(4.4)).table
-    widths = [2.05, 2.65, 3.2, 3.85]
+    tbl = s.shapes.add_table(6, 3, Inches(0.78), Inches(1.55), Inches(11.82), Inches(4.4)).table
+    widths = [1.65, 5.25, 4.92]
     for i, w in enumerate(widths):
         tbl.columns[i].width = Inches(w)
-    add_header_row(tbl, ["Work", "Main focus", "Control approach", "Gap for AEGIS"], size=12)
+    add_header_row(tbl, ["Work", "Approach", "Gap / Opportunity for AEGIS"], size=12)
     literature_rows = [
-        ["NaLIR [1]", "Interactive NLIDB", "Parse and refine intent with grammar and DB mapping", "Limited dashboard and modern LLM risk handling"],
-        ["nl4dv [2]", "NL to visualization specs", "Extract analytic attributes; not SQL-centered", "Visualization focus, not safe database execution"],
-        ["DashBot [3]", "Dashboard generation", "Insight-driven dashboard selection", "Does not solve arbitrary SQL authority risk"],
-        ["PICARD [4]", "Constrained decoding", "Parser-level SQL validity during token generation", "Model still generates SQL text"],
-        ["G-SQL [5] / TriSQL [6]", "Robust Text-to-SQL", "Schema-aware generation with rules, repair, and refinement", "Safety depends on controlling generated SQL"],
+        ["NaLIR [1]", "Translates natural language into SQL, using interaction to resolve ambiguity.", "Opportunity to combine ambiguity handling with an approved semantic layer for query construction."],
+        ["nl4dv [2]", "Takes a natural-language query and tabular data, then outputs data attributes, analytic tasks, and suggested visualization specifications as JSON.", "Focuses on visualization; opportunity to address controlled SQL construction."],
+        ["DashBot [3]", "Uses reinforcement learning to recommend and compose dashboard charts.", "Focuses on dashboard design; opportunity to control the query process before visualization."],
+        ["PICARD [4]", "Uses incremental parsing to reject invalid tokens during model-generated SQL.", "Opportunity to avoid model-authored SQL altogether, rather than constrain it during generation."],
+        ["G-SQL [5] / TriSQL [6]", "G-SQL maps question terms to the schema and uses guided templates; TriSQL selects relevant schema, generates SQL, and refines it based on query complexity.", "Opportunity to combine LLM-based intent extraction with SQL compiled from an approved semantic layer."],
     ]
     for r, row in enumerate(literature_rows, start=1):
         for c, text in enumerate(row):
             set_cell(tbl.cell(r, c), text, size=12, bold=(c == 0), fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
     style_table(tbl, margin_left=0.04, margin_right=0.04, margin_top=0.015, margin_bottom=0.015)
-    add_plain_line(s, "Across all of this, executable SQL is still authored by the model. AEGIS instead produces it only from an explicit semantic layer and a deterministic compiler.", top_inches=6.25, font_size=13)
+    add_plain_line(s, "AEGIS separates language understanding from SQL construction: the LLM extracts intent; an approved semantic layer and deterministic compiler produce SQL.", top_inches=6.25, font_size=13)
 
     # 7
     s = add_content_slide("Objectives and Contributions")
@@ -1231,7 +1042,7 @@ def create_presentation():
     s = add_content_slide("Semantic Layer Implementation")
     fig = os.path.join(figures_dir, 'figure-04-semantic-layer-modularity.png')
     if os.path.exists(fig):
-        add_fit_picture(s, fig, Inches(0.7), Inches(1.35), Inches(5.8), Inches(4.75))
+        add_fit_picture(s, fig, Inches(0.5), Inches(1.9), Inches(6.2), Inches(4.8))
     add_bullet_text(s, "Implemented per target system:\n- Business vocabulary: synonyms for metrics, dimensions, filters, and time periods.\n- Metric definitions: SQL expressions such as order count, revenue, average order value, and customer count.\n- Dimension definitions: status, customer, product, manufacturer, category, date, and geography.\n- Join policy: allowed tables and join paths from the nopCommerce [7] schema.\n- Output contracts: table, matrix, KPI, and chart-ready shapes.", Inches(6.75), Inches(1.78), Inches(5.5), Inches(4.55), font_size=14.5)
 
     # 11
@@ -1331,8 +1142,7 @@ def create_presentation():
     # where a literal value goes, and what a refusal looks like. Every string on
     # this slide is copied from a real run against the seeded database.
     s = add_content_slide("Walkthrough: A Question That Needs Four Joins")
-    add_stage_tag(s, "Stages 1 to 5 of 7")
-    add_flat_box(s, 'NQ257  "Show product revenue by category."', Inches(0.72), Inches(1.36), Inches(11.6), Inches(0.46), light_blue, primary_color, font_size=13)
+    add_flat_box(s, '"Show product revenue by category."', Inches(0.72), Inches(1.36), Inches(11.6), Inches(0.46), light_blue, primary_color, font_size=13)
     add_flat_box(s, "Intent Object from the model", Inches(0.72), Inches(1.95), Inches(4.3), Inches(0.44), soft_green, primary_color, font_size=12)
     add_sql_box(
         s,
@@ -1377,7 +1187,7 @@ def create_presentation():
 
     # 16
     s = add_content_slide("Output Generation")
-    fig = os.path.join(figures_dir, 'figure-08-widget-lifecycle.png')
+    fig = os.path.join(script_dir, 'figure-08-widget-lifecycle-slide.png')
     if os.path.exists(fig):
         add_fit_picture(s, fig, Inches(0.85), Inches(1.45), Inches(5.7), Inches(4.35))
     add_bullet_text(s, "Output is based on result shape, not model narration:\n- KPI: one numeric value with label.\n- Table: row/column data with responsive scrolling in the prototype.\n- Matrix: period columns such as today, week, month, year, and all time.\n- Chart-ready output: categories and values are produced from query results.\n\nThis lets the prototype show both the answer and the evidence path used to produce it.", Inches(6.8), Inches(1.78), Inches(5.45), Inches(4.45), font_size=14.2)
@@ -1386,12 +1196,12 @@ def create_presentation():
     s = add_content_slide("Prototype Implementation")
     add_bullet_text(s, "Prototype stack:\n- FastAPI backend for NL analytics requests.\n- MySQL seeded with nopCommerce-style [7] commerce data.\n- OpenAI-compatible LLM API for intent extraction.\n- Semantic-layer files define metrics, dimensions, filters, and output shapes.\n- Frontend shows answer output plus AEGIS stage evidence.", Inches(0.95), Inches(1.55), Inches(5.65), Inches(3.35), font_size=14.5)
     add_bar_chart(
-        s, "Seeded Data Used in Live Prototype",
+        s, "Seeded Data Used in Evaluation",
         ["Order items", "Orders", "Customers", "Products"],
         [6320, 2500, 1200, 17],
         Inches(6.95), Inches(1.55), Inches(5.35), Inches(3.35),
         axis_max=7000, orientation="horizontal")
-    add_bullet_text(s, "Reproducibility:\n- Docker build includes app, database seed scripts, and smoke checks.\n- Local health test verified database connection and seeded counts.", Inches(0.95), Inches(5.18), Inches(11.2), Inches(1.35), font_size=14.5)
+    add_bullet_text(s, "Reproducibility:\n- Docker build includes app, database seed scripts, and smoke checks.\n- Implemented and evaluated on nopCommerce with MySQL.", Inches(0.95), Inches(5.18), Inches(11.2), Inches(1.35), font_size=14.5)
 
     # 16b — The same claim the deck argues in prose is something the committee
     # can watch happen. Typing one question in the prototype and opening its
@@ -1399,7 +1209,6 @@ def create_presentation():
     # returned, and the SQL the pipeline compiled from that intent -- so the
     # "the model never writes SQL" claim is demonstrated, not asserted.
     s = add_content_slide("In the Prototype: the Prompt, the Intent, and the SQL")
-    add_stage_tag(s, "Shown live in the Debug panel")
     add_flat_box(s, 'Typed in the dashboard:  "Show me the monthly sales summary"',
                  Inches(0.72), Inches(1.36), Inches(11.6), Inches(0.46), light_blue, primary_color, font_size=13)
     add_flat_box(s, "1. Sent to the model: the question plus a system prompt that lists only the approved metrics and dimensions",
@@ -1573,21 +1382,6 @@ def create_presentation():
                      fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
     style_table(tbl, margin_left=0.06, margin_right=0.06, margin_top=0.02, margin_bottom=0.02)
     add_plain_line(s, "Where the numbers differ from nopCommerce's own reports, they do not — only how many rows and which label.")
-
-    # 19
-    # Split across two slides. As one slide this content only fitted by dropping
-    # to ~11pt, which is the projector-legibility problem the whole deck is being
-    # held to; none of these limitations is one to cut before a defense.
-    s = add_content_slide("Scope of the Evaluation")
-    add_bullet_text(
-        s,
-        "Current evaluation scope:\n"
-        "- Implemented and evaluated for nopCommerce [7] analytics on MySQL; the semantic layer is deliberately finite and deployment-specific.\n"
-        "- The layer is per-deployment, so cross-domain benchmarks such as Spider and BIRD do not apply: they test generalisation to unseen schemas, which this architecture does not attempt.\n"
-        "- The gateway resolves a model alias per request, so the run is not pinned to one model. Each result row records what served it.\n\n"
-        "Not a thesis limitation:\n"
-        "- Multi-turn conversation is out of scope because the work evaluates single-request analytics.",
-        Inches(1.0), Inches(1.5), Inches(11.3), Inches(5.2), font_size=15)
 
     s = add_content_slide("Limitations I Would Raise First")
     add_bullet_text(
