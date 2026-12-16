@@ -267,23 +267,31 @@ def fig4():
     d = ImageDraw.Draw(img)
     d.rounded_rectangle((85, 110, 1715, 870), radius=20, outline=GREEN_D, width=4, fill="#f8fff9")
     center_text(d, (900, 185), "Per-deployment semantic layer", font(36, True))
-    d.text((175, 235), "What may be asked", font=font(29, True), fill=GREEN_D)
-    d.text((680, 235), "How concepts connect", font=font(29, True), fill=GREEN_D)
-    d.text((1210, 235), "What may execute", font=font(29, True), fill=GREEN_D)
-    items = [
-        (145, "Approved\nMetrics", "what can be measured"),
-        (340, "Approved\nDimensions", "how results are grouped"),
-        (535, "Filters +\nTime Rules", "which records qualify"),
-        (730, "Declared\nJoin Paths", "allowed table relationships"),
-        (955, "Analytical\nPatterns", "approved result shapes"),
-        (1190, "Validated\nIntent", "selected approved identifiers"),
-        (1430, "Read-only\nSQL", "fixed-template output"),
+
+    # Row 1: the user-facing building blocks. This is deliberately only three
+    # wide so it remains readable when embedded in the left half of Slide 9.
+    center_text(d, (900, 270), "What may be asked", font(28, True), fill=GREEN_D)
+    top_items = [
+        (300, "Approved\nMetrics"),
+        (820, "Approved\nDimensions"),
+        (1340, "Filters +\nTime Rules"),
     ]
-    for x, label, detail in items:
-        box(d, x, 355, x + 155, 500, label, fill=GREEN if x < 1190 else (BLUE if x < 1430 else GRAY), outline=GREEN_D if x < 1190 else (BLUE_D if x < 1430 else LINE), title=True)
-    for left, right, color in [(690, 730, GREEN_D), (1110, 1190, GREEN_D), (1345, 1430, BLUE_D)]:
-        arrow(d, (left, 427), (right, 427), fill=color)
-    center_text(d, (900, 755), "Boundary: a concept or relationship outside these declarations\ncannot be compiled as an executable query.", font(30, True), fill=GREEN_D)
+    for x, label in top_items:
+        box(d, x, 330, x + 180, 475, label, fill=GREEN, outline=GREEN_D, title=True)
+
+    # Row 2: declared relationships and the deterministic path to executable SQL.
+    center_text(d, (900, 560), "How approved concepts become executable SQL", font(28, True), fill=GREEN_D)
+    bottom_items = [
+        (180, "Declared\nJoin Paths", GREEN, GREEN_D),
+        (510, "Analytical\nPatterns", GREEN, GREEN_D),
+        (840, "Validated\nIntent", BLUE, BLUE_D),
+        (1170, "Read-only\nSQL", GRAY, LINE),
+    ]
+    for x, label, fill, outline in bottom_items:
+        box(d, x, 620, x + 190, 765, label, fill=fill, outline=outline, title=True)
+    for left, right, color in [(370, 510, GREEN_D), (700, 840, GREEN_D), (1030, 1170, BLUE_D)]:
+        arrow(d, (left, 692), (right, 692), fill=color)
+    center_text(d, (900, 835), "Boundary: undeclared concepts or relationships\ncannot be compiled as executable queries.", font(28, True), fill=GREEN_D)
     save(img, "figure-04-semantic-layer-modularity.png")
 
 
