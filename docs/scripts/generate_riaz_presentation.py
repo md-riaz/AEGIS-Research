@@ -28,7 +28,7 @@ SPEAKER_NOTES = {
 "Introduction": """ই-কমার্স সিস্টেমে প্রচুর ডেটা থাকলেও ড্যাশবোর্ড সাধারণত আগে থেকে তৈরি প্রশ্নের উত্তর দেয়। নতুন ধরনের বিশ্লেষণের জন্য প্রায়ই ডেভেলপারের সাহায্য লাগে। LLM এই ব্যবধান কমাতে পারে, কিন্তু তাকে সরাসরি SQL লিখতে দিলে নিরাপত্তা ও সঠিকতার ঝুঁকি তৈরি হয়। AEGIS-এ মডেল প্রশ্নের উদ্দেশ্য বোঝে, SQL লেখে না।""",
 "Problem Statement": """সরাসরি মডেল দিয়ে SQL তৈরিতে তিনটি প্রধান ঝুঁকি আছে। প্রম্পট ম্যানিপুলেশনের মাধ্যমে ডেটা পরিবর্তনকারী নির্দেশনা বেরিয়ে আসতে পারে। মডেল অস্তিত্বহীন টেবিল, কলাম বা join তৈরি করতে পারে। আবার তৈরি করা query অ্যাপ্লিকেশনের access control এবং row-level নিয়ম অতিক্রম করতে পারে। AEGIS মডেলের কাছ থেকে SQL লেখার দায়িত্ব সরিয়ে এই ঝুঁকিগুলো মোকাবিলা করে।""",
 "The Idea in One Picture": """একটি রেস্তোরাঁর উদাহরণ দিয়ে ধারণাটি বোঝানো যায়। ওয়েটার খাবার ও পরিমাণ লিখে অর্ডার নেন, কিন্তু রান্না করেন না। এখানে মডেল ওয়েটারের মতো প্রশ্ন থেকে উদ্দেশ্য বোঝে, Intent Object অর্ডার ফর্মের মতো সেই তথ্য ধরে রাখে, আর compiler অনুমোদিত সংজ্ঞা দিয়ে query তৈরি করে। মডেল নিজে query লেখে না।""",
-"Literature Review": """এই ক্ষেত্রের কাজগুলোর উদ্দেশ্য এক নয়। NaLIR প্রশ্ন বোঝার ওপর কাজ করে, আর nl4dv ও DashBot visualization নিয়ে কাজ করে। PICARD মডেলের তৈরি SQL সীমিত করে, G-SQL নিয়ম ও template ব্যবহার করে, এবং TriSQL SQL তৈরি ও পরিমার্জন করে। AEGIS-এ LLM উদ্দেশ্য বের করে, তারপর অনুমোদিত semantic layer ও deterministic compiler SQL তৈরি করে।""",
+"Literature Review": """এই ক্ষেত্রের কাজগুলোর উদ্দেশ্য এক নয়। NaLIR প্রশ্ন বোঝার ওপর কাজ করে, nl4dv natural-language visualization specification তৈরি করে, আর RAT-SQL schema relation-aware encoding দিয়ে table ও column linking উন্নত করে। PICARD মডেলের তৈরি SQL সীমিত করে, G-SQL নিয়ম ও template ব্যবহার করে, এবং TriSQL SQL তৈরি ও পরিমার্জন করে। AEGIS-এ LLM উদ্দেশ্য বের করে, তারপর অনুমোদিত semantic layer ও deterministic compiler SQL তৈরি করে।""",
 "Research Gap": """অনেক পদ্ধতি SQL তৈরির নির্ভুলতা বাড়ানোর দিকে মনোযোগ দেয়। তবে syntax সঠিক হলেই query নিরাপদ বা অর্থের দিক থেকে সঠিক হয় না। এই কাজে প্রাকৃতিক ভাষা বোঝার দায়িত্ব মডেলের কাছে রেখে SQL তৈরি করা হয়েছে স্পষ্ট semantic layer ও deterministic compiler দিয়ে।""",
 "Objectives and Contributions": """এই গবেষণার উদ্দেশ্য হলো ভাষা বোঝা ও query তৈরি আলাদা করে ঝুঁকি কমানো। বিশ্লেষণের সংজ্ঞাগুলো ফাইলে রাখায় সেগুলো যাচাই করা যায়। nopCommerce-এ একটি prototype তৈরি করে প্রশ্ন এবং প্ল্যাটফর্মের নিজস্ব reference রিপোর্টের বিপরীতে সেটি মূল্যায়ন করা হয়েছে।""",
 "Research Methodology": """গবেষণায় Design Science Research পদ্ধতি অনুসরণ করেছি। সমস্যা চিহ্নিত করার পর artifact তৈরি, প্রদর্শন ও মূল্যায়ন করেছি এবং মূল্যায়নের ফল আবার ডিজাইনে ফিরিয়ে নিয়েছি। যেমন, row-by-row তুলনায় order-level যোগফল line item-এর join-এ বেড়ে যাওয়ার সমস্যা ধরা পড়ে, যা পরে compiler-এ সংশোধন করা হয়।""",
@@ -1004,8 +1004,8 @@ def create_presentation():
     literature_rows = [
         ["NaLIR [1]", "Translates natural language into SQL, using interaction to resolve ambiguity.", "Opportunity to combine ambiguity handling with an approved semantic layer for query construction."],
         ["nl4dv [2]", "Takes a natural-language query and tabular data, then outputs data attributes, analytic tasks, and suggested visualization specifications as JSON.", "Focuses on visualization; opportunity to address controlled SQL construction."],
-        ["DashBot [3]", "Uses reinforcement learning to recommend and compose dashboard charts.", "Focuses on dashboard design; opportunity to control the query process before visualization."],
-        ["PICARD [4]", "Uses incremental parsing to reject invalid tokens during model-generated SQL.", "Opportunity to avoid model-authored SQL altogether, rather than constrain it during generation."],
+        ["RAT-SQL [3]", "Uses relation-aware schema encoding to improve table and column linking before the model generates SQL.", "Improves schema selection, but the model still writes the final SQL; business definitions remain inferred rather than approved."],
+        ["PICARD [4]", "Uses incremental parsing to reject invalid tokens during model-generated SQL.", "Constrains SQL syntax during decoding, but does not replace model-authored query meaning with approved definitions."],
         ["G-SQL [5] / TriSQL [6]", "G-SQL maps question terms to the schema and uses guided templates; TriSQL selects relevant schema, generates SQL, and refines it based on query complexity.", "Opportunity to combine LLM-based intent extraction with SQL compiled from an approved semantic layer."],
     ]
     for r, row in enumerate(literature_rows, start=1):
@@ -1318,7 +1318,7 @@ def create_presentation():
         "- All 75 boundary questions were declined (64 rejected, 11 clarified) and none answered. The cost is on the supported side: four of 425 supported questions did not answer — two low-stock requests where the model put a dimension in the metric slot, and two refund breakdowns returned as clarifications because \"refunds\" is ambiguous. Correct refusals, but ones a cleaner intent would answer.\n"
         "- Five of the 20 reports differ from the platform's output: two in row count, two in the label column, and one not produced at all. No report differs in value.\n"
         "- Other SQL dialects require compiler extensions.",
-        Inches(1.0), Inches(1.5), Inches(11.3), Inches(5.2), font_size=15)
+        Inches(1.0), Inches(1.5), Inches(11.3), Inches(5.2), font_size=18)
 
     # 20
     s = add_content_slide("Conclusion")
@@ -1336,7 +1336,7 @@ def create_presentation():
     references = [
         "[1] Li, F., & Jagadish, H. V. (2014). Constructing an interactive natural language interface for relational databases. PVLDB.",
         "[2] Narechania, A., Srinivasan, A., & Stasko, J. (2021). nl4dv: A toolkit for generating analytic specifications from natural language. IEEE TVCG.",
-        "[3] Deng, D., Wu, A., Qu, H., & Wu, Y. (2023). DashBot: Insight-driven dashboard generation. IEEE TVCG.",
+        "[3] Wang, B., Shin, R., Liu, X., Polozov, O., & Richardson, M. (2020). RAT-SQL: Relation-aware schema encoding and linking for text-to-SQL parsers. ACL.",
         "[4] Scholak, T., Schucher, N., & Bahdanau, D. (2021). PICARD: Parsing incrementally for constrained auto-regressive decoding. EMNLP.",
         "[5] Shalaan, H. S. et al. (2025). G-SQL: A schema-aware and rule-guided approach for robust natural language to SQL translation. IEEE Access.",
         "[6] Su, X. et al. (2026). A robust natural language text-to-SQL generation framework with dynamic strategies based on LLMs. Scientific Reports.",
