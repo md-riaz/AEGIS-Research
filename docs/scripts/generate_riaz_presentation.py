@@ -895,23 +895,6 @@ def create_presentation():
                 p.font.bold = True
                 p.font.color.rgb = BODY_COLOR
 
-    def add_stage_tag(slide, text):
-        """Mark which pipeline stage a technical slide is describing.
-
-        The committee includes non-specialists. Without a fixed marker they have
-        no way to tell, eight slides in, whether they are looking at a new stage
-        or a closer view of the previous one.
-        """
-        box = slide.shapes.add_textbox(Inches(10.05), Inches(0.52), Inches(2.3), Inches(0.34))
-        p = box.text_frame.paragraphs[0]
-        p.text = text
-        p.alignment = PP_ALIGN.RIGHT
-        p.font.name = TEMPLATE_FONT
-        p.font.size = Pt(12)
-        p.font.italic = True
-        p.font.color.rgb = SUBDETAIL_COLOR
-        return box
-
     def add_plain_line(slide, text, top_inches=6.28, font_size=13):
         """One jargon-free sentence, in the same place on every technical slide.
 
@@ -1051,7 +1034,6 @@ def create_presentation():
 
     # 11
     s = add_content_slide("Intent Extraction Boundary")
-    add_stage_tag(s, "Stage 1 of 7")
     add_flat_box(s, "1. User asks a business question", Inches(0.72), Inches(1.46), Inches(3.15), Inches(0.62), light_blue, primary_color, font_size=13)
     add_bullet_text(
         s,
@@ -1104,7 +1086,6 @@ def create_presentation():
     # is no generation step to be confused about. Every string is from a real
     # compile of "product revenue by category".
     s = add_content_slide("How the Intent Becomes SQL")
-    add_stage_tag(s, "Stage 5, in detail")
     add_flat_box(s, "The model returns only a typed intent",
                  Inches(0.72), Inches(1.42), Inches(5.65), Inches(0.5), soft_green, primary_color, font_size=13)
     add_sql_box(
@@ -1479,7 +1460,6 @@ def create_presentation():
     # compilation path. This is the slide that answers "is this really typed,
     # or is it a JSON blob you hope is well-formed?".
     s = add_content_slide("Appendix E: The Intent Object, and What It Selects")
-    add_stage_tag(s, "Stages 1 and 2 of 7")
     add_flat_box(s, "IntentObject  (aegis/server/models.py)", Inches(0.72), Inches(1.4), Inches(5.5), Inches(0.5), soft_green, primary_color, font_size=12.5)
     add_sql_box(
         s,
@@ -1523,7 +1503,6 @@ def create_presentation():
 
     # 13
     s = add_content_slide("Appendix F: Semantic Mapping Under the Hood")
-    add_stage_tag(s, "Stage 3 of 7")
     add_flat_box(s, "Intent Object\nmetric_term=avg_order_value\ndimension_term=order_status", Inches(0.82), Inches(1.48), Inches(3.1), Inches(0.92), light_blue, font_size=12)
     add_flat_box(s, "Lookup in semantic layer\nMETRICS + DIMENSIONS", Inches(5.0), Inches(1.48), Inches(3.1), Inches(0.92), soft_green, font_size=12)
     add_flat_box(s, "Analysis Plan\npattern=segment\nshape=table", Inches(9.12), Inches(1.48), Inches(2.55), Inches(0.92), light_blue, font_size=12)
@@ -1556,7 +1535,6 @@ def create_presentation():
 
     # 14
     s = add_content_slide("Appendix G: Template-Based SQL Compilation")
-    add_stage_tag(s, "Stage 5 of 7")
     add_flat_box(s, "Compiler template", Inches(0.78), Inches(1.42), Inches(4.25), Inches(0.58), light_blue, primary_color, font_size=13)
     add_sql_box(
         s,
