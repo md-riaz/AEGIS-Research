@@ -265,12 +265,11 @@ def fig4():
     """
     img = canvas()
     d = ImageDraw.Draw(img)
-    title(d, "Approved Semantic Building Blocks")
-    d.rounded_rectangle((85, 150, 1715, 870), radius=20, outline=GREEN_D, width=4, fill="#f8fff9")
-    center_text(d, (900, 205), "Per-deployment semantic layer", font(36, True))
-    d.text((175, 255), "What may be asked", font=font(29, True), fill=GREEN_D)
-    d.text((680, 255), "How concepts connect", font=font(29, True), fill=GREEN_D)
-    d.text((1210, 255), "What may execute", font=font(29, True), fill=GREEN_D)
+    d.rounded_rectangle((85, 110, 1715, 870), radius=20, outline=GREEN_D, width=4, fill="#f8fff9")
+    center_text(d, (900, 185), "Per-deployment semantic layer", font(36, True))
+    d.text((175, 235), "What may be asked", font=font(29, True), fill=GREEN_D)
+    d.text((680, 235), "How concepts connect", font=font(29, True), fill=GREEN_D)
+    d.text((1210, 235), "What may execute", font=font(29, True), fill=GREEN_D)
     items = [
         (145, "Approved\nMetrics", "what can be measured"),
         (340, "Approved\nDimensions", "how results are grouped"),
@@ -281,10 +280,9 @@ def fig4():
         (1430, "Read-only\nSQL", "fixed-template output"),
     ]
     for x, label, detail in items:
-        box(d, x, 380, x + 155, 525, label, fill=GREEN if x < 1190 else (BLUE if x < 1430 else GRAY), outline=GREEN_D if x < 1190 else (BLUE_D if x < 1430 else LINE), title=True)
-        center_text(d, (x + 77, 600), detail, font(21), fill=MUTED)
+        box(d, x, 355, x + 155, 500, label, fill=GREEN if x < 1190 else (BLUE if x < 1430 else GRAY), outline=GREEN_D if x < 1190 else (BLUE_D if x < 1430 else LINE), title=True)
     for left, right, color in [(690, 730, GREEN_D), (1110, 1190, GREEN_D), (1345, 1430, BLUE_D)]:
-        arrow(d, (left, 452), (right, 452), fill=color)
+        arrow(d, (left, 427), (right, 427), fill=color)
     center_text(d, (900, 755), "Boundary: a concept or relationship outside these declarations\ncannot be compiled as an executable query.", font(30, True), fill=GREEN_D)
     save(img, "figure-04-semantic-layer-modularity.png")
 

@@ -1041,12 +1041,13 @@ def create_presentation():
         "The LLM stops after intent extraction. The remaining stages validate the intent, bind it to approved definitions, compile read-only SQL, execute it, and present the result.",
         Inches(0.85), Inches(5.98), Inches(11.5), Inches(0.76), font_size=12.5)
 
-    # 10 — the semantic layer is shown as a finite internal structure rather
-    # than as another query example; later slides supply the concrete example.
+    # 10 — a compact diagram establishes the structure; the right panel states
+    # the concrete implementation artifacts without repeating another query example.
     s = add_content_slide("The Semantic Layer: Approved Building Blocks")
     fig = os.path.join(figures_dir, 'figure-04-semantic-layer-modularity.png')
     if os.path.exists(fig):
-        add_fit_picture(s, fig, Inches(0.85), Inches(1.42), Inches(11.5), Inches(5.28))
+        add_fit_picture(s, fig, Inches(0.5), Inches(1.9), Inches(6.2), Inches(4.8))
+    add_bullet_text(s, "Implemented per target system:\n- Business vocabulary: approved metrics, dimensions, filters, and time periods.\n- Metric definitions: SQL expressions such as order count, revenue, average order value, and customer count.\n- Dimension definitions: status, customer, product, manufacturer, category, date, and geography.\n- Join policy: allowed tables and join paths from the nopCommerce [7] schema.\n- Output contracts: table, matrix, KPI, and chart-ready shapes.", Inches(6.75), Inches(1.78), Inches(5.5), Inches(4.55), font_size=14.5)
 
     # 11
     s = add_content_slide("Intent Extraction Boundary")
