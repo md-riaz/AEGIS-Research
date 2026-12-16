@@ -265,7 +265,8 @@ def fig4():
     """
     img = canvas()
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle((85, 110, 1715, 870), radius=20, outline=GREEN_D, width=4, fill="#f8fff9")
+    # Keep a clear bottom inset: the boundary rule is part of the layer, not its border.
+    d.rounded_rectangle((85, 110, 1715, 930), radius=20, outline=GREEN_D, width=4, fill="#f8fff9")
     center_text(d, (900, 185), "Per-deployment semantic layer", font(36, True))
 
     # Row 1: the user-facing building blocks. This is deliberately only three
@@ -291,6 +292,7 @@ def fig4():
         box(d, x, 620, x + 190, 765, label, fill=fill, outline=outline, title=True)
     for left, right, color in [(370, 510, GREEN_D), (700, 840, GREEN_D), (1030, 1170, BLUE_D)]:
         arrow(d, (left, 692), (right, 692), fill=color)
+    # Leave visibly more space below the two-line boundary statement than above it.
     center_text(d, (900, 835), "Boundary: undeclared concepts or relationships\ncannot be compiled as executable queries.", font(28, True), fill=GREEN_D)
     save(img, "figure-04-semantic-layer-modularity.png")
 
