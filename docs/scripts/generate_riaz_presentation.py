@@ -925,7 +925,7 @@ def create_presentation():
 
     # 2
     s = add_content_slide("Outline")
-    add_bullet_text(s, "1. Introduction and Problem Statement\n2. Core Idea and Research Gap\n3. Objectives and Contributions\n4. Research Methodology\n5. AEGIS System Architecture\n6. Semantic Layer and Compiler Rules\n7. Prototype Implementation and Live Demo\n8. Evaluation: 500 Questions and 20 Admin Reports\n9. Limitations, Conclusion, and Future Work", Inches(1.55), Inches(1.78), Inches(10.3), Inches(4.55), font_size=18.5)
+    add_bullet_text(s, "1. Introduction\n2. Objectives and Contributions\n3. Literature Review\n4. Problem Statement\n5. AEGIS System Architecture\n6. Semantic Layer and Compiler Rules\n7. Prototype Implementation and Live Demo\n8. Evaluation\n9. Limitations, Conclusion, and Future Work", Inches(1.55), Inches(1.78), Inches(10.3), Inches(4.55), font_size=18.5)
 
     # 3
     s = add_content_slide("Introduction")
