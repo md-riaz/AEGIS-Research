@@ -703,6 +703,7 @@ def create_presentation():
                 ("Batch: 16th", 14, False),
                 ("8th Semester / 4th Year", 14, False),
                 ("Session: Spring - 2023", 14, False),
+                ("Course Code: CSE 499(B)", 14, False),
             ], 1.67, 3.98, 4.34, 4.25)
         add_label_value_block(
             "Supervised By", [
