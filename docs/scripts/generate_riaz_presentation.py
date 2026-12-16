@@ -992,7 +992,7 @@ def create_presentation():
             set_cell(tbl.cell(r, c), value, size=12.5, bold=(c == 0),
                      fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
     style_table(tbl, margin_left=0.07, margin_right=0.07, margin_top=0.03, margin_bottom=0.03)
-    add_plain_line(s, "The model chooses names from an approved list. It never writes the database query itself.")
+    add_plain_line(s, "AI for understanding the question; system rules for execution.")
 
     # 5
     s = add_content_slide("Literature Review")
@@ -1035,14 +1035,18 @@ def create_presentation():
     s = add_content_slide("Proposed AEGIS Architecture")
     fig = os.path.join(figures_dir, 'figure-03-architecture-pipeline.png')
     if os.path.exists(fig):
-        add_fit_picture(s, fig, Inches(0.68), Inches(1.2), Inches(12.0), Inches(5.55))
+        add_fit_picture(s, fig, Inches(0.68), Inches(1.2), Inches(12.0), Inches(4.72))
+    add_bullet_text(
+        s,
+        "The LLM stops after intent extraction. The remaining stages validate the intent, bind it to approved definitions, compile read-only SQL, execute it, and present the result.",
+        Inches(0.85), Inches(5.98), Inches(11.5), Inches(0.76), font_size=12.5)
 
-    # 10
-    s = add_content_slide("Semantic Layer Implementation")
+    # 10 — the semantic layer is shown as a finite internal structure rather
+    # than as another query example; later slides supply the concrete example.
+    s = add_content_slide("The Semantic Layer: Approved Building Blocks")
     fig = os.path.join(figures_dir, 'figure-04-semantic-layer-modularity.png')
     if os.path.exists(fig):
-        add_fit_picture(s, fig, Inches(0.5), Inches(1.9), Inches(6.2), Inches(4.8))
-    add_bullet_text(s, "Implemented per target system:\n- Business vocabulary: synonyms for metrics, dimensions, filters, and time periods.\n- Metric definitions: SQL expressions such as order count, revenue, average order value, and customer count.\n- Dimension definitions: status, customer, product, manufacturer, category, date, and geography.\n- Join policy: allowed tables and join paths from the nopCommerce [7] schema.\n- Output contracts: table, matrix, KPI, and chart-ready shapes.", Inches(6.75), Inches(1.78), Inches(5.5), Inches(4.55), font_size=14.5)
+        add_fit_picture(s, fig, Inches(0.85), Inches(1.42), Inches(11.5), Inches(5.28))
 
     # 11
     s = add_content_slide("Intent Extraction Boundary")
