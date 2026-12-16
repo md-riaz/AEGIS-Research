@@ -1127,7 +1127,7 @@ def create_presentation():
     # preserves once a request has already been grounded.
     s = add_content_slide(
         "Business Rules the Compiler Enforces",
-        notes="""এই slide-এ আর Intent Object বা SQL দেখাচ্ছি না। প্রশ্ন বোঝার পরে compiler কীভাবে business meaning ঠিক রাখে, সেটিই মূল কথা। প্রথম উদাহরণে একটি ৳1,000 order-এ তিনটি product থাকলে full order total তিনবার যোগ করা যাবে না; item-এর নিজের price যোগ করতে হবে। অন্য দুইটি উদাহরণে deleted record বাদ দেওয়া এবং সঠিক date ও customer identity ব্যবহার করা দেখানো হয়েছে। এগুলো model-এর অনুমান নয়; semantic layer-এ আগেই লেখা rule।""")
+        notes="""এই slide-এ আর Intent Object বা SQL দেখাচ্ছি না। প্রশ্ন বোঝার পরে compiler কীভাবে business meaning ঠিক রাখে, সেটিই মূল কথা। প্রথম rule হলো metric যে level-এর data মাপে—order, item, customer, বা product—breakdown-টিও সেই level-এর metric দিয়ে করতে হবে; না হলে একটি total অনেক row-তে repeat হতে পারে। অন্য দুইটি উদাহরণে deleted record বাদ দেওয়া এবং সঠিক date ও customer identity ব্যবহার করা দেখানো হয়েছে। এগুলো model-এর অনুমান নয়; semantic layer-এ আগেই লেখা rule।""")
     add_bullet_text(
         s,
         "The compiler does not merely connect tables. It enforces approved business rules before any query is executed.",
@@ -1139,10 +1139,10 @@ def create_presentation():
     card_height = Inches(3.62)
     card_specs = [
         (
-            "1. Avoid counting one order twice", light_blue,
-            "Example: one ৳1,000 order has three products.\n\n"
-            "Wrong: adding the full ৳1,000 to every product can show ৳3,000.\n\n"
-            "AEGIS adds each product line's own price, so the same order total is never repeated."
+            "1. Match the metric to the analysis level", light_blue,
+            "Every measure has a level: order, item, customer, or product.\n\n"
+            "The compiler uses a measure at the same level as the requested breakdown.\n\n"
+            "This prevents one total from being repeated across several rows."
         ),
         (
             "2. Apply mandatory conditions", soft_green,
