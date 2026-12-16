@@ -52,16 +52,7 @@ SPEAKER_NOTES = {
 "Future Work": """পরবর্তী কাজের একটি লক্ষ্য হলো semantic layer বদলে অন্য একটি ই-কমার্স সিস্টেমে পদ্ধতিটি পরীক্ষা করা। আরও reference রিপোর্ট যোগ করা, PostgreSQL ও SQL Server-এর জন্য compiler বাড়ানো, অস্পষ্ট প্রশ্নে clarification উন্নত করা এবং deterministic SQL generation বজায় রেখে chart recommendation সমৃদ্ধ করাও সম্ভাব্য কাজ।""",
 "References": """এই উপস্থাপনায় ব্যবহৃত গবেষণা ও প্রযুক্তিগত উৎসগুলো এখানে দেওয়া হয়েছে।""",
 "Thank You & Discussion": """মনোযোগ দিয়ে শোনার জন্য ধন্যবাদ। এখন আপনাদের প্রশ্ন ও আলোচনার জন্য প্রস্তুত আছি।""",
-"Appendix A: The Semantic Layer Is a File I Wrote": """Semantic layer-এর সংজ্ঞাগুলো একটি ফাইলে লেখা থাকে। মডেল এই ফাইল তৈরি বা পরিবর্তন করে না। নতুন metric দরকার হলে তার সংজ্ঞা semantic layer-এ যোগ করা যায়, মডেলকে নতুন করে প্রশিক্ষণ না দিয়েই।""",
-"Appendix B: The Compiler Fills Blanks, It Does Not Write SQL": """Compiler-এর template-এ expression আসে configuration থেকে এবং join আসে ঘোষিত graph থেকে। ব্যবহারকারীর দেওয়া মান bound parameter হিসেবে পাঠানো হয়। ফলে ব্যবহারকারী বা মডেলের লেখা দিয়ে SQL-এর কাঠামো তৈরি করা হয় না।""",
-"Appendix C: Why Templates Instead of Constrained Decoding": """Constrained decoding মডেলের তৈরি SQL-কে নির্দিষ্ট syntax বা নিয়মের মধ্যে রাখতে পারে। কিন্তু বৈধ SQL-ও ভুল টেবিল বা ভুল সংজ্ঞা ব্যবহার করতে পারে, কিংবা প্রয়োজনীয় row-level নিয়ম বাদ দিতে পারে। AEGIS-এর template ও semantic layer অনুমোদিত query-র কাঠামো এবং ব্যবহৃত সংজ্ঞা নির্ধারণ করে।""",
 "How the Intent Becomes SQL": """এখানে category অনুযায়ী product revenue বের করার প্রক্রিয়া দেখানো হয়েছে। মডেল একটি typed intent দেয়, যেখানে metric ও dimension-এর পরিচয় থাকে। Compiler intent class অনুযায়ী নির্দিষ্ট template বেছে নিয়ে semantic layer থেকে অনুমোদিত SQL expression খুঁজে নেয় এবং নির্ধারিত graph থেকে join path বের করে। Filter-এর মান parameter হিসেবে যুক্ত হয় এবং নিষিদ্ধ pattern পরীক্ষা করা হয়। এই ধাপে মডেলকে আর ডাকা হয় না।""",
-"Appendix D: Research Methodology (Design Science Research)": """এই গবেষণায় Design Science Research পদ্ধতিতে প্রথমে সমস্যাটি চিহ্নিত করেছি। এরপর প্রস্তাবিত artifact তৈরি ও প্রদর্শন করে তার মূল্যায়ন করেছি। মূল্যায়নে পাওয়া সমস্যাগুলো সংশোধন করে আবার পরীক্ষার মাধ্যমে ডিজাইন উন্নত করেছি।""",
-"Appendix E: The Intent Object, and What It Selects": """Intent Object-এ intent class, metric, dimension, সময়ের উল্লেখ এবং filter-এর মতো তথ্য থাকে, কিন্তু SQL-এর কোনো field নেই। Confidence দেওয়া না থাকলে সেটি LOW থাকে। Intent class অনুযায়ী compiler এগারোটি নির্দিষ্ট পথের একটি বেছে নেয়। Semantic layer-এ অচেনা identifier SQL তৈরির আগেই প্রত্যাখ্যাত হয়।""",
-"Appendix F: Semantic Mapping Under the Hood": """এই উদাহরণে মডেল avg_order_value এবং order_status নির্বাচন করে। Semantic layer থেকে তাদের অর্থ ও SQL expression এবং soft-deleted order বাদ দেওয়ার নিয়ম খুঁজে নেওয়া হয়। মডেলের ফেরত দেওয়া Intent Object থেকে AEGIS একটি Analysis Plan তৈরি করে, যাতে অনুমোদিত binding ও প্রয়োজনীয় তথ্য থাকে। এই plan-ই compiler-এর কাছে যায়।""",
-"Appendix G: Template-Based SQL Compilation": """এই উদাহরণে compiler একটি নির্দিষ্ট template-এর ঘরগুলো semantic layer-এর অনুমোদিত expression দিয়ে পূরণ করে। Order status অনুযায়ী গড় order value বের করতে এখানে কোনো join দরকার হয় না এবং deleted order বাদ দেওয়ার শর্ত যুক্ত থাকে। Query-র কাঠামো template নির্ধারণ করে, ব্যবহারকারীর লেখা দিয়ে সেই কাঠামো তৈরি হয় না।""",
-"Appendix H: Where the Time Goes": """পাঁচশো প্রশ্নের সেটের সমর্থিত প্রশ্নগুলোতে প্রতিটি ধাপের median ও পঁচানব্বইতম percentile সময় এখানে দেখানো হয়েছে। সময়ের বড় অংশ মডেলের intent extraction-এ যায়। Semantic resolution, SQL compilation এবং database execution আলাদাভাবে দেখানো হয়েছে। মডেলের সময় ব্যবহৃত gateway ও provider-এর ওপর নির্ভর করে, তাই অন্য deployment-এ তা ভিন্ন হতে পারে।""",
-"Appendix I: Beneficiaries and Expected Impact": """ব্যবসায়িক ব্যবহারকারীরা প্রাকৃতিক ভাষায় বিশ্লেষণের প্রশ্ন করতে পারেন। পুনর্ব্যবহারযোগ্য সংজ্ঞা সাধারণ রিপোর্টের জন্য ডেভেলপার ও BI দলের বারবার SQL লেখার প্রয়োজন কমাতে পারে। DBA অনুমোদিত metric, dimension ও join পর্যালোচনা করতে পারেন। গবেষকদের জন্য এটি ভাষা বোঝা এবং SQL তৈরির কর্তৃত্ব আলাদা করার একটি উদাহরণ।""",
 }
 
 
@@ -934,7 +925,7 @@ def create_presentation():
 
     # 2
     s = add_content_slide("Outline")
-    add_bullet_text(s, "1. Introduction and Problem Statement\n2. The Idea in One Picture\n3. Literature Review and Research Gap\n4. Objectives and Methodology\n5. AEGIS Architecture (Stages 1-7)\n6. Semantic Layer and Compiler\n7. Query-to-SQL Walkthrough, Including Joins\n8. Prototype Implementation\n9. Evaluation: 500 Questions and 20 Admin Reports\n10. Limitations, Conclusion, and Future Work\n11. Appendix: Schema, Semantic Layer, Compiler Code", Inches(1.55), Inches(1.75), Inches(10.3), Inches(4.8), font_size=18)
+    add_bullet_text(s, "1. Introduction and Problem Statement\n2. Core Idea and Research Gap\n3. Objectives and Contributions\n4. Research Methodology\n5. AEGIS System Architecture\n6. Semantic Layer and Compiler Rules\n7. Prototype Implementation and Live Demo\n8. Evaluation: 500 Questions and 20 Admin Reports\n9. Limitations, Conclusion, and Future Work", Inches(1.55), Inches(1.78), Inches(10.3), Inches(4.55), font_size=18.5)
 
     # 3
     s = add_content_slide("Introduction")
@@ -1189,6 +1180,33 @@ def create_presentation():
         axis_max=7000, orientation="horizontal")
     add_bullet_text(s, "Reproducibility:\n- Docker build includes app, database seed scripts, and smoke checks.\n- Implemented and evaluated on nopCommerce with MySQL.", Inches(0.95), Inches(5.18), Inches(11.2), Inches(1.35), font_size=14.5)
 
+    # Live transition before the evaluation evidence: the browser demonstration
+    # shows the deployed prototype, while the following slides establish claims
+    # from frozen evaluation artifacts rather than from an ad-hoc live result.
+    s = add_content_slide(
+        "Live Demonstration",
+        notes="""এখন deployed prototype-এ সংক্ষিপ্ত live demonstration দেখাব। একটি supported analytics question, একটি unsupported request, এবং answer/clarify/reject outcome দেখানো যাবে। Live screen demonstration evidence নয়; পরের evaluation slides-এর metrics committed, dated artifacts থেকে এসেছে।""")
+    add_flat_box(s, "Open the deployed AEGIS prototype", Inches(2.1), Inches(1.75), Inches(9.1), Inches(0.62), soft_green, primary_color, font_size=16)
+    url_box = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(1.55), Inches(2.72), Inches(10.2), Inches(0.95))
+    url_box.fill.solid()
+    url_box.fill.fore_color.rgb = RGBColor(0xF7, 0xFA, 0xFE)
+    url_box.line.color.rgb = primary_color
+    url_box.line.width = Pt(1.25)
+    url_tf = url_box.text_frame
+    url_tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    url_p = url_tf.paragraphs[0]
+    url_p.text = "https://aegis.opc.mdriaz.com.bd"
+    url_p.alignment = PP_ALIGN.CENTER
+    url_p.font.name = 'Consolas'
+    url_p.font.size = Pt(23)
+    url_p.font.bold = True
+    url_p.font.color.rgb = primary_color
+    add_bullet_text(
+        s,
+        "Demonstrate:\n- A supported analytics question reaching ANSWER.\n- An unsupported request receiving CLARIFY or REJECT.\n- The resulting table or chart with its AEGIS trace.",
+        Inches(2.22), Inches(4.12), Inches(8.9), Inches(1.75), font_size=16, min_font_size=14)
+    add_plain_line(s, "The live demo shows the deployed prototype; the following slides present the frozen evaluation evidence.", top_inches=6.28, font_size=12.5)
+
     # The detailed prompt → intent → SQL debug walkthrough remains available in
     # the prototype and appendix. It is omitted from the main final-defense
     # narrative because Slides 10–12 already establish this mechanism.
@@ -1357,268 +1375,6 @@ def create_presentation():
     p2.font.italic = True
     p2.font.color.rgb = RGBColor(70, 70, 70)
 
-    # Appendix — shown only if asked. Every block below is the project's own
-    # source, pasted verbatim rather than paraphrased, because the fastest way
-    # to answer "did you actually build this?" is to show the file.
-    s = add_content_slide("Appendix A: The Semantic Layer Is a File I Wrote")
-    add_bullet_text(s, "aegis/server/semantic_layer.py — two of the objects the model is allowed to name:",
-                    Inches(0.85), Inches(1.36), Inches(11.5), Inches(0.42), font_size=13)
-    add_sql_box(
-        s,
-        'Metric(\n'
-        '    id="avg_order_value",\n'
-        '    label="Average Order Value",\n'
-        '    description="Average revenue per order",\n'
-        '    sql_expr="AVG(COALESCE(o.OrderTotal, 0))",\n'
-        '    binding_table="Order",\n'
-        '    required_joins=[],\n'
-        '    default_visual="kpi_card",\n'
-        '    time_anchor="o.CreatedOnUtc",\n'
-        ')',
-        Inches(0.85), Inches(1.9), Inches(5.6), Inches(2.5), font_size=9.5)
-    add_sql_box(
-        s,
-        'Dimension(\n'
-        '    id="order_status",\n'
-        '    label="Order Status",\n'
-        '    sql_expr="CASE o.OrderStatusId "\n'
-        '             "WHEN 10 THEN \'Pending\' "\n'
-        '             "WHEN 20 THEN \'Processing\' "\n'
-        '             "WHEN 30 THEN \'Complete\' "\n'
-        '             "WHEN 40 THEN \'Cancelled\' "\n'
-        '             "ELSE \'Unknown\' END",\n'
-        '    binding_table="Order",\n'
-        '    datatype="string",\n'
-        ')',
-        Inches(6.72), Inches(1.9), Inches(5.6), Inches(2.5), font_size=9.5)
-    add_bullet_text(
-        s,
-        "The model may return the string \"avg_order_value\". It cannot return the expression, the table, or the join. "
-        "Deploying AEGIS on another system means writing this file again — and nothing else.",
-        Inches(0.85), Inches(4.55), Inches(11.5), Inches(0.9), font_size=13)
-    add_plain_line(s, "This list is the whole vocabulary. Anything not written here cannot be asked for.")
-
-    s = add_content_slide("Appendix B: The Compiler Fills Blanks, It Does Not Write SQL")
-    add_bullet_text(s, "aegis/server/compiler.py — the function that builds the SELECT clause:",
-                    Inches(0.85), Inches(1.36), Inches(11.5), Inches(0.42), font_size=13)
-    add_sql_box(
-        s,
-        'def _assemble_select(self, metric, dimension, extra_metrics=None, plan=None) -> str:\n'
-        '    measures = [f"{metric.sql_expr} AS value"]\n'
-        '    for extra in extra_metrics or []:\n'
-        '        measures.append(f"{extra.sql_expr} AS `{extra.id}`")\n'
-        '    projected = ", ".join(measures)\n'
-        '\n'
-        '    if dimension:\n'
-        '        dim_expr = self._dimension_select_expr(dimension, plan)\n'
-        '        return f"SELECT {dim_expr} AS label, {projected}"\n'
-        '    return f"SELECT {projected}"\n'
-        '\n'
-        '# Every interpolated value is an attribute of a semantic-layer object.\n'
-        '# No argument to this function carries user text.',
-        Inches(0.85), Inches(1.9), Inches(11.5), Inches(3.0), font_size=10)
-    add_bullet_text(
-        s,
-        "Literal values take a separate route: a filter compiles to a placeholder and a bound parameter "
-        "(p.StockQuantity < @p0 with {p0: 10}), so a value never becomes part of the SQL text. "
-        "After assembly, a forbidden-pattern scan rejects any non-SELECT construct before execution.",
-        Inches(0.85), Inches(5.05), Inches(11.5), Inches(0.95), font_size=12.5)
-
-    s = add_content_slide("Appendix C: Why Templates Instead of Constrained Decoding")
-    tbl = s.shapes.add_table(4, 3, Inches(0.85), Inches(1.5), Inches(11.5), Inches(3.1)).table
-    for i, w in enumerate([2.6, 4.45, 4.45]):
-        tbl.columns[i].width = Inches(w)
-    add_header_row(tbl, ["", "PICARD [4] — constrained decoding", "AEGIS — template compilation"], size=12)
-    rows = [
-        ["What the model emits", "SQL text, token by token", "A typed Intent Object with no SQL field"],
-        ["What is checked", "Each token against a parser, during generation", "Each id against the semantic layer, before compilation"],
-        ["What we give up", "Nothing — any valid SQL stays reachable", "Flexibility: a question outside the semantic layer cannot be answered at all"],
-    ]
-    for r, row in enumerate(rows, start=1):
-        for c, text in enumerate(row):
-            set_cell(tbl.cell(r, c), text, size=12, bold=(c == 0),
-                     fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
-    style_table(tbl, margin_left=0.07, margin_right=0.07, margin_top=0.03, margin_bottom=0.03)
-    add_bullet_text(
-        s,
-        "Constrained decoding guarantees the SQL parses. It does not guarantee the SQL is the query the "
-        "administrator would have approved — a syntactically perfect query can still join the wrong grain, "
-        "drop a soft-delete filter, or read a column nobody meant to expose.\n\n"
-        "The trade is real and worth stating plainly: AEGIS buys auditability by giving up open-ended coverage. "
-        "That is why 75 of the 500 evaluation questions are ones it must decline.",
-        Inches(0.85), Inches(4.75), Inches(11.5), Inches(1.85), font_size=13)
-
-
-    # 8
-    s = add_content_slide("Appendix D: Research Methodology (Design Science Research)")
-    fig = os.path.join(presentation_assets_dir, 'thesis-figure-01-dsr-workflow.png')
-    if os.path.exists(fig):
-        add_fit_picture(s, fig, Inches(1.0), Inches(1.72), Inches(11.35), Inches(4.95))
-
-    # 12 — the Intent Object's actual shape, and how a pattern chooses a
-    # compilation path. This is the slide that answers "is this really typed,
-    # or is it a JSON blob you hope is well-formed?".
-    s = add_content_slide("Appendix E: The Intent Object, and What It Selects")
-    add_flat_box(s, "IntentObject  (aegis/server/models.py)", Inches(0.72), Inches(1.4), Inches(5.5), Inches(0.5), soft_green, primary_color, font_size=12.5)
-    add_sql_box(
-        s,
-        'class IntentObject(BaseModel):\n'
-        '    intent_class:   IntentClass    # required, 11-enum\n'
-        '    metric_term:    Optional[str]  # metric id\n'
-        '    dimension_term: Optional[str]  # dimension id\n'
-        '    time_term:      Optional[str]  # phrase, not date\n'
-        '    filters:        List[Filter]   # field/op/value\n'
-        '    limit:          Optional[int]\n'
-        '    confidence:     Confidence=LOW # absence != high\n'
-        '    unmapped_terms: List[str]      # unmatched words\n'
-        '\n'
-        '# No sql field. The type cannot express one.',
-        Inches(0.78), Inches(2.0), Inches(5.65), Inches(2.75),
-        font_size=8.5,
-    )
-    add_flat_box(s, "intent_class selects the compilation path", Inches(6.55), Inches(1.4), Inches(5.7), Inches(0.5), light_blue, primary_color, font_size=12.5)
-    tbl = s.shapes.add_table(6, 2, Inches(6.6), Inches(2.0), Inches(5.65), Inches(2.75)).table
-    tbl.columns[0].width = Inches(2.55)
-    tbl.columns[1].width = Inches(3.1)
-    add_header_row(tbl, ["intent_class", "Compiler path taken"], size=11)
-    rows = [
-        ["kpi, summary", "aggregate, no LIMIT"],
-        ["segment, ranking,\ncomparison, cohort", "aggregate + GROUP BY + ORDER BY"],
-        ["trend", "date bucket; zero-filled when daily"],
-        ["tabular, exception", "row listing, no aggregation"],
-        ["funnel, correlate", "aggregate over the stated relation"],
-    ]
-    for r, row in enumerate(rows, start=1):
-        for c, value in enumerate(row):
-            set_cell(tbl.cell(r, c), value, size=10, bold=(c == 0),
-                     fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
-    style_table(tbl, margin_left=0.05, margin_right=0.05, margin_top=0.02, margin_bottom=0.02)
-    add_bullet_text(
-        s,
-        "An id the semantic layer does not define is rejected here, before any SQL exists. "
-        "There is no path from an unknown id to a query.",
-        Inches(0.85), Inches(4.95), Inches(11.4), Inches(0.95), font_size=13)
-    add_plain_line(s, "The answer form is chosen from eleven fixed shapes, not invented per question.")
-
-    # 13
-    s = add_content_slide("Appendix F: Semantic Mapping Under the Hood")
-    add_flat_box(s, "Intent Object\nmetric_term=avg_order_value\ndimension_term=order_status", Inches(0.82), Inches(1.48), Inches(3.1), Inches(0.92), light_blue, font_size=12)
-    add_flat_box(s, "Lookup in semantic layer\nMETRICS + DIMENSIONS", Inches(5.0), Inches(1.48), Inches(3.1), Inches(0.92), soft_green, font_size=12)
-    add_flat_box(s, "Analysis Plan\npattern=segment\nshape=table", Inches(9.12), Inches(1.48), Inches(2.55), Inches(0.92), light_blue, font_size=12)
-    for x1, x2 in [(3.92, 5.0), (8.1, 9.12)]:
-        line = s.shapes.add_connector(1, Inches(x1), Inches(1.94), Inches(x2), Inches(1.94))
-        line.line.color.rgb = primary_color
-        line.line.width = Pt(2)
-    tbl = s.shapes.add_table(4, 5, Inches(0.75), Inches(2.85), Inches(11.85), Inches(2.35)).table
-    widths = [1.65, 2.0, 3.1, 2.6, 2.5]
-    for i, w in enumerate(widths):
-        tbl.columns[i].width = Inches(w)
-    add_header_row(tbl, ["Slot", "Resolved id", "Business meaning", "SQL expression", "Binding"], size=10.5)
-    rows = [
-        ["Metric", "avg_order_value", "Average revenue per order", "AVG(COALESCE(o.OrderTotal, 0))", "Order as o"],
-        ["Dimension", "order_status", "Readable order status label", "CASE o.OrderStatusId ... END", "Order as o"],
-        ["Rule", "mandatory", "Ignore soft-deleted orders", "o.Deleted = 0", "WHERE"],
-    ]
-    for r, row in enumerate(rows, start=1):
-        for c, value in enumerate(row):
-            set_cell(tbl.cell(r, c), value, size=9.8, bold=(c == 0), align=PP_ALIGN.CENTER if c in (0, 1) else PP_ALIGN.LEFT, fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
-    style_table(tbl, margin_left=0.035, margin_right=0.035, margin_top=0.015, margin_bottom=0.015)
-    add_bullet_text(
-        s,
-        "Intent Object vs Analysis Plan: the Intent Object is what the model said. "
-        "The Analysis Plan is what AEGIS was able to bind it to — it adds the pattern, "
-        "the join path, the resolved SQL expressions, and the evidence for each binding. "
-        "Only the Plan reaches the compiler.",
-        Inches(0.95), Inches(5.35), Inches(11.2), Inches(0.8), font_size=12.5)
-    add_plain_line(s, "The model said 'average order value'. The definition behind that name was written by the administrator.")
-
-    # 14
-    s = add_content_slide("Appendix G: Template-Based SQL Compilation")
-    add_flat_box(s, "Compiler template", Inches(0.78), Inches(1.42), Inches(4.25), Inches(0.58), light_blue, primary_color, font_size=13)
-    add_sql_box(
-        s,
-        'SELECT {dimension_expr} AS label,\n       {metric_expr} AS value\nFROM {base_table}\n{join_clauses}\nWHERE {mandatory_predicates}\nGROUP BY {dimension_group_expr}\nORDER BY value DESC;',
-        Inches(0.78), Inches(2.18), Inches(4.25), Inches(2.58),
-        font_size=9.3,
-    )
-    add_flat_box(s, "Filled from semantic layer", Inches(5.33), Inches(1.42), Inches(2.55), Inches(0.58), soft_green, primary_color, font_size=13)
-    add_bullet_text(
-        s,
-        "- dimension_expr: CASE order status mapping\n- metric_expr: AVG(order total)\n- base_table: Order o\n- joins: none required here\n- predicates: o.Deleted = 0",
-        Inches(5.33), Inches(2.12), Inches(2.55), Inches(2.60),
-        font_size=11.2,
-        line_spacing=0.92,
-        min_font_size=14,
-    )
-    add_flat_box(s, "Compiled safe SELECT", Inches(8.10), Inches(1.42), Inches(4.50), Inches(0.58), light_blue, primary_color, font_size=13)
-    add_sql_box(
-        s,
-        'SELECT CASE o.OrderStatusId\n       WHEN 10 THEN "Pending"\n       WHEN 20 THEN "Processing"\n       WHEN 30 THEN "Complete"\n       WHEN 40 THEN "Cancelled"\n       END AS label,\n       AVG(COALESCE(o.OrderTotal, 0)) AS value\nFROM `Order` o\nWHERE o.Deleted = 0\nGROUP BY CASE o.OrderStatusId ... END\nORDER BY value DESC;',
-        Inches(8.10), Inches(2.12), Inches(4.50), Inches(2.9),
-        font_size=9.3,
-    )
-    add_bullet_text(s, "The template controls SQL structure; the semantic layer supplies approved identifiers and expressions; user text is never inserted into the query.", Inches(0.9), Inches(5.36), Inches(11.35), Inches(0.74), font_size=13)
-    add_plain_line(s, "The query's shape is fixed in advance. Only approved names are dropped into the blanks.")
-
-    # Runtime analysis, split at the model boundary. No reference paper in the
-    # review reports this split; it is only interesting because the
-    # architecture puts SQL authority entirely on one side of it.
-    s = add_content_slide("Appendix H: Where the Time Goes")
-    def _lat(payload, stage, field="median_ms"):
-        st = ((payload or {}).get("latency") or {}).get(stage) or {}
-        if not st.get("n"):
-            return "not measured"
-        return f"{st[field]:,.2f} ms"
-    add_bullet_text(
-        s,
-        "Median and 95th-percentile time per question, measured on the supported questions in the 500-question set.",
-        Inches(0.85), Inches(1.4), Inches(11.5), Inches(0.45), font_size=13.5)
-    tbl = s.shapes.add_table(6, 4, Inches(0.85), Inches(1.98), Inches(11.5), Inches(2.6)).table
-    for i, w in enumerate([4.0, 2.5, 2.5, 2.5]):
-        tbl.columns[i].width = Inches(w)
-    add_header_row(tbl, ["Stage", "Who runs it", "Median", "95th percentile"], size=11.5)
-    rows = [
-        ["1. Intent extraction", "The language model", _lat(live, "parse_ms"), _lat(live, "parse_ms", "p95_ms")],
-        # All five rows come from the live run. Reading stages 2-4 off the
-        # deterministic run left the table unable to add up: its rows summed to
-        # 3.98 ms against a 3.62 ms total, and disagreed with the thesis.
-        ["2. Semantic resolution", "AEGIS", _lat(live, "resolve_ms"), _lat(live, "resolve_ms", "p95_ms")],
-        ["3. SQL compilation", "AEGIS", _lat(live, "compile_ms"), _lat(live, "compile_ms", "p95_ms")],
-        ["4. Database execution", "MySQL", _lat(live, "execute_ms"), _lat(live, "execute_ms", "p95_ms")],
-        ["Stages 2-4 combined", "Everything after the model", _lat(live, "deterministic_ms"), _lat(live, "deterministic_ms", "p95_ms")],
-    ]
-    for r, row in enumerate(rows, start=1):
-        for c, text in enumerate(row):
-            set_cell(tbl.cell(r, c), text, size=11.5, bold=(c == 0 or r == 5),
-                     align=PP_ALIGN.LEFT if c < 2 else PP_ALIGN.CENTER,
-                     fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
-    style_table(tbl, margin_left=0.07, margin_right=0.07, margin_top=0.03, margin_bottom=0.03)
-    add_bullet_text(
-        s,
-        "Almost all of the wall clock is the model reading the question. The part that decides which tables to "
-        "join, writes the SQL, and runs it takes a few milliseconds — and the model has no influence over any of it.\n"
-        "The model figure is a property of the gateway used here, not of the architecture; the deterministic "
-        "figures are the ones that would follow AEGIS to another deployment.",
-        Inches(0.85), Inches(4.75), Inches(11.5), Inches(1.72), font_size=12.5)
-
-    # 18
-    s = add_content_slide("Appendix I: Beneficiaries and Expected Impact")
-    tbl = s.shapes.add_table(5, 3, Inches(0.9), Inches(1.48), Inches(11.55), Inches(4.2)).table
-    widths = [2.9, 4.0, 4.65]
-    for i, w in enumerate(widths):
-        tbl.columns[i].width = Inches(w)
-    add_header_row(tbl, ["Beneficiary", "Current difficulty", "AEGIS impact"], size=12)
-    rows = [
-        ["Business users", "Need reports but need new report combinations", "Ask natural-language analytics questions and receive controlled table or chart-ready results"],
-        ["Developers / BI teams", "Repeated report requests consume implementation time", "Reusable semantic definitions reduce one-off SQL writing for common analytics"],
-        ["Database administrators", "Model-written SQL is hard to audit and restrict", "Only approved metrics, dimensions, joins, and read-only SQL reach the database"],
-        ["Researchers", "NL2SQL work often mixes language accuracy with execution authority", "Shows an architecture where language understanding and SQL authority are separated"],
-    ]
-    for r, row in enumerate(rows, start=1):
-        for c, text in enumerate(row):
-            set_cell(tbl.cell(r, c), text, size=11, bold=(c == 0), fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
-    style_table(tbl, margin_left=0.06, margin_right=0.06, margin_top=0.025, margin_bottom=0.025)
-    add_bullet_text(s, "Expected impact: safer self-service analytics for repeated e-commerce reporting, without giving the LLM permission to author executable SQL.", Inches(1.05), Inches(6.20), Inches(11.1), Inches(0.60), font_size=12.5)
     # Geometry is settled here, after every slide has been populated: move each
     # content stack clear of the header band, then re-measure the finished deck.
     for idx, slide in enumerate(prs.slides, start=1):
