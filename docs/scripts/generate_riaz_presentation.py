@@ -1257,15 +1257,14 @@ def create_presentation():
     s = add_content_slide("Evaluation Track 2: nopCommerce's Own 20 Admin Reports")
     add_bullet_text(
         s,
-        "The report list is nopCommerce's own admin menu, and the comparison target is nopCommerce's own "
-        "report code, read from source at commit 64bdf2ff. Neither was chosen by this project.",
-        Inches(0.85), Inches(1.38), Inches(11.5), Inches(0.72), font_size=13.5)
+        "The report list and comparison query both come from nopCommerce's own admin reporting system.",
+        Inches(0.85), Inches(1.44), Inches(11.5), Inches(0.45), font_size=15, min_font_size=14)
     suite_line = (f"{suite['reproduced']}/{suite['total']}" if suite else "not measured")
     diff_line = (f"{diff['matched']}/{diff['total']} ({diff['accuracy']:.1f}%)" if diff else "not measured")
-    tbl = s.shapes.add_table(3, 3, Inches(0.85), Inches(2.08), Inches(11.5), Inches(1.35)).table
+    tbl = s.shapes.add_table(3, 3, Inches(0.85), Inches(2.02), Inches(11.5), Inches(1.52)).table
     for i, w in enumerate([3.6, 2.2, 5.7]):
         tbl.columns[i].width = Inches(w)
-    add_header_row(tbl, ["Check", "Result", "What it does and does not show"], size=11.5)
+    add_header_row(tbl, ["Check", "Result", "What it does and does not show"], size=12.5)
     rows = [
         ["Report reached an answer\nand compiled to SQL", suite_line,
          "Coverage of the report shape. Not correctness — several once passed this while silently wrong."],
@@ -1274,28 +1273,27 @@ def create_presentation():
     ]
     for r, row in enumerate(rows, start=1):
         for c, text in enumerate(row):
-            set_cell(tbl.cell(r, c), text, size=11, bold=(c == 1),
+            set_cell(tbl.cell(r, c), text, size=12.5, bold=(c == 1),
                      align=PP_ALIGN.CENTER if c == 1 else PP_ALIGN.LEFT,
                      fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
     style_table(tbl, margin_left=0.06, margin_right=0.06, margin_top=0.025, margin_bottom=0.025)
-    add_flat_box(s, "The five reports that did not match, and why", Inches(0.85), Inches(3.62), Inches(11.5), Inches(0.44), soft_green, primary_color, font_size=12.5)
-    tbl = s.shapes.add_table(4, 2, Inches(0.85), Inches(4.16), Inches(11.5), Inches(1.5)).table
+    add_flat_box(s, "The five reports that did not match, and why", Inches(0.85), Inches(3.72), Inches(11.5), Inches(0.48), soft_green, primary_color, font_size=13)
+    tbl = s.shapes.add_table(3, 2, Inches(0.85), Inches(4.30), Inches(11.5), Inches(1.42)).table
     tbl.columns[0].width = Inches(4.6)
     tbl.columns[1].width = Inches(6.9)
-    add_header_row(tbl, ["Difference", "Reports affected"], size=11)
+    add_header_row(tbl, ["Difference", "Reports affected"], size=12.5)
     rows = [
         ["Row count only — the platform's report\ncarries its own LIMIT (5, 15, 100)",
          "Bestsellers by quantity, Bestsellers by amount, Latest orders, Best customers by order count"],
         ["Label column — customer name where the\nplatform's query labels by email",
          "Best customers by order total, Best customers by order count"],
-        ["Wrong value", "None. Every overlapping row agrees to the last decimal."],
     ]
     for r, row in enumerate(rows, start=1):
         for c, text in enumerate(row):
-            set_cell(tbl.cell(r, c), text, size=10.5, bold=(r == 3),
+            set_cell(tbl.cell(r, c), text, size=12.5, bold=False,
                      fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
-    style_table(tbl, margin_left=0.06, margin_right=0.06, margin_top=0.02, margin_bottom=0.02)
-    add_plain_line(s, "Where the numbers differ from nopCommerce's own reports, they do not — only how many rows and which label.")
+    style_table(tbl, margin_left=0.07, margin_right=0.07, margin_top=0.035, margin_bottom=0.035)
+    add_plain_line(s, "The difference is presentation: row limits or labels—not the values in overlapping rows.")
 
     s = add_content_slide("Limitations I Would Raise First")
     add_bullet_text(
