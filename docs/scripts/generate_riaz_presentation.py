@@ -56,7 +56,6 @@ SPEAKER_NOTES = {
 "Appendix B: The Compiler Fills Blanks, It Does Not Write SQL": """Compiler-এর template-এ expression আসে configuration থেকে এবং join আসে ঘোষিত graph থেকে। ব্যবহারকারীর দেওয়া মান bound parameter হিসেবে পাঠানো হয়। ফলে ব্যবহারকারী বা মডেলের লেখা দিয়ে SQL-এর কাঠামো তৈরি করা হয় না।""",
 "Appendix C: Why Templates Instead of Constrained Decoding": """Constrained decoding মডেলের তৈরি SQL-কে নির্দিষ্ট syntax বা নিয়মের মধ্যে রাখতে পারে। কিন্তু বৈধ SQL-ও ভুল টেবিল বা ভুল সংজ্ঞা ব্যবহার করতে পারে, কিংবা প্রয়োজনীয় row-level নিয়ম বাদ দিতে পারে। AEGIS-এর template ও semantic layer অনুমোদিত query-র কাঠামো এবং ব্যবহৃত সংজ্ঞা নির্ধারণ করে।""",
 "How the Intent Becomes SQL": """এখানে category অনুযায়ী product revenue বের করার প্রক্রিয়া দেখানো হয়েছে। মডেল একটি typed intent দেয়, যেখানে metric ও dimension-এর পরিচয় থাকে। Compiler intent class অনুযায়ী নির্দিষ্ট template বেছে নিয়ে semantic layer থেকে অনুমোদিত SQL expression খুঁজে নেয় এবং নির্ধারিত graph থেকে join path বের করে। Filter-এর মান parameter হিসেবে যুক্ত হয় এবং নিষিদ্ধ pattern পরীক্ষা করা হয়। এই ধাপে মডেলকে আর ডাকা হয় না।""",
-"In the Prototype: the Prompt, the Intent, and the SQL": """এখানে মাসভিত্তিক sales summary-এর একটি উদাহরণ দেখানো হয়েছে। প্রশ্নের সঙ্গে অনুমোদিত metric ও dimension-এর তালিকা মডেলকে পাঠানো হয়। মডেল trend, revenue এবং order_month দিয়ে একটি intent ফেরত দেয়, SQL নয়। এরপর compiler নির্দিষ্ট নিয়মে মাস অনুযায়ী revenue-এর read-only query তৈরি করে। Prototype-এর Debug panel-এ এই তিনটি ধাপ দেখা যায়।""",
 "Appendix D: Research Methodology (Design Science Research)": """এই গবেষণায় Design Science Research পদ্ধতিতে প্রথমে সমস্যাটি চিহ্নিত করেছি। এরপর প্রস্তাবিত artifact তৈরি ও প্রদর্শন করে তার মূল্যায়ন করেছি। মূল্যায়নে পাওয়া সমস্যাগুলো সংশোধন করে আবার পরীক্ষার মাধ্যমে ডিজাইন উন্নত করেছি।""",
 "Appendix E: The Intent Object, and What It Selects": """Intent Object-এ intent class, metric, dimension, সময়ের উল্লেখ এবং filter-এর মতো তথ্য থাকে, কিন্তু SQL-এর কোনো field নেই। Confidence দেওয়া না থাকলে সেটি LOW থাকে। Intent class অনুযায়ী compiler এগারোটি নির্দিষ্ট পথের একটি বেছে নেয়। Semantic layer-এ অচেনা identifier SQL তৈরির আগেই প্রত্যাখ্যাত হয়।""",
 "Appendix F: Semantic Mapping Under the Hood": """এই উদাহরণে মডেল avg_order_value এবং order_status নির্বাচন করে। Semantic layer থেকে তাদের অর্থ ও SQL expression এবং soft-deleted order বাদ দেওয়ার নিয়ম খুঁজে নেওয়া হয়। মডেলের ফেরত দেওয়া Intent Object থেকে AEGIS একটি Analysis Plan তৈরি করে, যাতে অনুমোদিত binding ও প্রয়োজনীয় তথ্য থাকে। এই plan-ই compiler-এর কাছে যায়।""",
@@ -1203,45 +1202,9 @@ def create_presentation():
         axis_max=7000, orientation="horizontal")
     add_bullet_text(s, "Reproducibility:\n- Docker build includes app, database seed scripts, and smoke checks.\n- Implemented and evaluated on nopCommerce with MySQL.", Inches(0.95), Inches(5.18), Inches(11.2), Inches(1.35), font_size=14.5)
 
-    # 16b — The same claim the deck argues in prose is something the committee
-    # can watch happen. Typing one question in the prototype and opening its
-    # Debug panel shows the prompt that went to the model, the typed intent it
-    # returned, and the SQL the pipeline compiled from that intent -- so the
-    # "the model never writes SQL" claim is demonstrated, not asserted.
-    s = add_content_slide("In the Prototype: the Prompt, the Intent, and the SQL")
-    add_flat_box(s, 'Typed in the dashboard:  "Show me the monthly sales summary"',
-                 Inches(0.72), Inches(1.36), Inches(11.6), Inches(0.46), light_blue, primary_color, font_size=13)
-    add_flat_box(s, "1. Sent to the model: the question plus a system prompt that lists only the approved metrics and dimensions",
-                 Inches(0.72), Inches(1.98), Inches(5.6), Inches(0.72), soft_green, primary_color, font_size=11.5)
-    add_sql_box(
-        s,
-        'System prompt (excerpt):\n'
-        'METRICS (use exact ID): revenue | order_count |\n'
-        '  avg_order_value | item_quantity | ...\n'
-        'DIMENSIONS: order_month | category_name | ...\n'
-        'RULES: 3) Never generate SQL',
-        Inches(0.78), Inches(2.78), Inches(5.5), Inches(1.35), font_size=9.0)
-    add_flat_box(s, "2. Returned by the model -- the only AI step -- a typed intent, no SQL:",
-                 Inches(0.72), Inches(4.26), Inches(5.6), Inches(0.5), soft_green, primary_color, font_size=11.5)
-    add_sql_box(
-        s,
-        '{\n  "intent_class": "trend",\n  "metric_term": "revenue",\n  "dimension_term": "order_month"\n}',
-        Inches(0.78), Inches(4.84), Inches(5.5), Inches(1.3), font_size=9.6)
-    add_flat_box(s, "3. Compiled from that intent by fixed rules into read-only SQL:",
-                 Inches(6.55), Inches(1.98), Inches(5.8), Inches(0.5), light_blue, primary_color, font_size=11.5)
-    add_sql_box(
-        s,
-        "SELECT DATE_FORMAT(o.CreatedOnUtc,'%Y-%m') AS label,\n"
-        "       SUM(COALESCE(o.OrderTotal, 0)) AS value\n"
-        "FROM `Order` o\n"
-        "WHERE 1=1\n"
-        "  AND o.Deleted = 0\n"
-        "GROUP BY DATE_FORMAT(o.CreatedOnUtc,'%Y-%m')\n"
-        "ORDER BY label ASC\n"
-        "LIMIT 100",
-        Inches(6.6), Inches(2.56), Inches(5.75), Inches(2.5), font_size=9.6)
-    add_plain_line(s, "Only step 2 comes from the model. The same intent always compiles to the same SQL -- shown live in the widget's Debug panel.",
-                   top_inches=6.35, font_size=12.5)
+    # The detailed prompt → intent → SQL debug walkthrough remains available in
+    # the prototype and appendix. It is omitted from the main final-defense
+    # narrative because Slides 10–12 already establish this mechanism.
 
     # 17-18 — every figure below is read out of the committed result artifact
     # at build time. Nothing on these two slides is typed by hand, so the deck
@@ -1384,7 +1347,7 @@ def create_presentation():
         run = p.add_run()
         run.text = ref_text
         run.font.name = TEMPLATE_FONT
-        run.font.size = Pt(12)
+        run.font.size = Pt(14)
         run.font.color.rgb = BODY_COLOR
         _set_hanging_indent(p, 0.3, -0.3)
         p.space_after = Pt(9)
