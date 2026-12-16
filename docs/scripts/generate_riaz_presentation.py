@@ -1122,53 +1122,54 @@ def create_presentation():
     add_plain_line(s, "Every blank is a lookup in that file or a walk over a fixed graph -- so the same intent always compiles to the same SQL.",
                    top_inches=6.34, font_size=13)
 
-    # 15 — a full walkthrough on a question that needs four joins, plus the two
-    # things a technical reviewer looks for and the earlier slides never showed:
-    # where a literal value goes, and what a refusal looks like. Every string on
-    # this slide is copied from a real run against the seeded database.
-    s = add_content_slide("Walkthrough: A Question That Needs Four Joins")
-    add_flat_box(s, '"Show product revenue by category."', Inches(0.72), Inches(1.36), Inches(11.6), Inches(0.46), light_blue, primary_color, font_size=13)
-    add_flat_box(s, "Intent Object from the model", Inches(0.72), Inches(1.95), Inches(4.3), Inches(0.44), soft_green, primary_color, font_size=12)
-    add_sql_box(
+    # 12 — unlike Slide 11, this slide deliberately contains neither an intent
+    # object nor SQL. It shows the business rules the deterministic compiler
+    # preserves once a request has already been grounded.
+    s = add_content_slide(
+        "Business Rules the Compiler Enforces",
+        notes="""এই slide-এ আর Intent Object বা SQL দেখাচ্ছি না। প্রশ্ন বোঝার পরে compiler কীভাবে business meaning ঠিক রাখে, সেটিই মূল কথা। তিনটি উদাহরণ আছে: category অনুযায়ী revenue-তে grain ঠিক রাখা, deleted record বাদ দেওয়া, এবং সঠিক date ও customer identity ব্যবহার করা। এগুলো model-এর অনুমান নয়; semantic layer-এ আগেই লেখা rule।""")
+    add_bullet_text(
         s,
-        '{\n  "intent_class": "segment",\n  "metric_term": "line_item_revenue",\n  "dimension_term": "category_name"\n}',
-        Inches(0.78), Inches(2.46), Inches(4.2), Inches(1.25), font_size=9.3)
-    add_flat_box(s, "Join path resolved by BFS, not by the model", Inches(0.72), Inches(3.85), Inches(4.3), Inches(0.44), soft_green, primary_color, font_size=11.5)
-    add_sql_box(
-        s,
-        'Product -> OrderItem -> Order\n   -> Product_Category_Mapping\n   -> Category',
-        Inches(0.78), Inches(4.36), Inches(4.2), Inches(0.92), font_size=9.3)
-    add_flat_box(s, "Compiled SQL, executed read-only", Inches(5.35), Inches(1.95), Inches(6.97), Inches(0.44), light_blue, primary_color, font_size=12)
-    add_sql_box(
-        s,
-        'SELECT c.Name AS label, SUM(oi.PriceExclTax) AS value\n'
-        'FROM `Order` o\n'
-        'LEFT JOIN `OrderItem` oi ON o.Id = oi.OrderId\n'
-        'LEFT JOIN `Product` p   ON oi.ProductId = p.Id\n'
-        'LEFT JOIN `Product_Category_Mapping` pcm ON p.Id = pcm.ProductId\n'
-        'LEFT JOIN `Category` c  ON pcm.CategoryId = c.Id\n'
-        'WHERE 1=1\n'
-        '  AND o.Deleted = 0\n'
-        '  AND p.Deleted = 0\n'
-        'GROUP BY c.Name\n'
-        'ORDER BY value DESC\n'
-        'LIMIT 100',
-        Inches(5.4), Inches(2.46), Inches(6.9), Inches(2.82), font_size=8.6)
-    tbl = s.shapes.add_table(3, 3, Inches(0.75), Inches(5.42), Inches(11.6), Inches(1.0)).table
-    for i, w in enumerate([2.5, 5.05, 4.05]):
-        tbl.columns[i].width = Inches(w)
-    add_header_row(tbl, ["Also worth seeing", "What actually happens", "Why it matters"], size=11)
-    rows = [
-        ['"stock less than 10"', "compiles to  p.StockQuantity < @p0   with params {p0: 10}",
-         "The number is bound, never pasted into the SQL text"],
-        ['"revenue from Google Ads"', "declined: traffic_source is not in the semantic layer",
-         "No guess, no nearest-match substitution"],
+        "The compiler does not merely connect tables. It enforces approved business rules before any query is executed.",
+        Inches(0.86), Inches(1.40), Inches(11.45), Inches(0.52), font_size=13.5, min_font_size=13)
+
+    card_lefts = [0.72, 4.46, 8.20]
+    card_width = Inches(3.38)
+    card_top = Inches(2.02)
+    card_height = Inches(3.62)
+    card_specs = [
+        (
+            "1. Preserve the right grain", light_blue,
+            "Revenue by category needs item-level rows.\n\n"
+            "Rule: replace an order-level revenue definition with its declared item-grain equivalent.\n\n"
+            "Why: one order total must not be counted once for every item or category row."
+        ),
+        (
+            "2. Apply mandatory conditions", soft_green,
+            "When the resolved path uses Order, Product, or Customer, their deleted rows are excluded automatically.\n\n"
+            "Rule: platform predicates are attached by table, not remembered from the question.\n\n"
+            "Why: the LLM cannot omit a required business condition."
+        ),
+        (
+            "3. Use approved time and identity", light_blue,
+            "“Customers registered this month” uses the customer registration date—not an order date.\n\n"
+            "Customer names may be shown; grouping uses customer ID.\n\n"
+            "Why: correct period and no merging of different people with the same name."
+        ),
     ]
-    for r, row in enumerate(rows, start=1):
-        for c, value in enumerate(row):
-            set_cell(tbl.cell(r, c), value, size=10, bold=(c == 0),
-                     fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
-    style_table(tbl, margin_left=0.05, margin_right=0.05, margin_top=0.02, margin_bottom=0.02)
+    for x, (heading, fill, body) in zip(card_lefts, card_specs):
+        add_flat_box(s, heading, Inches(x), card_top, card_width, Inches(0.62), fill, primary_color, font_size=12.4)
+        panel = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(2.72), card_width, card_height)
+        panel.fill.solid()
+        panel.fill.fore_color.rgb = RGBColor(0xFA, 0xFC, 0xFE)
+        panel.line.color.rgb = primary_color
+        panel.line.width = Pt(1)
+        add_bullet_text(s, body, Inches(x + 0.18), Inches(2.94), Inches(3.02), Inches(3.18),
+                        font_size=14.0, min_font_size=13, line_spacing=1.02)
+    add_plain_line(
+        s,
+        "Metrics, joins, filters, time anchors, grouping, and limits are declared once—then enforced consistently for every question.",
+        top_inches=6.27, font_size=12.6)
 
     # 16
     s = add_content_slide("Output Generation")
