@@ -41,7 +41,7 @@ SPEAKER_NOTES = {
 "Walkthrough: A Question That Needs Four Joins": """এই উদাহরণে প্রশ্নের উত্তর দিতে চারটি join দরকার। মডেল প্রয়োজনীয় ধারণাগুলো নির্বাচন করে, কিন্তু join path দেয় না। ঘোষিত join graph থেকে BFS সেই পথ খুঁজে বের করে। Stock কম দশের প্রশ্নে সংখ্যাটি bound parameter হিসেবে ব্যবহৃত হয়। আর Google Ads থেকে revenue জানতে চাইলে traffic_source মডেল করা না থাকায় সিস্টেম কাছাকাছি কোনো মান ধরে নেয় না।""",
 "Output Generation": """ফলাফলের আকৃতি অনুযায়ী আউটপুটের ধরন নির্ধারিত হয়। একটি সংখ্যা KPI হিসেবে, সারিগুলো টেবিল হিসেবে এবং সময়ভিত্তিক ফল চার্টে দেখানো যায়। Prototype উত্তরটির পাশাপাশি তা কোন পথে তৈরি হয়েছে, সেটিও দেখায়।""",
 "Prototype Implementation": """Prototype-এ FastAPI, MySQL, একটি OpenAI-compatible API এবং semantic-layer ফাইল ব্যবহার করেছি। Seed data-তে ২,৫০০টি order, ৬,৩২০টি order item, ১,২০০ জন customer এবং ১৭টি product আছে। ছোট product catalogue মূল্যায়নের একটি সীমা, বিশেষ করে bestseller ধরনের প্রতিবেদনের ক্ষেত্রে।""",
-"Evaluation Track 1: 500 Natural-Language Questions": """এটি live end-to-end run: প্রশ্ন থেকে model intent বের করে, তারপর AEGIS SQL তৈরি করে। তাই deterministic regression gate এখানে মূল ফল নয়। ৪২৫টি supported question-এর মধ্যে ৪২১টি SQL generation পর্যন্ত পৌঁছায় এবং প্রতিটি generated SQL execute হয়। সেই ৪২১টি generated SQL-এর gold reference SQL-এর সঙ্গে static semantic alignment পরীক্ষা করা হয়েছে: metric, grain, join, filter, time window, grouping, projection, ordering এবং limit। এই audit database result-set correctness বা external human validation দাবি করে না; এটি natural language থেকে SQL semantic alignment-এর প্রমাণ।""",
+"Evaluation Track 1: 500 Natural-Language Questions": """এটি live end-to-end run: প্রশ্ন থেকে model intent বের করে, তারপর AEGIS SQL তৈরি করে। ৪২৫টি supported question-এর মধ্যে ৪২১টি SQL generation পর্যন্ত পৌঁছায় এবং প্রতিটি generated SQL execute হয়। সেই ৪২১টি generated SQL-এর gold reference SQL-এর সঙ্গে semantic alignment পরীক্ষা করা হয়েছে: metric, grain, join, filter, time window, grouping, projection, ordering এবং limit। এটি natural language থেকে SQL generation-এর প্রধান evaluation evidence।""",
 "Where the Time Goes": """সময়ের বড় অংশ মডেলের মাধ্যমে intent পাওয়ার পেছনে ব্যয় হয়, আর অন্যান্য ধাপে অপেক্ষাকৃত কম সময় লাগে। মডেলের response time নির্দিষ্ট gateway ও provider-এর ওপর নির্ভর করে, তাই অন্য deployment-এ তা ভিন্ন হতে পারে। সংরক্ষিত widget refresh করতে মডেলকে আবার ডাকতে হয় না।""",
 
 "Evaluation Track 2: nopCommerce's Own 20 Admin Reports": """দ্বিতীয় মূল্যায়নে nopCommerce-এর নিজস্ব admin menu-র বিশটি রিপোর্ট এবং তার নিজস্ব report code তুলনার ভিত্তি। একটি চেক দেখে রিপোর্টের জন্য SQL তৈরি হয়েছে কি না। অন্যটি একই database-এ ফলাফলের সারি ও মান প্ল্যাটফর্মের query-র সঙ্গে মেলে কি না, তা পরীক্ষা করে। এটি Track 1-এর static gold SQL alignment থেকে আলাদা stronger result-set fidelity evidence।""",
@@ -1274,35 +1274,35 @@ def create_presentation():
         counts = gold_alignment.get("denominators") or {}
         generated_line = f"{counts.get('live_sql_generated_and_executed', 'not measured')}/{counts.get('supported_in_corpus', 'not measured')}"
 
-    s = add_content_slide("Evaluation Track 1: End-to-End Gold SQL Alignment")
+    s = add_content_slide("Evaluation Track 1: 500 Natural-Language Questions")
     add_bullet_text(
         s,
-        "425 supported and 75 boundary questions. The live run sends each prompt through the LLM parser, "
-        "semantic resolver, compiler, and MySQL execution path.",
-        Inches(0.85), Inches(1.4), Inches(11.5), Inches(0.76), font_size=13.2)
-    tbl = s.shapes.add_table(6, 3, Inches(0.85), Inches(2.08), Inches(11.5), Inches(2.72)).table
-    for i, w in enumerate([4.45, 2.05, 5.0]):
+        "425 questions the semantic layer should answer, 75 realistic e-commerce questions it should decline. "
+        "Every prompt in this table ran through the live LLM parser and the AEGIS pipeline.",
+        Inches(0.85), Inches(1.4), Inches(11.5), Inches(0.72), font_size=13.5)
+    tbl = s.shapes.add_table(7, 3, Inches(0.85), Inches(2.1), Inches(11.5), Inches(2.82)).table
+    for i, w in enumerate([4.45, 2.35, 4.75]):
         tbl.columns[i].width = Inches(w)
-    add_header_row(tbl, ["End-to-end measure", "Result", "What it establishes"], size=11)
+    add_header_row(tbl, ["End-to-end measure", "Result", "What it establishes"], size=10.8)
     rows = [
-        ["Parser returned a typed intent", _metric(live, "parser_success"), "The live model returned parseable structured output."],
-        ["Supported prompts reaching SQL generation", generated_line, "Four supported prompts stopped before SQL generation; they are not in the SQL-alignment denominator."],
-        ["Generated SQL executed successfully", "421/421 (100.0%)", "Every SQL statement actually produced by an ANSWER outcome executed against MySQL."],
-        ["Gold SQL semantic alignment", _gold_metric(gold_alignment, "gold_sql_semantic_alignment"), "Static review of metric, grain, joins, filters, time window, grouping, projection, ordering, and limit."],
-        ["Boundary prompts not answered", _metric(live, "boundary_rejection_accuracy"), "64 rejected and 11 clarified; none reached ANSWER with a credible unmapped concept."],
+        ["Parser produced a typed intent", _metric(live, "parser_success"), "The live model returned parseable structured output."],
+        ["Supported questions answered", _metric(live, "supported_answer_rate"), "421 supported prompts reached ANSWER; four stopped before SQL generation."],
+        ["Generated SQL executed", "421/421 (100.0%)", "Every SQL statement actually generated by an ANSWER outcome executed against MySQL."],
+        ["Intent matched the expected answer", _metric(live, "supported_intent_exact"), "Strict parser-slot agreement against the committed target intent."],
+        ["Gold SQL semantic alignment", _gold_metric(gold_alignment, "gold_sql_semantic_alignment"), "The 421 generated SQL statements were checked against reference SQL semantics."],
+        ["Out-of-scope questions declined", _metric(live, "boundary_rejection_accuracy"), "64 rejected and 11 clarified; none was answered."],
     ]
     for r, row in enumerate(rows, start=1):
         for c, text in enumerate(row):
-            set_cell(tbl.cell(r, c), text, size=10.6, bold=(c == 0 or (r == 4 and c == 1)),
+            set_cell(tbl.cell(r, c), text, size=10.4, bold=(c == 0 or (r == 5 and c == 1)),
                      align=PP_ALIGN.LEFT if c != 1 else PP_ALIGN.CENTER,
                      fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
-    style_table(tbl, margin_left=0.06, margin_right=0.06, margin_top=0.02, margin_bottom=0.02)
+    style_table(tbl, margin_left=0.055, margin_right=0.055, margin_top=0.018, margin_bottom=0.018)
     add_bullet_text(
         s,
-        "Separately authored gold SQL covers all 425 supported prompts. The 92.9% score covers the 421 SQL statements "
-        "the live pipeline generated; it is not result-set verification or external human validation.",
-        Inches(0.85), Inches(4.95), Inches(11.5), Inches(0.92), font_size=12.0)
-    add_plain_line(s, "Main result: the live pipeline generated SQL aligned with the target business semantics for 391 of 421 executed queries.")
+        "Gold SQL alignment checks the business meaning of the SQL the live pipeline actually generated: metric, grain, joins, filters, time window, grouping, projection, ordering, and limit.",
+        Inches(0.85), Inches(5.05), Inches(11.5), Inches(0.72), font_size=12.2)
+    add_plain_line(s, "Main result: 391 of 421 live generated SQL statements aligned with the target business semantics.")
 
     s = add_content_slide("Evaluation Track 2: nopCommerce's Own 20 Admin Reports")
     add_bullet_text(
