@@ -1180,32 +1180,7 @@ def create_presentation():
         axis_max=7000, orientation="horizontal")
     add_bullet_text(s, "Reproducibility:\n- Docker build includes app, database seed scripts, and smoke checks.\n- Implemented and evaluated on nopCommerce with MySQL.", Inches(0.95), Inches(5.18), Inches(11.2), Inches(1.35), font_size=14.5)
 
-    # Live transition before the evaluation evidence: the browser demonstration
-    # shows the deployed prototype, while the following slides establish claims
-    # from frozen evaluation artifacts rather than from an ad-hoc live result.
-    s = add_content_slide(
-        "Live Demonstration",
-        notes="""এখন deployed prototype-এ সংক্ষিপ্ত live demonstration দেখাব। একটি supported analytics question, একটি unsupported request, এবং answer/clarify/reject outcome দেখানো যাবে। Live screen demonstration evidence নয়; পরের evaluation slides-এর metrics committed, dated artifacts থেকে এসেছে।""")
-    add_flat_box(s, "Open the deployed AEGIS prototype", Inches(2.1), Inches(1.75), Inches(9.1), Inches(0.62), soft_green, primary_color, font_size=16)
-    url_box = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(1.55), Inches(2.72), Inches(10.2), Inches(0.95))
-    url_box.fill.solid()
-    url_box.fill.fore_color.rgb = RGBColor(0xF7, 0xFA, 0xFE)
-    url_box.line.color.rgb = primary_color
-    url_box.line.width = Pt(1.25)
-    url_tf = url_box.text_frame
-    url_tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-    url_p = url_tf.paragraphs[0]
-    url_p.text = "https://aegis.opc.mdriaz.com.bd"
-    url_p.alignment = PP_ALIGN.CENTER
-    url_p.font.name = 'Consolas'
-    url_p.font.size = Pt(23)
-    url_p.font.bold = True
-    url_p.font.color.rgb = primary_color
-    add_bullet_text(
-        s,
-        "Demonstrate:\n- A supported analytics question reaching ANSWER.\n- An unsupported request receiving CLARIFY or REJECT.\n- The resulting table or chart with its AEGIS trace.",
-        Inches(2.22), Inches(4.12), Inches(8.9), Inches(1.75), font_size=16, min_font_size=14)
-    add_plain_line(s, "The live demo shows the deployed prototype; the following slides present the frozen evaluation evidence.", top_inches=6.28, font_size=12.5)
+    # The live demo is shown directly in the browser, without a presentation slide.
 
     # The detailed prompt → intent → SQL debug walkthrough remains available in
     # the prototype and appendix. It is omitted from the main final-defense
