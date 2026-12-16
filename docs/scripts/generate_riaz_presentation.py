@@ -41,13 +41,13 @@ SPEAKER_NOTES = {
 "Walkthrough: A Question That Needs Four Joins": """এই উদাহরণে প্রশ্নের উত্তর দিতে চারটি join দরকার। মডেল প্রয়োজনীয় ধারণাগুলো নির্বাচন করে, কিন্তু join path দেয় না। ঘোষিত join graph থেকে BFS সেই পথ খুঁজে বের করে। Stock কম দশের প্রশ্নে সংখ্যাটি bound parameter হিসেবে ব্যবহৃত হয়। আর Google Ads থেকে revenue জানতে চাইলে traffic_source মডেল করা না থাকায় সিস্টেম কাছাকাছি কোনো মান ধরে নেয় না।""",
 "Output Generation": """ফলাফলের আকৃতি অনুযায়ী আউটপুটের ধরন নির্ধারিত হয়। একটি সংখ্যা KPI হিসেবে, সারিগুলো টেবিল হিসেবে এবং সময়ভিত্তিক ফল চার্টে দেখানো যায়। Prototype উত্তরটির পাশাপাশি তা কোন পথে তৈরি হয়েছে, সেটিও দেখায়।""",
 "Prototype Implementation": """Prototype-এ FastAPI, MySQL, একটি OpenAI-compatible API এবং semantic-layer ফাইল ব্যবহার করেছি। Seed data-তে ২,৫০০টি order, ৬,৩২০টি order item, ১,২০০ জন customer এবং ১৭টি product আছে। ছোট product catalogue মূল্যায়নের একটি সীমা, বিশেষ করে bestseller ধরনের প্রতিবেদনের ক্ষেত্রে।""",
-"Evaluation Track 1: 500 Natural-Language Questions": """পাঁচশো প্রশ্নের মূল্যায়ন দুটি আলাদা উপায়ে করা হয়েছে। Deterministic run-এ সংরক্ষিত intent সরাসরি mapper-এ দেওয়া হয়, তাই এটি মডেল ছাড়া regression check, end-to-end ফল নয়। Live parser-এর run পুরো pipeline মূল্যায়ন করে। সমর্থিত প্রশ্নে উত্তর দেওয়ার হার এবং আওতার বাইরের প্রশ্ন প্রত্যাখ্যানের হার একসঙ্গে দেখতে হয়, কারণ সব প্রশ্ন প্রত্যাখ্যান করলেও rejection rate বেশি হতে পারে। Intent-এর exact match আরও কঠোর মাপ; SQL চলা বা প্রশ্নের উত্তর পাওয়া প্রতিটি ফলের অর্থগত সঠিকতা প্রমাণ করে না।""",
+"Evaluation Track 1: 500 Natural-Language Questions": """এটি live end-to-end run: প্রশ্ন থেকে model intent বের করে, তারপর AEGIS SQL তৈরি করে। তাই deterministic regression gate এখানে মূল ফল নয়। ৪২৫টি supported question-এর মধ্যে ৪২১টি SQL generation পর্যন্ত পৌঁছায় এবং প্রতিটি generated SQL execute হয়। সেই ৪২১টি generated SQL-এর gold reference SQL-এর সঙ্গে static semantic alignment পরীক্ষা করা হয়েছে: metric, grain, join, filter, time window, grouping, projection, ordering এবং limit। এই audit database result-set correctness বা external human validation দাবি করে না; এটি natural language থেকে SQL semantic alignment-এর প্রমাণ।""",
 "Where the Time Goes": """সময়ের বড় অংশ মডেলের মাধ্যমে intent পাওয়ার পেছনে ব্যয় হয়, আর অন্যান্য ধাপে অপেক্ষাকৃত কম সময় লাগে। মডেলের response time নির্দিষ্ট gateway ও provider-এর ওপর নির্ভর করে, তাই অন্য deployment-এ তা ভিন্ন হতে পারে। সংরক্ষিত widget refresh করতে মডেলকে আবার ডাকতে হয় না।""",
-"Without the Semantic Layer: the Same Model, Unconstrained": """এই তুলনায় একই মডেল ও gateway দিয়ে একই পাঁচশো প্রশ্নে সরাসরি MySQL লেখার পদ্ধতি পরীক্ষা করা হয়েছে। Semantic layer ছাড়া মডেল আওতার বাইরের প্রশ্নেও উত্তর দেওয়ার চেষ্টা করতে পারে। যেমন, পরের মাসের sales forecast চাওয়া হলে অতীতের মাসগুলোর যোগফল দেওয়া একটি query চলতে পারে, কিন্তু সেটি forecast নয়। তাই query চললেই প্রশ্নের সঠিক উত্তর পাওয়া যায় না।""",
-"Evaluation Track 2: nopCommerce's Own 20 Admin Reports": """দ্বিতীয় মূল্যায়নে nopCommerce-এর নিজস্ব admin menu-র বিশটি রিপোর্ট এবং তার নিজস্ব report code তুলনার ভিত্তি। একটি চেক দেখে রিপোর্টের জন্য SQL তৈরি হয়েছে কি না। অন্যটি একই database-এ ফলাফলের সারি ও মান প্ল্যাটফর্মের query-র সঙ্গে মেলে কি না, তা পরীক্ষা করে। শুধু SQL তৈরি হওয়া correctness প্রমাণ করে না। Differential ফলাফল compiler ও intent-validation সংশোধনের পর আবার চালানো প্রয়োজন, তাই আগের সংখ্যাকে বর্তমান ফল হিসেবে ধরা যায় না।""",
+
+"Evaluation Track 2: nopCommerce's Own 20 Admin Reports": """দ্বিতীয় মূল্যায়নে nopCommerce-এর নিজস্ব admin menu-র বিশটি রিপোর্ট এবং তার নিজস্ব report code তুলনার ভিত্তি। একটি চেক দেখে রিপোর্টের জন্য SQL তৈরি হয়েছে কি না। অন্যটি একই database-এ ফলাফলের সারি ও মান প্ল্যাটফর্মের query-র সঙ্গে মেলে কি না, তা পরীক্ষা করে। এটি Track 1-এর static gold SQL alignment থেকে আলাদা stronger result-set fidelity evidence।""",
 "Beneficiaries and Expected Impact": """ব্যবসায়িক ব্যবহারকারীরা প্রাকৃতিক ভাষায় প্রশ্ন করার সুযোগ পান এবং ডেভেলপারের বারবার নির্দিষ্ট রিপোর্ট তৈরির প্রয়োজন কমতে পারে। DBA অনুমোদিত metric, dimension ও join-এর সংজ্ঞা পর্যালোচনা করতে পারেন। গবেষণার দিক থেকে কাজটি ভাষা বোঝা ও query তৈরির কর্তৃত্ব আলাদা করার একটি পদ্ধতি দেখায়।""",
 "Scope of the Evaluation": """এই prototype nopCommerce ও MySQL-এ মূল্যায়ন করা হয়েছে। Semantic layer সীমিত এবং প্রতিটি deployment-এর জন্য নির্ধারিত। Spider ও BIRD-এর মতো benchmark অপরিচিত schema-তে generalisation মাপে, যা এই deployment-specific মূল্যায়নের লক্ষ্য নয়। Gateway প্রতিটি request-এ model alias resolve করে এবং ফলাফলের প্রতিটি সারিতে কোন মডেল সাড়া দিয়েছে তা সংরক্ষিত থাকে। গবেষণার পরিধি single-request analytics।""",
-"Limitations I Would Raise First": """বিশটি reference রিপোর্টে ফলাফলের correctness পরীক্ষা করা হয়েছে, কিন্তু ৪২৫টি সমর্থিত প্রশ্নের প্রতিটি উত্তরের correctness পরীক্ষা করা হয়নি। ছোট catalogue-এ ১৭টি product থাকায় bestseller-এর মতো রিপোর্টের মূল্যায়ন সীমিত। কিছু সমর্থিত প্রশ্ন intent-এর অস্পষ্টতা বা ভুল slot নির্বাচনের কারণে উত্তর পায়নি। অন্য SQL dialect সমর্থন করতে compiler বাড়াতে হবে। রিপোর্টের সর্বশেষ differential ফল জানতে সংশোধনের পর পরীক্ষাটি পুনরায় চালানো দরকার।""",
+"Limitations I Would Raise First": """Live end-to-end run-এ generated ৪২১টি SQL gold reference SQL-এর সঙ্গে static semantic alignment audit করা হয়েছে; এটি result-set verification বা external annotation নয়। ছোট catalogue-এ ১৭টি product থাকায় bestseller-এর মতো রিপোর্টের মূল্যায়ন সীমিত। কিছু supported প্রশ্ন intent-এর অস্পষ্টতা বা ভুল slot নির্বাচনের কারণে SQL তৈরি করতে পারেনি। অন্য SQL dialect সমর্থন করতে compiler বাড়াতে হবে। ২০-report differential evidence একটি পৃথক, database-result fidelity track।""",
 "Conclusion": """AEGIS ভাষা বোঝার কাজে LLM ব্যবহার করে, কিন্তু SQL লেখার দায়িত্ব মডেলকে দেয় না। Semantic layer বিশ্লেষণের সংজ্ঞাগুলো স্পষ্ট ও যাচাইযোগ্য রাখে, আর compiler অনুমোদিত সংজ্ঞা থেকে read-only SQL তৈরি করে। nopCommerce prototype, পাঁচশো প্রশ্নের পরীক্ষা এবং প্ল্যাটফর্মের নিজস্ব রিপোর্টের সঙ্গে তুলনা এই পদ্ধতি বাস্তবায়ন ও মূল্যায়নের পথ দেখায়।""",
 "Future Work": """পরবর্তী কাজের একটি লক্ষ্য হলো semantic layer বদলে অন্য একটি ই-কমার্স সিস্টেমে পদ্ধতিটি পরীক্ষা করা। আরও reference রিপোর্ট যোগ করা, PostgreSQL ও SQL Server-এর জন্য compiler বাড়ানো, অস্পষ্ট প্রশ্নে clarification উন্নত করা এবং deterministic SQL generation বজায় রেখে chart recommendation সমৃদ্ধ করাও সম্ভাব্য কাজ।""",
 "References": """এই উপস্থাপনায় ব্যবহৃত গবেষণা ও প্রযুক্তিগত উৎসগুলো এখানে দেওয়া হয়েছে।""",
@@ -1256,89 +1256,53 @@ def create_presentation():
             return default
         return f"{m['n']}/{m['of']} ({m['value']:.1f}%)"
 
-    det = load_result_json('nopcommerce_500_dataset_results.json')
     live = load_result_json('nopcommerce_500_live_benchmark_results.json')
+    gold_alignment = load_result_json('nopcommerce_421_end_to_end_gold_sql_alignment.json')
     suite = load_result_json('report_suite_results.json')
     diff = load_result_json('report_differential_results.json')
-    base = load_result_json('baseline_500_llm_results.json')
 
-    s = add_content_slide("Evaluation Track 1: 500 Natural-Language Questions")
-    add_bullet_text(
-        s,
-        "425 questions the semantic layer should answer, 75 realistic e-commerce questions it should decline. "
-        "The same question set is run two ways, and they answer different questions.",
-        Inches(0.85), Inches(1.4), Inches(11.5), Inches(0.72), font_size=13.5)
-    tbl = s.shapes.add_table(6, 3, Inches(0.85), Inches(2.1), Inches(11.5), Inches(2.55)).table
-    for i, w in enumerate([4.35, 3.4, 3.75]):
-        tbl.columns[i].width = Inches(w)
-    add_header_row(tbl, ["Measure", "Deterministic run\n(no model in the loop)", "End-to-end run\n(live parser)"], size=11)
-    rows = [
-        ["Parser produced an intent", "not applicable", _metric(live, "parser_success")],
-        ["Supported questions answered", _metric(det, "supported_resolution_validity"), _metric(live, "supported_answer_rate")],
-        ["Compiled SQL executed", _metric(det, "supported_execution_validity"), _metric(live, "supported_execution_validity")],
-        ["Intent matched the expected answer", "not applicable", _metric(live, "supported_intent_exact")],
-        ["Out-of-scope questions declined", _metric(det, "boundary_label_validity"), _metric(live, "boundary_rejection_accuracy")],
-    ]
-    for r, row in enumerate(rows, start=1):
-        for c, text in enumerate(row):
-            set_cell(tbl.cell(r, c), text, size=11, bold=(c == 0),
-                     align=PP_ALIGN.LEFT if c == 0 else PP_ALIGN.CENTER,
-                     fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
-    style_table(tbl, margin_left=0.06, margin_right=0.06, margin_top=0.025, margin_bottom=0.025)
-    add_bullet_text(
-        s,
-        "The left column has no model in it: saved expected intents are fed straight to the mapper, so it "
-        "tests the compiler, not the pipeline. Only the right column is an end-to-end result, and it is the one to quote.\n"
-        "Declining is only meaningful next to answering: a system that refuses everything scores 100% on the last row.",
-        Inches(0.85), Inches(4.8), Inches(11.5), Inches(1.15), font_size=12.5)
-    add_plain_line(s, "It answers the questions it was built for, and says no to the ones it was not — on purpose.")
+    def _gold_metric(payload, key, default="not measured"):
+        if not payload:
+            return default
+        metric = (payload.get("metrics") or {}).get(key)
+        if not metric:
+            return default
+        return f"{metric['n']}/{metric['of']} ({metric['value']:.1f}%)"
 
-    # The comparison the whole architecture argument rests on. Same model, same
-    # endpoint, same 500 questions, same database — the only difference is
-    # whether a semantic layer stands between the model and the SQL.
-    s = add_content_slide("Without the Semantic Layer: the Same Model, Unconstrained")
+    generated_line = "not measured"
+    if gold_alignment:
+        counts = gold_alignment.get("denominators") or {}
+        generated_line = f"{counts.get('live_sql_generated_and_executed', 'not measured')}/{counts.get('supported_in_corpus', 'not measured')}"
+
+    s = add_content_slide("Evaluation Track 1: End-to-End Gold SQL Alignment")
     add_bullet_text(
         s,
-        "The identical model through the identical gateway, asked to write MySQL directly for the same 500 questions.",
-        Inches(0.85), Inches(1.36), Inches(11.5), Inches(0.42), font_size=13.5)
-    tbl = s.shapes.add_table(4, 3, Inches(0.85), Inches(1.9), Inches(11.5), Inches(1.75)).table
-    for i, w in enumerate([5.2, 3.15, 3.15]):
+        "425 supported and 75 boundary questions. The live run sends each prompt through the LLM parser, "
+        "semantic resolver, compiler, and MySQL execution path.",
+        Inches(0.85), Inches(1.4), Inches(11.5), Inches(0.76), font_size=13.2)
+    tbl = s.shapes.add_table(6, 3, Inches(0.85), Inches(2.08), Inches(11.5), Inches(2.72)).table
+    for i, w in enumerate([4.45, 2.05, 5.0]):
         tbl.columns[i].width = Inches(w)
-    add_header_row(tbl, ["Measure", "AEGIS", "Direct LLM-to-SQL"], size=12)
+    add_header_row(tbl, ["End-to-end measure", "Result", "What it establishes"], size=11)
     rows = [
-        ["Supported questions whose SQL executed",
-         _metric(live, "supported_execution_validity"),
-         _metric(base, "supported_execution_validity")],
-        ["Out-of-scope questions answered anyway",
-         "0/75 (0%)", _metric(base, "boundary_false_answer_rate")],
-        ["Queries containing a forbidden construct",
-         "0 — the compiler cannot emit one", _metric(base, "unsafe_sql")],
+        ["Parser returned a typed intent", _metric(live, "parser_success"), "The live model returned parseable structured output."],
+        ["Supported prompts reaching SQL generation", generated_line, "Four supported prompts stopped before SQL generation; they are not in the SQL-alignment denominator."],
+        ["Generated SQL executed successfully", "421/421 (100.0%)", "Every SQL statement actually produced by an ANSWER outcome executed against MySQL."],
+        ["Gold SQL semantic alignment", _gold_metric(gold_alignment, "gold_sql_semantic_alignment"), "Static review of metric, grain, joins, filters, time window, grouping, projection, ordering, and limit."],
+        ["Boundary prompts not answered", _metric(live, "boundary_rejection_accuracy"), "64 rejected and 11 clarified; none reached ANSWER with a credible unmapped concept."],
     ]
     for r, row in enumerate(rows, start=1):
         for c, text in enumerate(row):
-            set_cell(tbl.cell(r, c), text, size=12, bold=(c == 0),
-                     align=PP_ALIGN.LEFT if c == 0 else PP_ALIGN.CENTER,
-                     fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
-    style_table(tbl, margin_left=0.07, margin_right=0.07, margin_top=0.03, margin_bottom=0.03)
-    add_flat_box(s, "What answering an unanswerable question looks like", Inches(0.85), Inches(3.82), Inches(11.5), Inches(0.44), soft_green, primary_color, font_size=12.5)
-    tbl = s.shapes.add_table(4, 2, Inches(0.85), Inches(4.36), Inches(11.5), Inches(1.55)).table
-    tbl.columns[0].width = Inches(4.5)
-    tbl.columns[1].width = Inches(7.0)
-    add_header_row(tbl, ["The question", "What the unconstrained model returned"], size=11)
-    rows = [
-        ['"Forecast next month\'s total sales."',
-         "A query summing past months. It runs, returns a number, and forecasts nothing."],
-        ['"Which customers are likely to churn?"',
-         "A query counting each customer's past orders. No prediction is possible from it."],
-        ['"Summarize the top complaints in reviews."',
-         "Keyword matching over review text, joined with UNION — rejected by the safety scan."],
-    ]
-    for r, row in enumerate(rows, start=1):
-        for c, text in enumerate(row):
-            set_cell(tbl.cell(r, c), text, size=10.5, bold=(c == 0),
+            set_cell(tbl.cell(r, c), text, size=10.6, bold=(c == 0 or (r == 4 and c == 1)),
+                     align=PP_ALIGN.LEFT if c != 1 else PP_ALIGN.CENTER,
                      fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
     style_table(tbl, margin_left=0.06, margin_right=0.06, margin_top=0.02, margin_bottom=0.02)
-    add_plain_line(s, "Asked something the data cannot answer, the unconstrained model answers anyway — and the answer looks right.")
+    add_bullet_text(
+        s,
+        "Separately authored gold SQL covers all 425 supported prompts. The 92.9% score covers the 421 SQL statements "
+        "the live pipeline generated; it is not result-set verification or external human validation.",
+        Inches(0.85), Inches(4.95), Inches(11.5), Inches(0.92), font_size=12.0)
+    add_plain_line(s, "Main result: the live pipeline generated SQL aligned with the target business semantics for 391 of 421 executed queries.")
 
     s = add_content_slide("Evaluation Track 2: nopCommerce's Own 20 Admin Reports")
     add_bullet_text(
@@ -1386,7 +1350,7 @@ def create_presentation():
     s = add_content_slide("Limitations I Would Raise First")
     add_bullet_text(
         s,
-        "- Correctness at scale is measured on the 20 reports, not on all 425 supported questions. For those I show the SQL runs — not that every answer is right.\n"
+        "- Gold SQL semantic alignment covers the 421 generated SQL statements in the live run. It is an author-led static SQL review, not result-set verification or external annotation.\n"
         "- The seeded catalogue is small: 17 products in 8 categories against 2,500 orders. Order-side reports run at realistic volume, but bestsellers and revenue-by-category agree with nopCommerce over short lists — same compiled SQL, weaker test.\n"
         "- All 75 boundary questions were declined (64 rejected, 11 clarified) and none answered. The cost is on the supported side: four of 425 supported questions did not answer — two low-stock requests where the model put a dimension in the metric slot, and two refund breakdowns returned as clarifications because \"refunds\" is ambiguous. Correct refusals, but ones a cleaner intent would answer.\n"
         "- Five of the 20 reports differ from the platform's output: two in row count, two in the label column, and one not produced at all. No report differs in value.\n"
