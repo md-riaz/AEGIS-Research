@@ -926,7 +926,7 @@ def create_presentation():
 
     # 2
     s = add_content_slide("Outline")
-    add_bullet_text(s, "1. Introduction and Problem Statement\n2. Literature Review\n3. Objectives and Contributions\n4. AEGIS System Architecture\n5. Semantic Layer and Compiler Rules\n6. Dataset and Prototype\n7. Evaluation\n8. Limitations, Conclusion, and Future Work\n9. References", Inches(1.55), Inches(1.78), Inches(10.3), Inches(4.55), font_size=18.5)
+    add_bullet_text(s, "1. Introduction and Problem Statement\n2. Literature Review\n3. Objectives and Contributions\n4. Research Methodology\n5. AEGIS System Architecture\n6. Semantic Layer and Compiler Rules\n7. Dataset and Prototype\n8. Evaluation\n9. Limitations, Conclusion, Future Work, and References", Inches(1.55), Inches(1.68), Inches(10.3), Inches(4.75), font_size=18)
 
     # 3
     s = add_content_slide("Introduction")
@@ -1005,6 +1005,41 @@ def create_presentation():
         for c, text in enumerate(row):
             set_cell(tbl.cell(r, c), text, size=13, bold=(c == 0), fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
     style_table(tbl)
+
+    # 8 — Design-Science Research is the method: an evaluated artifact is
+    # designed, built, assessed against fixed evidence, then refined.
+    s = add_content_slide(
+        "Research Methodology",
+        notes="""এই গবেষণায় Design-Science Research অনুসরণ করা হয়েছে। প্রথমে nopCommerce reporting context ও direct model-authored SQL-এর ঝুঁকি বিশ্লেষণ করেছি। এরপর AEGIS artifact design ও prototype implementation করেছি। শেষে fixed evaluation evidence দিয়ে পরীক্ষা করে পাওয়া defect—যেমন grain, mandatory filter, customer grouping, ও time-anchor—refine করেছি।""")
+    methodology_steps = [
+        ("1. Analyze problem", "nopCommerce reporting needs, schema, and model-authored SQL risks."),
+        ("2. Design AEGIS artifact", "Typed intent, semantic layer, deterministic compiler, and terminal outcomes."),
+        ("3. Build prototype", "Approved metrics, dimensions, joins, filters, and read-only templates."),
+        ("4. Evaluate", "Live 500-question run and 20 nopCommerce report comparisons."),
+        ("5. Refine", "Use findings to correct grain, filters, identity grouping, and time anchors."),
+    ]
+    tbl = s.shapes.add_table(6, 2, Inches(0.78), Inches(1.52), Inches(7.05), Inches(4.72)).table
+    tbl.columns[0].width = Inches(2.30)
+    tbl.columns[1].width = Inches(4.75)
+    add_header_row(tbl, ["Design-Science step", "How it was applied in this research"], size=12.5)
+    for r, row in enumerate(methodology_steps, start=1):
+        for c, value in enumerate(row):
+            set_cell(tbl.cell(r, c), value, size=13, bold=(c == 0),
+                     fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
+    style_table(tbl, margin_left=0.07, margin_right=0.07, margin_top=0.03, margin_bottom=0.03)
+
+    flow_x, flow_w, flow_h = 8.35, 3.90, 0.54
+    flow_items = ["Analyze", "Design", "Build", "Evaluate", "Refine"]
+    for i, label in enumerate(flow_items):
+        top = 1.58 + i * 0.82
+        add_flat_box(s, label, Inches(flow_x), Inches(top), Inches(flow_w), Inches(flow_h),
+                     soft_green if i in (1, 4) else light_blue, primary_color, font_size=15)
+        if i < len(flow_items) - 1:
+            arrow = s.shapes.add_connector(1, Inches(flow_x + flow_w / 2), Inches(top + flow_h),
+                                           Inches(flow_x + flow_w / 2), Inches(top + 0.82))
+            arrow.line.color.rgb = primary_color
+            arrow.line.width = Pt(1.8)
+    add_plain_line(s, "Evaluation findings informed implementation fixes; final measurements describe the revised artifact.", top_inches=6.28, font_size=12.5)
 
     # 9
     s = add_content_slide("Proposed AEGIS Architecture")
@@ -1289,23 +1324,48 @@ def create_presentation():
     style_table(tbl, margin_left=0.07, margin_right=0.07, margin_top=0.035, margin_bottom=0.035)
     add_plain_line(s, "The difference is presentation: row limits or labels—not the values in overlapping rows.")
 
-    s = add_content_slide("Limitations I Would Raise First")
+    s = add_content_slide("Current Limitations and Boundaries")
+    tbl = s.shapes.add_table(6, 2, Inches(0.78), Inches(1.52), Inches(11.55), Inches(5.10)).table
+    tbl.columns[0].width = Inches(4.20)
+    tbl.columns[1].width = Inches(7.35)
+    add_header_row(tbl, ["Current limitation", "What future research can add"], size=12.5)
+    limitation_rows = [
+        ["One evaluated deployment and dialect", "Repeat the method on another domain/schema; add PostgreSQL and SQL Server compiler modules."],
+        ["Finite semantic coverage", "Add approved metrics, dimensions, predicates, tables, and templates for new business capabilities."],
+        ["LLM-dependent intent extraction", "Compare models, collect real user questions, and improve clarification for vague requests."],
+        ["Correctness evidence is incomplete at scale", "Add independent annotation and broader result-set checks over supported questions."],
+        ["Prototype storage and access controls", "Use transactional widget storage, enforced role rules, and database-level row security."],
+    ]
+    for r, row in enumerate(limitation_rows, start=1):
+        for c, value in enumerate(row):
+            set_cell(tbl.cell(r, c), value, size=12.5, bold=(c == 0),
+                     fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
+    style_table(tbl, margin_left=0.07, margin_right=0.07, margin_top=0.03, margin_bottom=0.03)
+    # Conclusion slide title already states its purpose; the body only states the findings.
+    s = add_content_slide("Conclusion")
     add_bullet_text(
         s,
-        "- Gold SQL semantic alignment covers the 421 generated SQL statements in the live run. It is an author-led static SQL review, not result-set verification or external annotation.\n"
-        "- The seeded catalogue is small: 17 products in 8 categories against 2,500 orders. Order-side reports run at realistic volume, but bestsellers and revenue-by-category agree with nopCommerce over short lists — same compiled SQL, weaker test.\n"
-        "- All 75 boundary questions were declined (64 rejected, 11 clarified) and none answered. The cost is on the supported side: four of 425 supported questions did not answer — two low-stock requests where the model put a dimension in the metric slot, and two refund breakdowns returned as clarifications because \"refunds\" is ambiguous. Correct refusals, but ones a cleaner intent would answer.\n"
-        "- Five of the 20 reports differ from the platform's output: two in row count, two in the label column, and one not produced at all. No report differs in value.\n"
-        "- Other SQL dialects require compiler extensions.",
-        Inches(1.0), Inches(1.5), Inches(11.3), Inches(5.2), font_size=18)
+        "- AEGIS separates language understanding from SQL authority: the LLM returns typed intent, while deterministic components construct and execute read-only SQL.\n"
+        "- The semantic layer makes approved metrics, dimensions, joins, filters, time rules, and output contracts explicit for each deployment.\n"
+        "- The prototype supports bounded natural-language analytics: unsupported or ambiguous requests can be clarified or rejected instead of being silently mapped to a plausible query.\n"
+        "- Two evaluation tracks provide evidence: 421/425 supported live prompts reached ANSWER and execution; 391/421 generated SQL statements aligned in static Gold SQL review; and 15/20 standard report result sets matched nopCommerce exactly.",
+        Inches(1.0), Inches(1.62), Inches(11.25), Inches(4.65), font_size=17.5, min_font_size=16)
+    add_plain_line(s, "AEGIS is a controlled architecture for safe, auditable analytics over approved business definitions—not an unrestricted text-to-SQL engine.", top_inches=6.28, font_size=12.3)
 
-    # 20
-    s = add_content_slide("Conclusion")
-    add_bullet_text(s, "Conclusion:\n- AEGIS keeps the LLM useful for language understanding while removing SQL-authoring authority from the model.\n- The semantic layer makes analytics definitions explicit, auditable, and reusable for a target system.\n- The compiler produces read-only SQL from approved definitions and blocks unsupported execution paths.\n- The nopCommerce [7] prototype, the 500-question set, and the row-by-row comparison against the platform's own reports show that the approach can be implemented and evaluated practically.\n\nMain contribution:\n- A constraint-based architecture for safe LLM-assisted natural language analytics.", Inches(1.2), Inches(1.65), Inches(10.9), Inches(4.85), font_size=17)
-
-    # 21
     s = add_content_slide("Future Work")
-    add_bullet_text(s, "Possible extensions:\n- Evaluate AEGIS on another e-commerce system by replacing only the semantic layer.\n- Add more reference reports from real admin and business workflows.\n- Extend compiler modules for PostgreSQL and SQL Server.\n- Improve clarification behavior for ambiguous but answerable user questions.\n- Add richer chart recommendation while keeping SQL generation deterministic.", Inches(1.25), Inches(1.8), Inches(10.7), Inches(4.35), font_size=18)
+    future_columns = [
+        ("Broaden deployment scope", "- Rebuild the semantic layer for another e-commerce or operational system.\n- Add PostgreSQL and SQL Server compiler modules."),
+        ("Strengthen evidence", "- Collect questions from store owners or administrators.\n- Use independent annotation and broader database result-set comparisons."),
+        ("Improve interaction and coverage", "- Improve clarification for ambiguous requests.\n- Add approved concepts and templates for new reporting needs."),
+        ("Production readiness", "- Move widgets to transactional storage.\n- Enforce deployment-specific roles and database-level row security."),
+    ]
+    for i, (heading, body) in enumerate(future_columns):
+        col, row = i % 2, i // 2
+        left = Inches(0.85 + col * 5.9)
+        top = Inches(1.58 + row * 2.25)
+        add_flat_box(s, heading, left, top, Inches(5.55), Inches(0.52), light_blue if row == 0 else soft_green, primary_color, font_size=13)
+        add_bullet_text(s, body, left + Inches(0.12), top + Inches(0.70), Inches(5.25), Inches(1.22), font_size=14.5, min_font_size=14, line_spacing=1.0)
+    add_plain_line(s, "Future extensions retain the same principle: expand approved semantics and deterministic compilation rather than give the model SQL authority.", top_inches=6.28, font_size=12.2)
 
     # 22
     s = add_content_slide("References")
