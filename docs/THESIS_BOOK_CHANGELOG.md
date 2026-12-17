@@ -2,6 +2,17 @@
 
 Record a short entry here whenever the editable thesis and its PDF are updated together. The Word file is the editable source for the review snapshot; the PDF is the reading copy.
 
+## 2026-12-17 · Final typography and exhibit alignment
+
+- Updated the cover and signature title page with curly quotation marks and the submission date, 22 December 2026. Re-exported all 33 A4 pages using embedded Times New Roman. Formal-page wording is unchanged except for those two approved edits.
+- Centered the seven figure captions and thirteen table captions at 9 pt. Set table text to 12 pt, with prose and identifiers left-aligned and quantitative columns right-aligned. Kept 16/14 pt headings, the Abstract before the contents, and the existing TOC casing.
+- Verified all 63 contents and exhibit page references. Figures, table values, research text, and results are unchanged.
+
+| File | SHA-256 |
+| --- | --- |
+| DOCX | `9d6ebed6d6a489a4c641d79c0140fef4af74aee7cf8fefa4d7b31a5b5f1d6059` |
+| PDF | `a9a3ca300a40bc25a7a3e9058b074080b4063eff5d586c8c3fc32cd13e6a0ea6` |
+
 ## 2026-12-17 · Opening paragraph review
 
 - Shortened the five approved openings: §§1.5, 3.1, 4.1, 5.1 and 7.1. Section 7.1 distinguishes the 15 rows returned from the SQL cap of 100 and the benchmark's annotated cap of 10.
