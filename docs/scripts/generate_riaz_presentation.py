@@ -684,7 +684,7 @@ def create_presentation():
             lp.font.italic = True
             lp.alignment = PP_ALIGN.LEFT
 
-            value_box = s.shapes.add_textbox(Inches(left_in), Inches(value_top_in), Inches(width_in), Inches(1.60))
+            value_box = s.shapes.add_textbox(Inches(left_in), Inches(value_top_in), Inches(width_in), Inches(1.90))
             vtf = value_box.text_frame
             vtf.word_wrap = True
             for i, (line_text, size, bold) in enumerate(value_lines):
@@ -704,7 +704,7 @@ def create_presentation():
                 ("8th Semester / 4th Year", 14, False),
                 ("Session: Spring - 2023", 14, False),
                 ("Course Code: CSE 499(B)", 14, False),
-            ], 1.67, 3.98, 4.34, 4.25)
+            ], 1.67, 3.98, 4.34, 4.55)
         add_label_value_block(
             "Supervised By", [
                 ("Mst. Sahela Rahman", 20, True),
@@ -1309,7 +1309,9 @@ def create_presentation():
 
     # 22
     s = add_content_slide("References")
-    refs_box = s.shapes.add_textbox(Inches(0.8), Inches(1.78), Inches(11.75), Inches(4.8))
+    # Full citations remain on one slide; use the whole clear content area and
+    # compact paragraph spacing so the selected 16 pt text stays readable.
+    refs_box = s.shapes.add_textbox(Inches(0.8), Inches(1.52), Inches(11.75), Inches(5.22))
     refs_tf = refs_box.text_frame
     refs_tf.word_wrap = True
     references = [
@@ -1326,11 +1328,11 @@ def create_presentation():
         run = p.add_run()
         run.text = ref_text
         run.font.name = TEMPLATE_FONT
-        run.font.size = Pt(14)
+        run.font.size = Pt(16)
         run.font.color.rgb = BODY_COLOR
         _set_hanging_indent(p, 0.3, -0.3)
-        p.space_after = Pt(9)
-        p.line_spacing = 1.05
+        p.space_after = Pt(3)
+        p.line_spacing = 0.92
 
     # 23
     s = add_content_slide("Thank You & Discussion")
