@@ -2,6 +2,16 @@
 
 Record a short entry here whenever the editable thesis and its PDF are updated together. The Word file is the editable source for the review snapshot; the PDF is the reading copy.
 
+## 2026-12-17 · Subsection title case and Introduction cleanup
+
+- Matched all 34 subsection headings and their table-of-contents entries in Title Case. Removed the redundant §1.7 roadmap and its TOC entry; Chapter 1 now ends with Scope and Contributions.
+- Retained the Abstract before the contents and verified that the first six pages are visually unchanged. The PDF remains 33 pages, with 62 verified contents and exhibit page references after removal of the one entry.
+
+| File | SHA-256 |
+| --- | --- |
+| DOCX | `9a924be93f5016478f0706024713f675631b43a8a22e6d873ea292d79fedb3a5` |
+| PDF | `fa6331c2d483dab8aafdfe1cd5a01d3a64ae66162a1ee0509e72454ee8490d14` |
+
 ## 2026-12-17 · Final typography and exhibit alignment
 
 - Updated the cover and signature title page with curly quotation marks and the submission date, 22 December 2026. Re-exported all 33 A4 pages using embedded Times New Roman. Formal-page wording is unchanged except for those two approved edits.
