@@ -1039,7 +1039,6 @@ def create_presentation():
                                            Inches(flow_x + flow_w / 2), Inches(top + 0.82))
             arrow.line.color.rgb = primary_color
             arrow.line.width = Pt(1.8)
-    add_plain_line(s, "Evaluation findings informed implementation fixes; final measurements describe the revised artifact.", top_inches=6.28, font_size=12.5)
 
     # 9
     s = add_content_slide("Proposed AEGIS Architecture")
@@ -1325,47 +1324,47 @@ def create_presentation():
     add_plain_line(s, "The difference is presentation: row limits or labels—not the values in overlapping rows.")
 
     s = add_content_slide("Current Limitations and Boundaries")
-    tbl = s.shapes.add_table(6, 2, Inches(0.78), Inches(1.52), Inches(11.55), Inches(5.10)).table
-    tbl.columns[0].width = Inches(4.20)
-    tbl.columns[1].width = Inches(7.35)
-    add_header_row(tbl, ["Current limitation", "What future research can add"], size=12.5)
-    limitation_rows = [
-        ["One evaluated deployment and dialect", "Repeat the method on another domain/schema; add PostgreSQL and SQL Server compiler modules."],
-        ["Finite semantic coverage", "Add approved metrics, dimensions, predicates, tables, and templates for new business capabilities."],
-        ["LLM-dependent intent extraction", "Compare models, collect real user questions, and improve clarification for vague requests."],
-        ["Correctness evidence is incomplete at scale", "Add independent annotation and broader result-set checks over supported questions."],
-        ["Prototype storage and access controls", "Use transactional widget storage, enforced role rules, and database-level row security."],
-    ]
-    for r, row in enumerate(limitation_rows, start=1):
-        for c, value in enumerate(row):
-            set_cell(tbl.cell(r, c), value, size=12.5, bold=(c == 0),
-                     fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
-    style_table(tbl, margin_left=0.07, margin_right=0.07, margin_top=0.03, margin_bottom=0.03)
-    # Conclusion slide title already states its purpose; the body only states the findings.
-    s = add_content_slide("Conclusion")
     add_bullet_text(
         s,
-        "- AEGIS separates language understanding from SQL authority: the LLM returns typed intent, while deterministic components construct and execute read-only SQL.\n"
-        "- The semantic layer makes approved metrics, dimensions, joins, filters, time rules, and output contracts explicit for each deployment.\n"
-        "- The prototype supports bounded natural-language analytics: unsupported or ambiguous requests can be clarified or rejected instead of being silently mapped to a plausible query.\n"
-        "- Two evaluation tracks provide evidence: 421/425 supported live prompts reached ANSWER and execution; 391/421 generated SQL statements aligned in static Gold SQL review; and 15/20 standard report result sets matched nopCommerce exactly.",
-        Inches(1.0), Inches(1.62), Inches(11.25), Inches(4.65), font_size=17.5, min_font_size=16)
-    add_plain_line(s, "AEGIS is a controlled architecture for safe, auditable analytics over approved business definitions—not an unrestricted text-to-SQL engine.", top_inches=6.28, font_size=12.3)
+        "- The prototype is evaluated on one nopCommerce deployment using MySQL; it does not establish cross-domain generality.\n"
+        "- The semantic layer is finite: telemetry, campaign attribution, sentiment, forecasting, churn, and other undeclared concepts cannot be answered.\n"
+        "- The compiler is deterministic, but intent extraction still depends on the configured LLM and may misread vague language.\n"
+        "- Database result-set verification covers 20 standard reports; the 421 Gold SQL review is static and author-led.\n"
+        "- Widget persistence is prototype-level, and role-based permission rewriting is demonstrated rather than evaluated.",
+        Inches(1.1), Inches(1.58), Inches(11.1), Inches(4.95), font_size=18, min_font_size=16, line_spacing=1.08)
+
+    # Conclusion slide title already states its purpose; the body remains a concise narrative, not Q&A bullets.
+    s = add_content_slide("Conclusion")
+    conclusion_box = s.shapes.add_textbox(Inches(1.1), Inches(1.68), Inches(11.0), Inches(4.7))
+    conclusion_tf = conclusion_box.text_frame
+    conclusion_tf.word_wrap = True
+    conclusion_tf.vertical_anchor = MSO_ANCHOR.TOP
+    conclusion_text = (
+        "AEGIS separates language understanding from SQL authority: the LLM returns typed intent, while deterministic components construct and execute read-only SQL. "
+        "Its semantic layer makes approved metrics, dimensions, joins, filters, time rules, and output contracts explicit for each deployment. "
+        "The nopCommerce prototype shows bounded natural-language analytics in practice: unsupported or ambiguous requests can be clarified or rejected instead of being silently mapped to a plausible query.\n\n"
+        "The evaluation provides two evidence tracks. In the live benchmark, 421 of 425 supported prompts reached ANSWER and execution, and 391 of 421 generated SQL statements aligned in the static Gold SQL review. "
+        "Against nopCommerce's own standard reports, 15 of 20 result sets matched exactly. Together, these results show a controlled architecture for safe, auditable analytics over approved business definitions—not an unrestricted text-to-SQL engine."
+    )
+    for i, paragraph_text in enumerate(conclusion_text.split("\n\n")):
+        p = conclusion_tf.paragraphs[0] if i == 0 else conclusion_tf.add_paragraph()
+        p.text = paragraph_text
+        p.font.name = TEMPLATE_FONT
+        p.font.size = Pt(19)
+        p.font.color.rgb = BODY_COLOR
+        p.line_spacing = 1.15
+        p.space_after = Pt(18)
 
     s = add_content_slide("Future Work")
-    future_columns = [
-        ("Broaden deployment scope", "- Rebuild the semantic layer for another e-commerce or operational system.\n- Add PostgreSQL and SQL Server compiler modules."),
-        ("Strengthen evidence", "- Collect questions from store owners or administrators.\n- Use independent annotation and broader database result-set comparisons."),
-        ("Improve interaction and coverage", "- Improve clarification for ambiguous requests.\n- Add approved concepts and templates for new reporting needs."),
-        ("Production readiness", "- Move widgets to transactional storage.\n- Enforce deployment-specific roles and database-level row security."),
-    ]
-    for i, (heading, body) in enumerate(future_columns):
-        col, row = i % 2, i // 2
-        left = Inches(0.85 + col * 5.9)
-        top = Inches(1.58 + row * 2.25)
-        add_flat_box(s, heading, left, top, Inches(5.55), Inches(0.52), light_blue if row == 0 else soft_green, primary_color, font_size=13)
-        add_bullet_text(s, body, left + Inches(0.12), top + Inches(0.70), Inches(5.25), Inches(1.22), font_size=14.5, min_font_size=14, line_spacing=1.0)
-    add_plain_line(s, "Future extensions retain the same principle: expand approved semantics and deterministic compilation rather than give the model SQL authority.", top_inches=6.28, font_size=12.2)
+    add_bullet_text(
+        s,
+        "- Evaluate AEGIS on another e-commerce or operational system by defining a new semantic layer.\n"
+        "- Add PostgreSQL and SQL Server compiler modules.\n"
+        "- Collect natural-language questions from store owners or administrators and use independent annotation.\n"
+        "- Extend database result-set comparison beyond the 20 standard reports.\n"
+        "- Improve clarification for ambiguous requests and add approved concepts for new reporting needs.\n"
+        "- Move widgets to transactional storage and enforce deployment-specific role and row-security rules.",
+        Inches(1.1), Inches(1.58), Inches(11.1), Inches(4.95), font_size=18, min_font_size=16, line_spacing=1.08)
 
     # 22
     s = add_content_slide("References")
