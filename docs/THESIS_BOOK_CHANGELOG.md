@@ -2,6 +2,18 @@
 
 Record a short entry here whenever the editable thesis and its PDF are updated together. The Word file is the editable source for the review snapshot; the PDF is the reading copy.
 
+## 2026-12-17 · Structure, author voice and print review
+
+- Removed the three appendices. Kept the evaluation procedure in Chapter 3, the worked example in Chapter 4, and observed benchmark outcomes in Chapter 6. Dataset design and comparison criteria remain in Chapter 3.
+- Replaced detached references to “the author” with first person for work I performed and evidence-led wording for the findings. The five formal pages were not edited.
+- Removed shading from all 13 tables. The seven figures and recorded measurements are unchanged. The new PDF has 33 A4 pages, and the contents and exhibit page references were checked.
+- The [review editing workflow](scripts/thesis_review/README.md) documents direct Word edits and optional PDF export. The older generator is unchanged.
+
+| File | SHA-256 |
+| --- | --- |
+| DOCX | `be35798d8eb55b7d25e2ae3f130f039020bba37193b0f9fc27167cfd6cd233c6` |
+| PDF | `86a914b5c6c8113eaaadc4070ebd595c772becc4a5f0c4e879e8404c52be97db` |
+
 ## 2026-12-17 · Supervisor review revision
 
 Related: [issue #54](https://github.com/md-riaz/AEGIS-Research/issues/54).
