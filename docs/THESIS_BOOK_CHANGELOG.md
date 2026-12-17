@@ -2,6 +2,17 @@
 
 Record a short entry here whenever the editable thesis and its PDF are updated together. The Word file is the editable source for the review snapshot; the PDF is the reading copy.
 
+## 2026-12-17 · Literature Review and conclusion structure
+
+- Shortened the Chapter 2 title and TOC entry to Literature Review. Kept §2.4 Research Gap as a subsection.
+- Renamed §7.1 Summary of Findings, consolidated the substantive interpretation and verified results there, and removed the redundant §7.4 Closing Conclusion. Chapter 7 now ends with §7.3 Future Work.
+- Verified the 33-page Times New Roman PDF, all 61 contents/exhibit page references, and the original reported counts. Only PDF pages 7, 8, 14, 31, and 32 changed visually.
+
+| File | SHA-256 |
+| --- | --- |
+| DOCX | `ff56bb5088e3079ac9b3c1be7ccc90b29726b9f91209cd7335645cbb7eaf0b87` |
+| PDF | `5037fff3f45eacc9ac3765ee6c68a566e17b419cda405db44d391d49fc664cc3` |
+
 ## 2026-12-17 · Subsection title case and Introduction cleanup
 
 - Matched all 34 subsection headings and their table-of-contents entries in Title Case. Removed the redundant §1.7 roadmap and its TOC entry; Chapter 1 now ends with Scope and Contributions.
