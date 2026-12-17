@@ -2,6 +2,16 @@
 
 Record a short entry here whenever the editable thesis and its PDF are updated together. The Word file is the editable source for the review snapshot; the PDF is the reading copy.
 
+## 2026-12-17 · Opening paragraph review
+
+- Shortened the five approved openings: §§1.5, 3.1, 4.1, 5.1 and 7.1. Section 7.1 distinguishes the 15 rows returned from the SQL cap of 100 and the benchmark's annotated cap of 10.
+- Re-exported the 33-page PDF and checked all 63 page-reference links. The first five formal pages, figures, tables and measured results remain unchanged.
+
+| File | SHA-256 |
+| --- | --- |
+| DOCX | `dd48199c613ae84fbee0d90156b48a9bb8ac20d0d0223deea5c2b084b4afa783` |
+| PDF | `7265a3a7d90dffc7ccc035d47fbfaaaf5e976e2f01eda58ea2f44f9a733cf371` |
+
 ## 2026-12-17 · Structure, author voice and print review
 
 - Removed the three appendices. Kept the evaluation procedure in Chapter 3, the worked example in Chapter 4, and observed benchmark outcomes in Chapter 6. Dataset design and comparison criteria remain in Chapter 3.
