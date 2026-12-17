@@ -2,6 +2,18 @@
 
 Record a short entry here whenever the editable thesis and its PDF are updated together. The Word file is the editable source for the review snapshot; the PDF is the reading copy.
 
+## 2026-12-17 · Research framing, architecture and evaluation scope
+
+- Rewrote Chapter 1 around natural-language reporting over relational data and the separation of model interpretation from application-controlled SQL. Treats nopCommerce as the evaluated case, not the full intended domain.
+- Merged the methodology and system design chapters. Places the seven-stage architecture figure beside its stage table, adds the JIIS task classes and selected metric definitions, and distinguishes design classes from the five included in the benchmark's supported set. The architecture figure shows only the system; §3.3.1 states what the live benchmark measured.
+- Retained System Implementation and renamed the next chapter Evaluation Results and Discussion. Removed the redundant standalone worked-example and widget lifecycle material while retaining a short trace of NQ255 in the design discussion. No experiments were rerun and the result counts did not change.
+- Verified the 32-page A4 PDF, all 63 contents/exhibit references, 15 tables, six figures, Times New Roman and centered 9 pt captions. The first six pages are visually unchanged.
+
+| File | SHA-256 |
+| --- | --- |
+| DOCX | `61ca1ce4b5efa127ebc8406d79dcd16b1cefb2bcc562c13d3375e9a09a7ab691` |
+| PDF | `ae4a1236a3096b46e5940bbd7eff71036dd7428197b94b89f80a9452da587702` |
+
 ## 2026-12-17 · Literature Review and conclusion structure
 
 - Shortened the Chapter 2 title and TOC entry to Literature Review. Kept §2.4 Research Gap as a subsection.
