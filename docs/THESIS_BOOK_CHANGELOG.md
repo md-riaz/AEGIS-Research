@@ -2,6 +2,18 @@
 
 Record a short entry here whenever the editable thesis and its PDF are updated together. The Word file is the editable source for the review snapshot; the PDF is the reading copy.
 
+## 2026-12-17 · Final submission copy
+
+- Finalised the thesis introduction, seven contributions and thesis-level abstract. The 500-question benchmark, Gold SQL alignment and 20-report comparison use their original recorded values.
+- Aligned the seven conceptual architecture stages with the final defence; expanded the formative taxonomy, semantic-layer diagram, threat model, safety evaluation and interpretation. Added charts for report fidelity and stage timings.
+- Updated limitations and future work. Removed unpublished manuscript citations, internal question IDs, experiment dates and private repository links from the print copy. Only the published research-paper links remain external.
+- Verified the 38-page tagged A4 PDF against the editable DOCX, including the unchanged formal pages, all 68 internal page links, 15 tables, eight figures, embedded Times New Roman and the original submission date. The presentation and implementation are unchanged.
+
+| File | SHA-256 |
+| --- | --- |
+| DOCX | `185df1ba900972a3e2c691316524b78910a8930932ff0561b06b0c062cfe7463` |
+| PDF | `1bde9a839e1cfb8c16c2cdb4a1a988c9db321fb4a2b6f5e277315e178bf79594` |
+
 ## 2026-12-17 · Research framing, architecture and evaluation scope
 
 - Rewrote Chapter 1 around natural-language reporting over relational data and the separation of model interpretation from application-controlled SQL. Treats nopCommerce as the evaluated case, not the full intended domain.
