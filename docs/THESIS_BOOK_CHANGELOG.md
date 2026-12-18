@@ -2,6 +2,18 @@
 
 Record a short entry here whenever the editable thesis and its PDF are updated together. The Word file is the editable source for the review snapshot; the PDF is the reading copy.
 
+## 2026-12-18 · Methodology and implementation detail
+
+- Revised the abstract and thesis body to use study-centred academic wording. Kept the five approved formal pages and recorded evaluation results unchanged.
+- Added 12 verbatim questions from the fixed 500-question benchmark to §3.1.1, including supported reporting tasks and requests outside the reporting scope.
+- Documented the reference application and MySQL setup, synthetic fixture, parser settings and row cap. Distinguished the benchmark path from the browser demonstration.
+- Re-exported the 39-page tagged A4 PDF and updated and checked all 68 internal page references. The presentation and public release assets are unchanged.
+
+| File | SHA-256 |
+| --- | --- |
+| DOCX | `285f2dd9fbf3197cc549f1cb7fae0377d432bb74cbd1fa59af0911ea68369b60` |
+| PDF | `701231d8518aa46264cc1b94d7186ad14c9c89bf8bddaa28a6e4467de1744023` |
+
 ## 2026-12-17 · Final submission copy
 
 - Finalised the thesis introduction, seven contributions and thesis-level abstract. The 500-question benchmark, Gold SQL alignment and 20-report comparison use their original recorded values.

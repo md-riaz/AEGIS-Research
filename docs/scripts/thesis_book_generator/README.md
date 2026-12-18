@@ -1,13 +1,13 @@
 # AEGIS Thesis Book Generator
 
-This folder contains the source scripts used to generate the thesis DOCX/PDF and supporting figure assets.
+This folder contains the historical thesis generator and figure assets. It does not reproduce the current submitted thesis. For submission changes, edit the canonical Word file and export its PDF using the [current thesis review workflow](../thesis_review/README.md). The commands below are for historical or scratch builds.
 
 ## Build Thesis DOCX
 
 ```powershell
 & 'C:\laragon\bin\python\python-3.10\python.exe' `
   'D:\Development\Personal\research\docs\scripts\thesis_book_generator\main.py' `
-  'D:\Development\Personal\research\docs\AEGIS_Thesis_Final_Md_Riaz.docx'
+  'D:\Development\Personal\research\docs\AEGIS_Thesis_Historical_Scratch.docx'
 ```
 
 Export the DOCX to PDF through Microsoft Word COM after rebuilding.
