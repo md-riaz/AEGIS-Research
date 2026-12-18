@@ -10,13 +10,16 @@ Maintain two independent writing artifacts:
   article, using the no-APC subscription route rather than open access. Keep
   the paper framed as an intelligent information systems architecture with
   implementation and evaluation evidence.
-- `docs/scripts/thesis_book_generator/` is the Pundra University thesis-book
-  source. The submitted DOCX/PDF files are generated from these Python chapter
-  scripts, not from `docs/AEGIS_Manuscript.md`.
+- `docs/AEGIS_Thesis_Final_Md_Riaz.docx` is the editable source for the
+  current Pundra University submission, with a matching PDF. Follow
+  [the current thesis review workflow](docs/scripts/thesis_review/README.md):
+  preserve the first five formal pages, refresh page-reference fields after
+  repagination, export the PDF and record both hashes in the thesis changelog.
+  `docs/scripts/thesis_book_generator/` is a historical starting point and
+  does not reproduce the submitted thesis; do not run it over the current copy.
 
-When the user asks to update the thesis DOCX/book/submission, edit the thesis
-book generator files and rebuild/export the DOCX/PDF. When the user asks to
-update the manuscript for paper submission, edit `docs/AEGIS_Manuscript.md`.
+For thesis DOCX/book/submission updates, edit the current thesis DOCX and
+refresh its PDF. For journal submissions, edit `docs/AEGIS_Manuscript.md`.
 Do not assume a change in one track updates the other.
 
 For manuscript formatting, follow Springer regular-article expectations:
