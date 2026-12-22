@@ -325,3 +325,12 @@ Presentation decisions made earlier:
 - Removed the 7th semester line from the thesis first cover page and replaced it with `Batch: 16th`.
 - Removed the `Semester: 7th` line from the mid-defense presentation title slide while keeping the existing `Batch: 16th` line.
 - Rebuilt the thesis DOCX/PDF and the mid-defense PPTX/PDF, then checked exported files for remaining semester wording.
+
+### 2026-12-22 - Final defense deck: one question from text to SQL
+
+- `generate_riaz_presentation.py` now builds each slide in its own `slide_*` function. The `DECK` list sets the order and the slide numbers; speaker notes stay in `SPEAKER_NOTES` under the slide title.
+- Rebuild the deck and its PDF with `python docs/scripts/generate_riaz_presentation.py --pdf` (LibreOffice makes the PDF). Edit the generator, not the PPTX: the next build overwrites the PPTX.
+- Slides 9-14 follow question NQ257 through the seven stages. The build stops if the SQL on a slide differs from the SQL recorded in the live benchmark.
+- Corrected the Problem Statement to thesis section 1.3 and the list of reports that did not match, which is now read from `report_differential_results.json`.
+- Moved the semantic-layer and output-generation slides to the backup section after the Thank You slide, with one new backup slide on filter values.
+- Defense date in the footer: 29 December 2026.
