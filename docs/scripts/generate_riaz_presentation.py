@@ -1447,32 +1447,37 @@ def create_presentation():
         add_bullet_text(s, "Implemented per target system:\n- Business vocabulary: approved metrics, dimensions, filters, and time periods.\n- Metric definitions: SQL expressions such as order count, revenue, average order value, and customer count.\n- Dimension definitions: status, customer, product, manufacturer, category, date, and geography.\n- Join policy: allowed tables and join paths from the nopCommerce [7] schema.\n- Output contracts: table, matrix, KPI, and chart-ready shapes.", Inches(6.75), Inches(1.78), Inches(5.5), Inches(4.55), font_size=14.5)
 
     def slide_business_rules():
-        # One rule and one reason in each box, all body text in the same weight.
+        # The rule types are the subject; nopCommerce appears only as the example.
+        # The longer nopCommerce wording is in slide_backup_business_rules.
         s = add_content_slide(
-            "Business Rules the Compiler Enforces",
-            notes="""SQL ঠিকমতো চললেও হিসাব ভুল হতে পারে। তাই তিনটি নিয়ম আগেই লেখা আছে। প্রথমটি গোনার স্তর: এক order-এ কয়েকটি item থাকলে order total প্রতিটি item-এর সঙ্গে একবার করে যোগ হয়ে যেত, তাই product report-এ item-এর দাম যোগ করা হয়। দ্বিতীয়টি deleted record: Order, Product বা Customer table ব্যবহার হলেই এই শর্ত নিজে থেকে যোগ হয়, মডেলের মনে রাখার দরকার নেই। তৃতীয়টি তারিখ: "customers registered this month" মানে নিবন্ধনের তারিখ, order-এর তারিখ নয়। কেউ জিজ্ঞেস করলে আরেকটি নিয়ম বলা যায়: একই নামের দুজন customer যেন এক না হয়ে যান, তাই group করা হয় customer ID ধরে।""")
-        add_rich_text(s, ["The compiler applies these approved rules when it builds a query."],
+            "Rules AEGIS Applies While Building SQL",
+            notes="""এই slide-এর বিষয় AEGIS-এর নিয়ম, কোনো দোকানের নিয়ম নয়। SQL ঠিকমতো চললেও হিসাব ভুল হতে পারে, তাই তিন ধরনের নিয়ম semantic layer-এ আগেই ঘোষণা করা থাকে। এক, row grain: একটি record কী বোঝায়। Measure আর grouping-এর স্তর না মিললে AEGIS মানানসই measure নেয়, না থাকলে উত্তর দেয় না। উদাহরণে order total প্রতিটি item-এর সঙ্গে যোগ করলে একই টাকা বারবার গোনা হতো। দুই, mandatory predicate: কোনো table ব্যবহার হলেই তার শর্ত নিজে থেকে যোগ হয়, প্রশ্নে বলা না থাকলেও। তিন, time rule: কোন measure-এর সময় কোন তারিখ ধরে হিসাব হবে। নতুন system-এ বসালে এই ঘোষণাগুলো সেই system-এর জন্য লিখতে হবে। আমরা পরীক্ষা করেছি একটি nopCommerce database-এ; অন্য system-এ পরীক্ষা ভবিষ্যতের কাজ।""")
+        add_rich_text(s, ["The semantic layer declares these rules for each deployment. The model does not decide them."],
                       0.72, 1.78, 11.88, 0.42, font_size=18)
-        cards = [
-            ("1. Count at the right level", light_blue,
-             "A product report adds item amounts, not order totals.",
-             "One order can hold many items. Repeating its total for each item would count the same money again."),
-            ("2. Leave out deleted records", soft_green,
-             "Deleted orders, products and customers are not counted.",
-             "The condition belongs to the table, so it is added even if the question does not mention it."),
-            ("3. Use the right date", light_blue,
-             "“Customers registered this month” uses the registration date.",
-             "The order date would answer a different question."),
+        rows = [
+            ["Rule type", "What AEGIS does", "Example from nopCommerce"],
+            ["Row grain",
+             "Each measure declares what one record represents. If the grouping does not fit, AEGIS uses a matching measure or declines.",
+             "Revenue by category adds item amounts, not order totals."],
+            ["Mandatory predicate",
+             "A condition declared for a table is added whenever a query uses that table.",
+             "Deleted orders, products and customers are left out."],
+            ["Time rule",
+             "Each measure declares which date a time period applies to.",
+             "“Customers registered this month” uses the registration date."],
         ]
-        for i, (heading, fill, rule, reason) in enumerate(cards):
-            x = 0.72 + i * 4.04
-            add_rich_box(s, [[(heading, True, primary_color)]], x, 2.4, 3.8, 0.62, fill, font_size=18)
-            body = add_rich_box(s, [rule, reason], x, 3.14, 3.8, 2.86, white,
-                                font_size=20, align=PP_ALIGN.LEFT, space_after=10)
-            body.text_frame.vertical_anchor = MSO_ANCHOR.TOP
-            body.text_frame.margin_top = Inches(0.14)
-            body.text_frame.margin_left = body.text_frame.margin_right = Inches(0.16)
-        add_plain_line(s, "We write each rule once. The user does not have to mention it in the question.", font_size=15)
+        tbl = s.shapes.add_table(len(rows), 3, Inches(0.72), Inches(2.4), Inches(11.88), Inches(3.55)).table
+        for i, width in enumerate([2.45, 5.33, 4.1]):
+            tbl.columns[i].width = Inches(width)
+        add_header_row(tbl, rows[0], size=17)
+        for row, height in zip(tbl.rows, [0.5, 1.15, 0.95, 0.95]):
+            row.height = Inches(height)
+        for r, row in enumerate(rows[1:], start=1):
+            for c, text in enumerate(row):
+                set_cell(tbl.cell(r, c), text, size=18, bold=(c == 0),
+                         fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
+        style_table(tbl, margin_left=0.1, margin_right=0.1, margin_top=0.03, margin_bottom=0.03)
+        add_plain_line(s, "The rule types belong to AEGIS. The examples come from nopCommerce, the one system we tested.", font_size=15)
 
     def slide_output_generation():
         s = add_content_slide("Backup: Output Generation")

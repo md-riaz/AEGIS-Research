@@ -347,3 +347,8 @@ Presentation decisions made earlier:
 - Slide 20 uses the plain bullet layout of the Limitations and Future Work slides.
 - Slides 27-31 keep the earlier versions of slides that the main flow now shows more simply: architecture figure, intent extraction boundary, how the intent becomes SQL, business rules in detail and the full conclusion.
 - Corrected in the backup copy of Intent Extraction Boundary: removed `output_shape`, which is not an intent field, used real dimension ids, and replaced the example with recorded question NQ165.
+
+### 2026-12-22 - Final defense deck: slide 15 is about AEGIS, not the shop
+
+- Slide 15 now leads with the three rule types from the thesis (row grain, mandatory predicate, time rule) and what AEGIS does with each. nopCommerce appears only in the example column.
+- The slide says that nopCommerce is the one system tested. The longer nopCommerce wording stays in backup slide 30.
