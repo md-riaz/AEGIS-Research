@@ -352,3 +352,9 @@ Presentation decisions made earlier:
 
 - Slide 15 now leads with the three rule types from the thesis (row grain, mandatory predicate, time rule) and what AEGIS does with each. nopCommerce appears only in the example column.
 - The slide says that nopCommerce is the one system tested. The longer nopCommerce wording stays in backup slide 30.
+
+### 2026-12-22 - Final defense deck: slides 7, 8 and 16 present nopCommerce as the test system
+
+- Slide 7: the last two objectives follow thesis Table 1.1 (coverage and boundary decisions; query meaning and returned values). "Support real e-commerce reports" is gone.
+- Slide 8: the first step starts from the problems with model-written SQL, and nopCommerce appears as the test system in the build step.
+- Slide 16: retitled "Prototype Used to Test AEGIS". Table text on slides 7 and 8 is larger.

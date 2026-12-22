@@ -36,7 +36,7 @@ SPEAKER_NOTES = {
 "The Idea in One Picture": """একটি রেস্তোরাঁর উদাহরণ দিয়ে ধারণাটি বোঝানো যায়। ওয়েটার খাবার ও পরিমাণ লিখে অর্ডার নেন, কিন্তু রান্না করেন না। এখানে মডেল ওয়েটারের মতো প্রশ্ন থেকে উদ্দেশ্য বোঝে, Intent Object অর্ডার ফর্মের মতো সেই তথ্য ধরে রাখে, আর compiler অনুমোদিত সংজ্ঞা দিয়ে query তৈরি করে। মডেল নিজে query লেখে না।""",
 "Literature Review": """এই ক্ষেত্রের কাজগুলোর উদ্দেশ্য এক নয়। NaLIR প্রশ্ন বোঝার ওপর কাজ করে, nl4dv natural-language visualization specification তৈরি করে, আর RAT-SQL schema relation-aware encoding দিয়ে table ও column linking উন্নত করে। PICARD মডেলের তৈরি SQL সীমিত করে, G-SQL নিয়ম ও template ব্যবহার করে, এবং TriSQL SQL তৈরি ও পরিমার্জন করে। AEGIS-এ LLM উদ্দেশ্য বের করে, তারপর অনুমোদিত semantic layer ও deterministic compiler SQL তৈরি করে।""",
 "Research Gap": """অনেক পদ্ধতি SQL তৈরির নির্ভুলতা বাড়ানোর দিকে মনোযোগ দেয়। তবে syntax সঠিক হলেই query নিরাপদ বা অর্থের দিক থেকে সঠিক হয় না। এই কাজে প্রাকৃতিক ভাষা বোঝার দায়িত্ব মডেলের কাছে রেখে SQL তৈরি করা হয়েছে স্পষ্ট semantic layer ও deterministic compiler দিয়ে।""",
-"Objectives and Contributions": """এই গবেষণার উদ্দেশ্য হলো ভাষা বোঝা ও query তৈরি আলাদা করে ঝুঁকি কমানো। বিশ্লেষণের সংজ্ঞাগুলো ফাইলে রাখায় সেগুলো যাচাই করা যায়। nopCommerce-এ একটি prototype তৈরি করে প্রশ্ন এবং প্ল্যাটফর্মের নিজস্ব reference রিপোর্টের বিপরীতে সেটি মূল্যায়ন করা হয়েছে।""",
+"Objectives and Contributions": """গবেষণার মূল উদ্দেশ্য ভাষা বোঝা আর query তৈরিকে আলাদা করা। মডেল কোথায় থামবে আর application code কোথা থেকে শুরু করবে, সেটি ঠিক করাই প্রথম কাজ। সংজ্ঞাগুলো semantic layer-এ লেখা থাকায় যাচাই করা যায়। এরপর দুটি জিনিস মেপেছি: কতগুলো প্রশ্নের উত্তর দেয় ও কোনগুলোতে থামে, আর query-র অর্থ ও ফল ঠিক কি না। nopCommerce এখানে পরীক্ষার জায়গা, গবেষণার বিষয় নয়। Thesis-এ আরেকটি উদ্দেশ্য আছে: মডেল আর application-এর ধাপগুলোতে কত সময় লাগে।""",
 "Research Methodology": """গবেষণায় Design Science Research পদ্ধতি অনুসরণ করেছি। সমস্যা চিহ্নিত করার পর artifact তৈরি, প্রদর্শন ও মূল্যায়ন করেছি এবং মূল্যায়নের ফল আবার ডিজাইনে ফিরিয়ে নিয়েছি। যেমন, row-by-row তুলনায় order-level যোগফল line item-এর join-এ বেড়ে যাওয়ার সমস্যা ধরা পড়ে, যা পরে compiler-এ সংশোধন করা হয়।""",
 "Backup: The Semantic Layer": """Semantic layer-এ metric, dimension, join policy এবং output contract-এর অনুমোদিত সংজ্ঞা থাকে। যেমন, revenue কীভাবে গণনা হবে তা মডেল নয়, এই সংজ্ঞাই নির্ধারণ করে। কোনো প্রশ্নের জন্য প্রয়োজনীয় ধারণা সেখানে মডেল করা না থাকলে সেটিকে অনুমান করে উত্তর দেওয়ার বদলে সিস্টেম প্রত্যাখ্যান বা clarification চাইতে পারে।""",
 "The Intent Object, and What It Selects": """Intent Object-এ SQL-এর কোনো field নেই। এতে প্রশ্নের উদ্দেশ্য ও নির্বাচিত ধারণাগুলো প্রকাশ করা হয়, আর confidence অনুপস্থিত থাকলে তার ডিফল্ট LOW। intent_class অনুযায়ী এগারোটি নির্দিষ্ট compiler path-এর একটি বেছে নেওয়া হয়। Semantic layer-এ অচেনা identifier SQL তৈরির আগেই প্রত্যাখ্যাত হয়।""",
@@ -44,7 +44,7 @@ SPEAKER_NOTES = {
 "Template-Based SQL Compilation": """Compiler আগে থেকে নির্ধারিত query template ব্যবহার করে। Semantic layer-এর অনুমোদিত expression দিয়ে template পূরণ হয় এবং ফল হিসেবে read-only SELECT তৈরি হয়। ব্যবহারকারীর দেওয়া মান query-র কাঠামোয় জুড়ে না দিয়ে parameter হিসেবে ব্যবহার করা হয়।""",
 "Walkthrough: A Question That Needs Four Joins": """এই উদাহরণে প্রশ্নের উত্তর দিতে চারটি join দরকার। মডেল প্রয়োজনীয় ধারণাগুলো নির্বাচন করে, কিন্তু join path দেয় না। ঘোষিত join graph থেকে BFS সেই পথ খুঁজে বের করে। Stock কম দশের প্রশ্নে সংখ্যাটি bound parameter হিসেবে ব্যবহৃত হয়। আর Google Ads থেকে revenue জানতে চাইলে traffic_source মডেল করা না থাকায় সিস্টেম কাছাকাছি কোনো মান ধরে নেয় না।""",
 "Backup: Output Generation": """ফলাফলের আকৃতি অনুযায়ী আউটপুটের ধরন নির্ধারিত হয়। একটি সংখ্যা KPI হিসেবে, সারিগুলো টেবিল হিসেবে এবং সময়ভিত্তিক ফল চার্টে দেখানো যায়। Prototype উত্তরটির পাশাপাশি তা কোন পথে তৈরি হয়েছে, সেটিও দেখায়।""",
-"Prototype Implementation": """Prototype-এ FastAPI, MySQL, একটি OpenAI-compatible API এবং semantic-layer ফাইল ব্যবহার করেছি। Seed data-তে ২,৫০০টি order, ৬,৩২০টি order item, ১,২০০ জন customer এবং ১৭টি product আছে। ছোট product catalogue মূল্যায়নের একটি সীমা, বিশেষ করে bestseller ধরনের প্রতিবেদনের ক্ষেত্রে।""",
+"Prototype Used to Test AEGIS": """এই prototype AEGIS-এর নকশা পরীক্ষা করার জন্য বানানো; এটি নিজে গবেষণার অবদান নয়। এতে FastAPI, MySQL, একটি OpenAI-compatible API এবং semantic-layer ফাইল ব্যবহার করেছি। Seed data-তে ২,৫০০টি order, ৬,৩২০টি order item, ১,২০০ জন customer এবং ১৭টি product আছে। ছোট product catalogue মূল্যায়নের একটি সীমা, বিশেষ করে bestseller ধরনের প্রতিবেদনের ক্ষেত্রে।""",
 "Evaluation Track 1: 500 Natural-Language Questions": """এটি live end-to-end run: ৫০০টি প্রশ্নই live মডেল দিয়ে চালানো। ৫০০টিতেই মডেল ব্যবহারযোগ্য ফর্ম দিয়েছে। উত্তর দেওয়ার কথা এমন ৪২৫টির মধ্যে ৪২১টির SQL তৈরি হয়েছে এবং ৪২১টিই চলেছে। বাকি চারটির দুটিতে refund-এর অর্থ অস্পষ্ট ছিল, আর দুটি low stock প্রশ্নে মডেল ভুল ঘর পূরণ করেছিল। ৪২৫টির মধ্যে ৩৮৬টিতে intent হুবহু প্রত্যাশিত উত্তরের সমান। হুবহু না মিললেও SQL-এর অর্থ ঠিক থাকতে পারে, সাতটি ক্ষেত্রে তাই হয়েছে।
 প্রধান মাপ Gold SQL semantic alignment: ৪২১টি SQL-এর অর্থ আলাদা করে লেখা reference SQL-এর সঙ্গে মেলানো। ৩৯১টি মিলেছে, ৩০টি মেলেনি। বেশির ভাগ অমিল row limit-এ: AEGIS দিয়েছে ১০০, reference-এ ছিল ১০। এই পর্যালোচনা আমি নিজে করেছি; এটি SQL-এর অর্থের তুলনা, ফেরত আসা মানের নয়। সীমার বাইরের ৭৫টির একটিরও উত্তর দেয়নি।""",
 "Where the Time Goes": """সময়ের বড় অংশ মডেলের মাধ্যমে intent পাওয়ার পেছনে ব্যয় হয়, আর অন্যান্য ধাপে অপেক্ষাকৃত কম সময় লাগে। মডেলের response time নির্দিষ্ট gateway ও provider-এর ওপর নির্ভর করে, তাই অন্য deployment-এ তা ভিন্ন হতে পারে। সংরক্ষিত widget refresh করতে মডেলকে আবার ডাকতে হয় না।""",
@@ -1212,19 +1212,19 @@ def create_presentation():
 
     def slide_objectives():
         s = add_content_slide("Objectives and Contributions")
-        tbl = s.shapes.add_table(5, 2, Inches(0.9), Inches(1.45), Inches(11.55), Inches(5.0)).table
-        tbl.columns[0].width = Inches(3.3)
-        tbl.columns[1].width = Inches(8.25)
-        add_header_row(tbl, ["Objective", "Contribution"], size=13)
+        tbl = s.shapes.add_table(5, 2, Inches(0.9), Inches(1.8), Inches(11.55), Inches(4.6)).table
+        tbl.columns[0].width = Inches(4.0)
+        tbl.columns[1].width = Inches(7.55)
+        add_header_row(tbl, ["Objective", "Contribution"], size=17)
         rows = [
             ["Reduce execution risk", "Separate natural-language understanding from SQL creation."],
             ["Make analytics auditable", "Define metrics, dimensions, filters, join paths, and output shapes in a semantic layer."],
-            ["Support real e-commerce reports", "Implement AEGIS over a seeded nopCommerce [7] MySQL database."],
-            ["Evaluate against an independent reference", "Measure coverage on 500 fixed natural-language questions, and compare returned values with 20 reference reports."],
+            ["Assess answer coverage and boundary decisions", "Run 500 fixed questions through the live model: 425 to answer, and 75 to decline or clarify."],
+            ["Check query meaning and returned values", "Compare generated queries with Gold SQL, and results with 20 reference reports, on a nopCommerce [7] test database."],
         ]
         for r, row in enumerate(rows, start=1):
             for c, text in enumerate(row):
-                set_cell(tbl.cell(r, c), text, size=13, bold=(c == 0), fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
+                set_cell(tbl.cell(r, c), text, size=17, bold=(c == 0), fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
         style_table(tbl)
 
     def slide_methodology():
@@ -1232,21 +1232,21 @@ def create_presentation():
         # designed, built, assessed against fixed evidence, then refined.
         s = add_content_slide(
             "Research Methodology",
-            notes="""এই গবেষণায় Design-Science Research অনুসরণ করা হয়েছে। প্রথমে nopCommerce reporting context ও direct model-authored SQL-এর ঝুঁকি বিশ্লেষণ করেছি। এরপর AEGIS artifact design ও prototype implementation করেছি। শেষে fixed evaluation evidence দিয়ে পরীক্ষা করে পাওয়া defect—যেমন grain, mandatory filter, customer grouping, ও time-anchor—refine করেছি।""")
+            notes="""এই গবেষণায় Design-Science Research অনুসরণ করা হয়েছে। প্রথমে দেখেছি, মডেল সরাসরি SQL লিখলে কী সমস্যা হয়। এরপর AEGIS-এর নকশা করেছি। নকশাটি পরীক্ষার জন্য একটি system-এ, nopCommerce-এ, prototype বানিয়েছি। শেষে fixed evaluation evidence দিয়ে পরীক্ষা করে পাওয়া defect—যেমন grain, mandatory filter, customer grouping, ও time-anchor—refine করেছি।""")
         methodology_steps = [
-            ("1. Analyze problem", "nopCommerce reporting needs, schema, and model-authored SQL risks."),
+            ("1. Analyze problem", "SQL written by a model can break reporting rules, count the wrong records, or be hard to reuse."),
             ("2. Design AEGIS artifact", "Typed intent, semantic layer, deterministic compiler, and terminal outcomes."),
-            ("3. Build prototype", "Approved metrics, dimensions, joins, filters, and read-only templates."),
-            ("4. Evaluate", "Live 500-question run and 20 nopCommerce report comparisons."),
+            ("3. Build prototype", "The design implemented for one test system, nopCommerce with MySQL."),
+            ("4. Evaluate", "500 live questions, a Gold SQL review, and 20 reference reports."),
             ("5. Refine", "Use findings to correct grain, filters, identity grouping, and time anchors."),
         ]
         tbl = s.shapes.add_table(6, 2, Inches(0.78), Inches(1.52), Inches(7.05), Inches(4.72)).table
         tbl.columns[0].width = Inches(2.30)
         tbl.columns[1].width = Inches(4.75)
-        add_header_row(tbl, ["Design-Science step", "How it was applied in this research"], size=12.5)
+        add_header_row(tbl, ["Design-Science step", "How it was applied in this research"], size=15)
         for r, row in enumerate(methodology_steps, start=1):
             for c, value in enumerate(row):
-                set_cell(tbl.cell(r, c), value, size=13, bold=(c == 0),
+                set_cell(tbl.cell(r, c), value, size=15, bold=(c == 0),
                          fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
         style_table(tbl, margin_left=0.07, margin_right=0.07, margin_top=0.03, margin_bottom=0.03)
 
@@ -1487,7 +1487,7 @@ def create_presentation():
         add_bullet_text(s, "Output is based on result shape, not model narration:\n- KPI: one numeric value with label.\n- Table: row/column data with responsive scrolling in the prototype.\n- Matrix: period columns such as today, week, month, year, and all time.\n- Chart-ready output: categories and values are produced from query results.\n\nThis lets the prototype show both the answer and the evidence path used to produce it.", Inches(6.8), Inches(1.78), Inches(5.45), Inches(4.45), font_size=14.2)
 
     def slide_prototype():
-        s = add_content_slide("Prototype Implementation")
+        s = add_content_slide("Prototype Used to Test AEGIS")
         add_bullet_text(s, "Prototype stack:\n- FastAPI backend for NL analytics requests.\n- MySQL seeded with nopCommerce-style [7] commerce data.\n- OpenAI-compatible LLM API for intent extraction.\n- Semantic-layer files define metrics, dimensions, filters, and output shapes.\n- Frontend shows answer output plus AEGIS stage evidence.", Inches(0.95), Inches(1.55), Inches(5.65), Inches(3.35), font_size=14.5)
         add_bar_chart(
             s, "Seeded Data Used in Evaluation",
@@ -1495,7 +1495,7 @@ def create_presentation():
             [6320, 2500, 1200, 17],
             Inches(6.95), Inches(1.55), Inches(5.35), Inches(3.35),
             axis_max=7000, orientation="horizontal")
-        add_bullet_text(s, "Reproducibility:\n- Docker build includes app, database seed scripts, and smoke checks.\n- Implemented and evaluated on nopCommerce with MySQL.", Inches(0.95), Inches(5.18), Inches(11.2), Inches(1.35), font_size=14.5)
+        add_bullet_text(s, "Reproducibility:\n- Docker build includes app, database seed scripts, and smoke checks.\n- Tested on one system: a nopCommerce-compatible MySQL database.", Inches(0.95), Inches(5.18), Inches(11.2), Inches(1.35), font_size=14.5)
 
         # The live demo is shown directly in the browser, without a presentation slide.
 
