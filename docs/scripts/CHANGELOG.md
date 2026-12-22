@@ -340,3 +340,10 @@ Presentation decisions made earlier:
 - Slide 15 has one rule and one reason in each box, with body text in one weight. The rule on grouping by customer ID moved to the speaker notes.
 - Slide 17 shows three main measures at 18 pt instead of six at 10.4 pt. The other three (parser output, SQL execution, exact intent match) are named in one line under the table and explained in the notes.
 - Slide 20 has three points in place of two paragraphs. The three results stay separate, as thesis section 6.1 asks.
+
+### 2026-12-22 - Final defense deck: full evaluation table, plain conclusion, more backups
+
+- Slide 17 shows all six measures again, with the name "Gold SQL semantic alignment" and what the review compares. Shorter wording lets the table run at 17 pt.
+- Slide 20 uses the plain bullet layout of the Limitations and Future Work slides.
+- Slides 27-31 keep the earlier versions of slides that the main flow now shows more simply: architecture figure, intent extraction boundary, how the intent becomes SQL, business rules in detail and the full conclusion.
+- Corrected in the backup copy of Intent Extraction Boundary: removed `output_shape`, which is not an intent field, used real dimension ids, and replaced the example with recorded question NQ165.
