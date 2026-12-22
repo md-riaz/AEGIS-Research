@@ -334,3 +334,9 @@ Presentation decisions made earlier:
 - Corrected the Problem Statement to thesis section 1.3 and the list of reports that did not match, which is now read from `report_differential_results.json`.
 - Moved the semantic-layer and output-generation slides to the backup section after the Thank You slide, with one new backup slide on filter values.
 - Defense date in the footer: 29 December 2026.
+
+### 2026-12-22 - Final defense deck: shorter slides 15, 17 and 20
+
+- Slide 15 has one rule and one reason in each box, with body text in one weight. The rule on grouping by customer ID moved to the speaker notes.
+- Slide 17 shows three main measures at 18 pt instead of six at 10.4 pt. The other three (parser output, SQL execution, exact intent match) are named in one line under the table and explained in the notes.
+- Slide 20 has three points in place of two paragraphs. The three results stay separate, as thesis section 6.1 asks.

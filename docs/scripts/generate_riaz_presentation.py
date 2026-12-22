@@ -45,14 +45,15 @@ SPEAKER_NOTES = {
 "Walkthrough: A Question That Needs Four Joins": """এই উদাহরণে প্রশ্নের উত্তর দিতে চারটি join দরকার। মডেল প্রয়োজনীয় ধারণাগুলো নির্বাচন করে, কিন্তু join path দেয় না। ঘোষিত join graph থেকে BFS সেই পথ খুঁজে বের করে। Stock কম দশের প্রশ্নে সংখ্যাটি bound parameter হিসেবে ব্যবহৃত হয়। আর Google Ads থেকে revenue জানতে চাইলে traffic_source মডেল করা না থাকায় সিস্টেম কাছাকাছি কোনো মান ধরে নেয় না।""",
 "Backup: Output Generation": """ফলাফলের আকৃতি অনুযায়ী আউটপুটের ধরন নির্ধারিত হয়। একটি সংখ্যা KPI হিসেবে, সারিগুলো টেবিল হিসেবে এবং সময়ভিত্তিক ফল চার্টে দেখানো যায়। Prototype উত্তরটির পাশাপাশি তা কোন পথে তৈরি হয়েছে, সেটিও দেখায়।""",
 "Prototype Implementation": """Prototype-এ FastAPI, MySQL, একটি OpenAI-compatible API এবং semantic-layer ফাইল ব্যবহার করেছি। Seed data-তে ২,৫০০টি order, ৬,৩২০টি order item, ১,২০০ জন customer এবং ১৭টি product আছে। ছোট product catalogue মূল্যায়নের একটি সীমা, বিশেষ করে bestseller ধরনের প্রতিবেদনের ক্ষেত্রে।""",
-"Evaluation Track 1: 500 Natural-Language Questions": """এটি live end-to-end run: প্রশ্ন থেকে model intent বের করে, তারপর AEGIS SQL তৈরি করে। ৪২৫টি supported question-এর মধ্যে ৪২১টি SQL generation পর্যন্ত পৌঁছায় এবং প্রতিটি generated SQL execute হয়। সেই ৪২১টি generated SQL-এর gold reference SQL-এর সঙ্গে semantic alignment পরীক্ষা করা হয়েছে: metric, grain, join, filter, time window, grouping, projection, ordering এবং limit। এটি natural language থেকে SQL generation-এর প্রধান evaluation evidence।""",
+"Evaluation Track 1: 500 Natural-Language Questions": """৫০০টি প্রশ্নই live মডেল দিয়ে চালানো। Table-এ মূল তিনটি মাপ আছে। উত্তর দেওয়ার কথা এমন ৪২৫টির মধ্যে ৪২১টির SQL তৈরি হয়েছে এবং ৪২১টিই চলেছে। বাকি চারটির দুটিতে refund-এর অর্থ অস্পষ্ট ছিল, আর দুটি low stock প্রশ্নে মডেল ভুল ঘর পূরণ করেছিল। এরপর ৪২১টি SQL-এর অর্থ আলাদা করে লেখা reference SQL-এর সঙ্গে মিলিয়েছি: measure, grain, join, filter, সময়, grouping, column, ক্রম আর row limit। ৩৯১টি মিলেছে, ৩০টি মেলেনি। বেশির ভাগ অমিল row limit-এ: AEGIS দিয়েছে ১০০, reference-এ ছিল ১০। এই পর্যালোচনা আমি নিজে করেছি। সীমার বাইরের ৭৫টির একটিরও উত্তর দেয়নি।
+Table-এর বাইরের তিনটি মাপ: ৫০০টিতেই মডেল ব্যবহারযোগ্য ফর্ম দিয়েছে; ৪২১টি SQL-এর সবগুলো চলেছে; আর ৪২৫টির মধ্যে ৩৮৬টিতে (৯০.৮%) ফর্ম হুবহু প্রত্যাশিত উত্তরের সমান। ফর্ম হুবহু না মিললেও SQL-এর অর্থ ঠিক থাকতে পারে, সাতটি ক্ষেত্রে তাই হয়েছে।""",
 "Where the Time Goes": """সময়ের বড় অংশ মডেলের মাধ্যমে intent পাওয়ার পেছনে ব্যয় হয়, আর অন্যান্য ধাপে অপেক্ষাকৃত কম সময় লাগে। মডেলের response time নির্দিষ্ট gateway ও provider-এর ওপর নির্ভর করে, তাই অন্য deployment-এ তা ভিন্ন হতে পারে। সংরক্ষিত widget refresh করতে মডেলকে আবার ডাকতে হয় না।""",
 
 "Evaluation Track 2: 20 Reference Reports": """দ্বিতীয় মূল্যায়নে একই database-এ ২০টি report-এর ফল reference query-র সঙ্গে মেলানো হয়েছে। ১৯টির SQL তৈরি হয়েছে, ১৫টির ফল পুরো মিলেছে। বাকি পাঁচটির মধ্যে দুটিতে সারির সংখ্যা আলাদা, দুটিতে customer-এর নামের বদলে reference-এ email ছিল, আর low stock report-এর SQL তৈরি হয়নি। Reference-গুলো যেখানে সম্ভব nopCommerce 5.00.0-এর নিয়ম থেকে নেওয়া; কয়েকটির সংজ্ঞা এই গবেষণার জন্য ঠিক করা। আমাদের উদাহরণের category report মিলে যাওয়া ১৫টির একটি।""",
 "Beneficiaries and Expected Impact": """ব্যবসায়িক ব্যবহারকারীরা প্রাকৃতিক ভাষায় প্রশ্ন করার সুযোগ পান এবং ডেভেলপারের বারবার নির্দিষ্ট রিপোর্ট তৈরির প্রয়োজন কমতে পারে। DBA অনুমোদিত metric, dimension ও join-এর সংজ্ঞা পর্যালোচনা করতে পারেন। গবেষণার দিক থেকে কাজটি ভাষা বোঝা ও query তৈরির কর্তৃত্ব আলাদা করার একটি পদ্ধতি দেখায়।""",
 "Scope of the Evaluation": """এই prototype nopCommerce ও MySQL-এ মূল্যায়ন করা হয়েছে। Semantic layer সীমিত এবং প্রতিটি deployment-এর জন্য নির্ধারিত। Spider ও BIRD-এর মতো benchmark অপরিচিত schema-তে generalisation মাপে, যা এই deployment-specific মূল্যায়নের লক্ষ্য নয়। Gateway প্রতিটি request-এ model alias resolve করে এবং ফলাফলের প্রতিটি সারিতে কোন মডেল সাড়া দিয়েছে তা সংরক্ষিত থাকে। গবেষণার পরিধি single-request analytics।""",
 "Limitations I Would Raise First": """Live end-to-end run-এ generated ৪২১টি SQL gold reference SQL-এর সঙ্গে static semantic alignment audit করা হয়েছে; এটি result-set verification বা external annotation নয়। ছোট catalogue-এ ১৭টি product থাকায় bestseller-এর মতো রিপোর্টের মূল্যায়ন সীমিত। কিছু supported প্রশ্ন intent-এর অস্পষ্টতা বা ভুল slot নির্বাচনের কারণে SQL তৈরি করতে পারেনি। অন্য SQL dialect সমর্থন করতে compiler বাড়াতে হবে। ২০-report differential evidence একটি পৃথক, database-result fidelity track।""",
-"Conclusion": """AEGIS ভাষা বোঝার কাজে LLM ব্যবহার করে, কিন্তু SQL লেখার দায়িত্ব মডেলকে দেয় না। Semantic layer বিশ্লেষণের সংজ্ঞাগুলো স্পষ্ট ও যাচাইযোগ্য রাখে, আর compiler অনুমোদিত সংজ্ঞা থেকে read-only SQL তৈরি করে। nopCommerce prototype, পাঁচশো প্রশ্নের পরীক্ষা এবং প্ল্যাটফর্মের নিজস্ব রিপোর্টের সঙ্গে তুলনা এই পদ্ধতি বাস্তবায়ন ও মূল্যায়নের পথ দেখায়।""",
+"Conclusion": """তিনটি কথা বলে শেষ করব। এক, মডেল শুধু প্রশ্ন বোঝে; SQL লেখার দায়িত্ব তার নয়। দুই, query-তে কী থাকতে পারে তা ঠিক করে আমাদের অনুমোদিত সংজ্ঞা: metric, dimension, join, filter আর সময়ের নিয়ম। প্রশ্ন অস্পষ্ট বা সীমার বাইরে হলে সিস্টেম জিজ্ঞেস করে বা না বলে। তিন, query চলা আর query-র অর্থ ঠিক হওয়া এক কথা নয়, তাই দুটো আলাদা করে মেপেছি। তিনটি সংখ্যা তিনটি আলাদা প্রশ্নের উত্তর; এগুলো মিলিয়ে একটি accuracy বলা ঠিক হবে না। AEGIS যেকোনো প্রশ্নের জন্য text-to-SQL নয়; এটি অনুমোদিত সংজ্ঞার ভেতরে নিয়ন্ত্রিত reporting। পরীক্ষা হয়েছে একটি nopCommerce-ধরনের MySQL database-এ।""",
 "Future Work": """পরবর্তী কাজের একটি লক্ষ্য হলো semantic layer বদলে অন্য একটি ই-কমার্স সিস্টেমে পদ্ধতিটি পরীক্ষা করা। আরও reference রিপোর্ট যোগ করা, PostgreSQL ও SQL Server-এর জন্য compiler বাড়ানো, অস্পষ্ট প্রশ্নে clarification উন্নত করা এবং deterministic SQL generation বজায় রেখে chart recommendation সমৃদ্ধ করাও সম্ভাব্য কাজ।""",
 "References": """এই উপস্থাপনায় ব্যবহৃত গবেষণা ও প্রযুক্তিগত উৎসগুলো এখানে দেওয়া হয়েছে।""",
 "Thank You & Discussion": """মনোযোগ দিয়ে শোনার জন্য ধন্যবাদ। এখন আপনাদের প্রশ্ন ও আলোচনার জন্য প্রস্তুত আছি।""",
@@ -1441,54 +1442,32 @@ def create_presentation():
         add_bullet_text(s, "Implemented per target system:\n- Business vocabulary: approved metrics, dimensions, filters, and time periods.\n- Metric definitions: SQL expressions such as order count, revenue, average order value, and customer count.\n- Dimension definitions: status, customer, product, manufacturer, category, date, and geography.\n- Join policy: allowed tables and join paths from the nopCommerce [7] schema.\n- Output contracts: table, matrix, KPI, and chart-ready shapes.", Inches(6.75), Inches(1.78), Inches(5.5), Inches(4.55), font_size=14.5)
 
     def slide_business_rules():
-        # 12 — unlike Slide 11, this slide deliberately contains neither an intent
-        # object nor SQL. It shows the business rules the deterministic compiler
-        # preserves once a request has already been grounded.
+        # One rule and one reason in each box, all body text in the same weight.
         s = add_content_slide(
             "Business Rules the Compiler Enforces",
-            notes="""এই slide-এ আর Intent Object বা SQL দেখাচ্ছি না। প্রশ্ন বোঝার পরে compiler কীভাবে business meaning ঠিক রাখে, সেটিই মূল কথা। প্রথম rule হলো metric যে level-এর data মাপে—order, item, customer, বা product—breakdown-টিও সেই level-এর metric দিয়ে করতে হবে; না হলে একটি total অনেক row-তে repeat হতে পারে। অন্য দুইটি উদাহরণে deleted record বাদ দেওয়া এবং সঠিক date ও customer identity ব্যবহার করা দেখানো হয়েছে। এগুলো model-এর অনুমান নয়; semantic layer-এ আগেই লেখা rule।""")
-        add_bullet_text(
-            s,
-            "The compiler does not merely connect tables. It enforces approved business rules before any query is executed.",
-            Inches(0.86), Inches(1.40), Inches(11.45), Inches(0.52), font_size=13.5, min_font_size=13)
-
-        card_lefts = [0.72, 4.46, 8.20]
-        card_width = Inches(3.38)
-        card_top = Inches(2.02)
-        card_height = Inches(3.62)
-        card_specs = [
-            (
-                "1. Match the metric to the analysis level", light_blue,
-                "Every measure has a level: order, item, customer, or product.\n\n"
-                "The compiler uses a measure at the same level as the requested breakdown.\n\n"
-                "This prevents one total from being repeated across several rows."
-            ),
-            (
-                "2. Apply mandatory conditions", soft_green,
-                "When the resolved path uses Order, Product, or Customer, their deleted rows are excluded automatically.\n\n"
-                "Rule: platform predicates are attached by table, not remembered from the question.\n\n"
-                "Why: the LLM cannot omit a required business condition."
-            ),
-            (
-                "3. Use approved time and identity", light_blue,
-                "“Customers registered this month” uses the customer registration date—not an order date.\n\n"
-                "Customer names may be shown; grouping uses customer ID.\n\n"
-                "Why: correct period and no merging of different people with the same name."
-            ),
+            notes="""SQL ঠিকমতো চললেও হিসাব ভুল হতে পারে। তাই তিনটি নিয়ম আগেই লেখা আছে। প্রথমটি গোনার স্তর: এক order-এ কয়েকটি item থাকলে order total প্রতিটি item-এর সঙ্গে একবার করে যোগ হয়ে যেত, তাই product report-এ item-এর দাম যোগ করা হয়। দ্বিতীয়টি deleted record: Order, Product বা Customer table ব্যবহার হলেই এই শর্ত নিজে থেকে যোগ হয়, মডেলের মনে রাখার দরকার নেই। তৃতীয়টি তারিখ: "customers registered this month" মানে নিবন্ধনের তারিখ, order-এর তারিখ নয়। কেউ জিজ্ঞেস করলে আরেকটি নিয়ম বলা যায়: একই নামের দুজন customer যেন এক না হয়ে যান, তাই group করা হয় customer ID ধরে।""")
+        add_rich_text(s, ["The compiler applies these approved rules when it builds a query."],
+                      0.72, 1.78, 11.88, 0.42, font_size=18)
+        cards = [
+            ("1. Count at the right level", light_blue,
+             "A product report adds item amounts, not order totals.",
+             "One order can hold many items. Repeating its total for each item would count the same money again."),
+            ("2. Leave out deleted records", soft_green,
+             "Deleted orders, products and customers are not counted.",
+             "The condition belongs to the table, so it is added even if the question does not mention it."),
+            ("3. Use the right date", light_blue,
+             "“Customers registered this month” uses the registration date.",
+             "The order date would answer a different question."),
         ]
-        for x, (heading, fill, body) in zip(card_lefts, card_specs):
-            add_flat_box(s, heading, Inches(x), card_top, card_width, Inches(0.62), fill, primary_color, font_size=12.4)
-            panel = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(2.72), card_width, card_height)
-            panel.fill.solid()
-            panel.fill.fore_color.rgb = RGBColor(0xFA, 0xFC, 0xFE)
-            panel.line.color.rgb = primary_color
-            panel.line.width = Pt(1)
-            add_bullet_text(s, body, Inches(x + 0.18), Inches(2.94), Inches(3.02), Inches(3.18),
-                            font_size=14.0, min_font_size=13, line_spacing=1.02)
-        add_plain_line(
-            s,
-            "Metrics, joins, filters, time anchors, grouping, and limits are declared once—then enforced consistently for every question.",
-            top_inches=6.27, font_size=12.6)
+        for i, (heading, fill, rule, reason) in enumerate(cards):
+            x = 0.72 + i * 4.04
+            add_rich_box(s, [[(heading, True, primary_color)]], x, 2.4, 3.8, 0.62, fill, font_size=18)
+            body = add_rich_box(s, [rule, reason], x, 3.14, 3.8, 2.86, white,
+                                font_size=20, align=PP_ALIGN.LEFT, space_after=10)
+            body.text_frame.vertical_anchor = MSO_ANCHOR.TOP
+            body.text_frame.margin_top = Inches(0.14)
+            body.text_frame.margin_left = body.text_frame.margin_right = Inches(0.16)
+        add_plain_line(s, "We write each rule once. The user does not have to mention it in the question.", font_size=15)
 
     def slide_output_generation():
         s = add_content_slide("Backup: Output Generation")
@@ -1515,35 +1494,42 @@ def create_presentation():
         # narrative because the Step 1 to Step 4 slides already establish this mechanism.
 
     def slide_evaluation_questions():
+        # Three of the six recorded measures, large enough to read from the back
+        # of the room. The line under the table names the other three, so the
+        # table cannot be taken for the full set.
+        metrics = live["metrics"]
+        answered, declined = metrics["supported_answer_rate"], metrics["boundary_rejection_accuracy"]
+        aligned = gold_alignment["metrics"]["gold_sql_semantic_alignment"]
         s = add_content_slide("Evaluation Track 1: 500 Natural-Language Questions")
-        add_bullet_text(
-            s,
-            "425 questions the semantic layer should answer, 75 realistic e-commerce questions it should decline. "
-            "Every prompt in this table ran through the live LLM parser and the AEGIS pipeline.",
-            Inches(0.85), Inches(1.4), Inches(11.5), Inches(0.72), font_size=13.5)
-        tbl = s.shapes.add_table(7, 3, Inches(0.85), Inches(2.1), Inches(11.5), Inches(2.82)).table
-        for i, w in enumerate([4.45, 2.35, 4.75]):
-            tbl.columns[i].width = Inches(w)
-        add_header_row(tbl, ["End-to-end measure", "Result", "What it establishes"], size=10.8)
+        add_rich_text(s, ["AEGIS should answer %d of these questions and should not answer the other %d. All %d ran through the live model."
+                          % (answered["of"], declined["of"], metrics["parser_success"]["of"])],
+                      0.72, 1.78, 11.88, 0.42, font_size=18)
         rows = [
-            ["Parser produced a typed intent", _metric(live, "parser_success"), "The live model returned parseable structured output."],
-            ["Supported questions answered", _metric(live, "supported_answer_rate"), "421 supported prompts reached ANSWER; four stopped before SQL generation."],
-            ["Generated SQL executed", "421/421 (100.0%)", "Every SQL statement actually generated by an ANSWER outcome executed against MySQL."],
-            ["Intent matched the expected answer", _metric(live, "supported_intent_exact"), "Strict parser-slot agreement against the committed target intent."],
-            ["Gold SQL semantic alignment", _gold_metric(gold_alignment, "gold_sql_semantic_alignment"), "The 421 generated SQL statements were checked against reference SQL semantics."],
-            ["Out-of-scope questions declined", _metric(live, "boundary_rejection_accuracy"), "64 rejected and 11 clarified; none was answered."],
+            ("Supported questions answered", _metric(live, "supported_answer_rate"),
+             "%d stopped before any SQL was built." % (answered["of"] - answered["n"])),
+            ("Generated SQL matched the reference meaning", _gold_metric(gold_alignment, "gold_sql_semantic_alignment"),
+             "%d did not match. Most of them differed in the row limit." % (aligned["of"] - aligned["n"])),
+            ("Out-of-scope questions not answered", _metric(live, "boundary_rejection_accuracy"),
+             "%d were rejected. For %d, AEGIS asked the user to clarify."
+             % (metrics["boundary_rejected"]["n"], metrics["boundary_clarified"]["n"])),
         ]
+        tbl = s.shapes.add_table(len(rows) + 1, 3, Inches(0.72), Inches(2.4), Inches(11.88), Inches(2.95)).table
+        for i, width in enumerate([4.5, 2.68, 4.7]):
+            tbl.columns[i].width = Inches(width)
+        add_header_row(tbl, ["Main measure", "Result", "Detail"], size=17)
+        tbl.rows[0].height = Inches(0.55)
         for r, row in enumerate(rows, start=1):
+            tbl.rows[r].height = Inches(0.8)
             for c, text in enumerate(row):
-                set_cell(tbl.cell(r, c), text, size=10.4, bold=(c == 0 or (r == 5 and c == 1)),
-                         align=PP_ALIGN.LEFT if c != 1 else PP_ALIGN.CENTER,
+                set_cell(tbl.cell(r, c), text, size=18, bold=(c == 1),
+                         align=PP_ALIGN.CENTER if c == 1 else PP_ALIGN.LEFT,
                          fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
-        style_table(tbl, margin_left=0.055, margin_right=0.055, margin_top=0.018, margin_bottom=0.018)
-        add_bullet_text(
-            s,
-            "Gold SQL alignment checks the business meaning of the SQL the live pipeline actually generated: metric, grain, joins, filters, time window, grouping, projection, ordering, and limit.",
-            Inches(0.85), Inches(5.05), Inches(11.5), Inches(0.72), font_size=12.2)
-        add_plain_line(s, "Main result: 391 of 421 live generated SQL statements aligned with the target business semantics.")
+        style_table(tbl, margin_left=0.1, margin_right=0.1, margin_top=0.03, margin_bottom=0.03)
+        add_rich_text(s, ["Also measured: usable form returned %s, generated SQL ran 421/421, form exactly as expected %s."
+                          % (_metric(live, "parser_success"), _metric(live, "supported_intent_exact"))],
+                      0.72, 5.52, 11.88, 0.4, font_size=15)
+        add_plain_line(s, "In our review, %d of the %d generated queries had the same meaning as the reference SQL."
+                       % (aligned["n"], aligned["of"]), font_size=15)
 
     def slide_evaluation_reports():
         s = add_content_slide("Evaluation Track 2: 20 Reference Reports")
@@ -1596,27 +1582,25 @@ def create_presentation():
             Inches(1.1), Inches(1.58), Inches(11.1), Inches(4.95), font_size=18, min_font_size=16, line_spacing=1.08)
 
     def slide_conclusion():
-        # Conclusion slide title already states its purpose; the body remains a concise narrative, not Q&A bullets.
+        # Three points to speak from. The full argument is in the speaker notes.
+        answered = live["metrics"]["supported_answer_rate"]
+        aligned = gold_alignment["metrics"]["gold_sql_semantic_alignment"]
         s = add_content_slide("Conclusion")
-        conclusion_box = s.shapes.add_textbox(Inches(1.1), Inches(1.68), Inches(11.0), Inches(4.7))
-        conclusion_tf = conclusion_box.text_frame
-        conclusion_tf.word_wrap = True
-        conclusion_tf.vertical_anchor = MSO_ANCHOR.TOP
-        conclusion_text = (
-            "AEGIS separates language understanding from SQL authority: the LLM returns typed intent, while deterministic components construct and execute read-only SQL. "
-            "Its semantic layer makes approved metrics, dimensions, joins, filters, time rules, and output contracts explicit for each deployment. "
-            "The nopCommerce prototype shows bounded natural-language analytics in practice: unsupported or ambiguous requests can be clarified or rejected instead of being silently mapped to a plausible query.\n\n"
-            "The evaluation provides two evidence tracks. In the live benchmark, 421 of 425 supported prompts reached ANSWER and execution, and 391 of 421 generated SQL statements aligned in the static Gold SQL review. "
-            "In the comparison with 20 reference reports, 15 result sets matched. Together, these results show a controlled architecture for safe, auditable analytics over approved business definitions—not an unrestricted text-to-SQL engine."
-        )
-        for i, paragraph_text in enumerate(conclusion_text.split("\n\n")):
-            p = conclusion_tf.paragraphs[0] if i == 0 else conclusion_tf.add_paragraph()
-            p.text = paragraph_text
-            p.font.name = TEMPLATE_FONT
-            p.font.size = Pt(19)
-            p.font.color.rgb = BODY_COLOR
-            p.line_spacing = 1.15
-            p.space_after = Pt(18)
+        points = [
+            ("The model reads the question. It does not write the SQL.",
+             "It fills a form, and application code builds the query.", light_blue),
+            ("Approved definitions decide what a query can contain.",
+             "If a question is unclear or outside them, AEGIS asks or declines.", soft_green),
+            ("Running a query and getting its meaning right are separate checks.",
+             "%d of %d supported questions ran, %d of those %d queries matched the reference meaning, and %d of %d reports matched their references."
+             % (answered["n"], answered["of"], aligned["n"], aligned["of"], diff["matched"], diff["total"]), light_blue),
+        ]
+        for i, (point, detail, fill) in enumerate(points):
+            y = 1.95 + i * 1.5
+            add_rich_box(s, [[(str(i + 1), True, white)]], 0.72, y, 0.8, 1.25, primary_color, font_size=26)
+            box = add_rich_box(s, [[(point, True, primary_color, 21)], detail], 1.64, y, 10.96, 1.25, fill,
+                               font_size=18, align=PP_ALIGN.LEFT, space_after=3)
+            box.text_frame.margin_left = Inches(0.2)
 
     def slide_future_work():
         s = add_content_slide("Future Work")
