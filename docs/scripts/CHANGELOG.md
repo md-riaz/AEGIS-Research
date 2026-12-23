@@ -325,3 +325,36 @@ Presentation decisions made earlier:
 - Removed the 7th semester line from the thesis first cover page and replaced it with `Batch: 16th`.
 - Removed the `Semester: 7th` line from the mid-defense presentation title slide while keeping the existing `Batch: 16th` line.
 - Rebuilt the thesis DOCX/PDF and the mid-defense PPTX/PDF, then checked exported files for remaining semester wording.
+
+### 2026-12-22 - Final defense deck: one question from text to SQL
+
+- `generate_riaz_presentation.py` now builds each slide in its own `slide_*` function. The `DECK` list sets the order and the slide numbers; speaker notes stay in `SPEAKER_NOTES` under the slide title.
+- Rebuild the deck and its PDF with `python docs/scripts/generate_riaz_presentation.py --pdf` (LibreOffice makes the PDF). Edit the generator, not the PPTX: the next build overwrites the PPTX.
+- Slides 9-14 follow question NQ257 through the seven stages. The build stops if the SQL on a slide differs from the SQL recorded in the live benchmark.
+- Corrected the Problem Statement to thesis section 1.3 and the list of reports that did not match, which is now read from `report_differential_results.json`.
+- Moved the semantic-layer and output-generation slides to the backup section after the Thank You slide, with one new backup slide on filter values.
+- Defense date in the footer: 29 December 2026.
+
+### 2026-12-22 - Final defense deck: shorter slides 15, 17 and 20
+
+- Slide 15 has one rule and one reason in each box, with body text in one weight. The rule on grouping by customer ID moved to the speaker notes.
+- Slide 17 shows three main measures at 18 pt instead of six at 10.4 pt. The other three (parser output, SQL execution, exact intent match) are named in one line under the table and explained in the notes.
+- Slide 20 has three points in place of two paragraphs. The three results stay separate, as thesis section 6.1 asks.
+
+### 2026-12-22 - Final defense deck: full evaluation table, plain conclusion, more backups
+
+- Slide 17 shows all six measures again, with the name "Gold SQL semantic alignment" and what the review compares. Shorter wording lets the table run at 17 pt.
+- Slide 20 uses the plain bullet layout of the Limitations and Future Work slides.
+- Slides 27-31 keep the earlier versions of slides that the main flow now shows more simply: architecture figure, intent extraction boundary, how the intent becomes SQL, business rules in detail and the full conclusion.
+- Corrected in the backup copy of Intent Extraction Boundary: removed `output_shape`, which is not an intent field, used real dimension ids, and replaced the example with recorded question NQ165.
+
+### 2026-12-22 - Final defense deck: slide 15 is about AEGIS, not the shop
+
+- Slide 15 now leads with the three rule types from the thesis (row grain, mandatory predicate, time rule) and what AEGIS does with each. nopCommerce appears only in the example column.
+- The slide says that nopCommerce is the one system tested. The longer nopCommerce wording stays in backup slide 30.
+
+### 2026-12-22 - Final defense deck: slides 7, 8 and 16 present nopCommerce as the test system
+
+- Slide 7: the last two objectives follow thesis Table 1.1 (coverage and boundary decisions; query meaning and returned values). "Support real e-commerce reports" is gone.
+- Slide 8: the first step starts from the problems with model-written SQL, and nopCommerce appears as the test system in the build step.
+- Slide 16: retitled "Prototype Used to Test AEGIS". Table text on slides 7 and 8 is larger.

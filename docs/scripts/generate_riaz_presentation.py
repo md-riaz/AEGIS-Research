@@ -3,12 +3,17 @@ import re
 import copy
 import io
 import json
+import shutil
+import subprocess
+import sys
 from datetime import datetime
 import pptx
 from pptx.util import Inches, Pt
 from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.enum.shapes import MSO_SHAPE, MSO_SHAPE_TYPE
+from pptx.chart.data import CategoryChartData
+from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION
 
 TEMPLATE_FONT = 'Times New Roman'  # matches university template typography throughout
 ACCENT_GREEN = RGBColor(0x70, 0xAD, 0x47)  # theme accent6 - matches template's actual brand palette
@@ -16,6 +21,7 @@ HEADER_COLOR = RGBColor(0, 51, 102)
 BODY_COLOR = RGBColor(51, 51, 51)
 SUBDETAIL_COLOR = RGBColor(95, 95, 95)
 CODE_COLOR = RGBColor(80, 80, 80)
+CODE_FONT = 'Consolas'
 
 
 
@@ -26,33 +32,44 @@ CODE_COLOR = RGBColor(80, 80, 80)
 SPEAKER_NOTES = {
 "Outline": """আজ প্রথমে সমস্যাটি তুলে ধরব। এরপর AEGIS আর্কিটেকচার কীভাবে কাজ করে এবং কীভাবে এর মূল্যায়ন করেছি, তা আলোচনা করব।""",
 "Introduction": """ই-কমার্স সিস্টেমে প্রচুর ডেটা থাকলেও ড্যাশবোর্ড সাধারণত আগে থেকে তৈরি প্রশ্নের উত্তর দেয়। নতুন ধরনের বিশ্লেষণের জন্য প্রায়ই ডেভেলপারের সাহায্য লাগে। LLM এই ব্যবধান কমাতে পারে, কিন্তু তাকে সরাসরি SQL লিখতে দিলে নিরাপত্তা ও সঠিকতার ঝুঁকি তৈরি হয়। AEGIS-এ মডেল প্রশ্নের উদ্দেশ্য বোঝে, SQL লেখে না।""",
-"Problem Statement": """সরাসরি মডেল দিয়ে SQL তৈরিতে তিনটি প্রধান ঝুঁকি আছে। প্রম্পট ম্যানিপুলেশনের মাধ্যমে ডেটা পরিবর্তনকারী নির্দেশনা বেরিয়ে আসতে পারে। মডেল অস্তিত্বহীন টেবিল, কলাম বা join তৈরি করতে পারে। আবার তৈরি করা query অ্যাপ্লিকেশনের access control এবং row-level নিয়ম অতিক্রম করতে পারে। AEGIS মডেলের কাছ থেকে SQL লেখার দায়িত্ব সরিয়ে এই ঝুঁকিগুলো মোকাবিলা করে।""",
+"Problem Statement": """সাধারণ ভাষা থেকে report তৈরিতে তিনটি সমস্যা আছে। প্রথমত, মডেল নিজে SQL লিখলে এমন টেবিল বা সম্পর্ক ব্যবহার করতে পারে যা নেই, কিংবা data বদলানোর নির্দেশ দিতে পারে। দ্বিতীয়ত, query চললেও অর্থ ভুল হতে পারে; যেমন refund মানে টাকার পরিমাণ, না refund হওয়া order-এর সংখ্যা। তৃতীয়ত, report-এর সংজ্ঞা সংরক্ষণ না করলে পরে একই report আবার পাওয়া কঠিন। AEGIS এই তিনটি জায়গায় কাজ করে।""",
 "The Idea in One Picture": """একটি রেস্তোরাঁর উদাহরণ দিয়ে ধারণাটি বোঝানো যায়। ওয়েটার খাবার ও পরিমাণ লিখে অর্ডার নেন, কিন্তু রান্না করেন না। এখানে মডেল ওয়েটারের মতো প্রশ্ন থেকে উদ্দেশ্য বোঝে, Intent Object অর্ডার ফর্মের মতো সেই তথ্য ধরে রাখে, আর compiler অনুমোদিত সংজ্ঞা দিয়ে query তৈরি করে। মডেল নিজে query লেখে না।""",
 "Literature Review": """এই ক্ষেত্রের কাজগুলোর উদ্দেশ্য এক নয়। NaLIR প্রশ্ন বোঝার ওপর কাজ করে, nl4dv natural-language visualization specification তৈরি করে, আর RAT-SQL schema relation-aware encoding দিয়ে table ও column linking উন্নত করে। PICARD মডেলের তৈরি SQL সীমিত করে, G-SQL নিয়ম ও template ব্যবহার করে, এবং TriSQL SQL তৈরি ও পরিমার্জন করে। AEGIS-এ LLM উদ্দেশ্য বের করে, তারপর অনুমোদিত semantic layer ও deterministic compiler SQL তৈরি করে।""",
 "Research Gap": """অনেক পদ্ধতি SQL তৈরির নির্ভুলতা বাড়ানোর দিকে মনোযোগ দেয়। তবে syntax সঠিক হলেই query নিরাপদ বা অর্থের দিক থেকে সঠিক হয় না। এই কাজে প্রাকৃতিক ভাষা বোঝার দায়িত্ব মডেলের কাছে রেখে SQL তৈরি করা হয়েছে স্পষ্ট semantic layer ও deterministic compiler দিয়ে।""",
-"Objectives and Contributions": """এই গবেষণার উদ্দেশ্য হলো ভাষা বোঝা ও query তৈরি আলাদা করে ঝুঁকি কমানো। বিশ্লেষণের সংজ্ঞাগুলো ফাইলে রাখায় সেগুলো যাচাই করা যায়। nopCommerce-এ একটি prototype তৈরি করে প্রশ্ন এবং প্ল্যাটফর্মের নিজস্ব reference রিপোর্টের বিপরীতে সেটি মূল্যায়ন করা হয়েছে।""",
+"Objectives and Contributions": """গবেষণার মূল উদ্দেশ্য ভাষা বোঝা আর query তৈরিকে আলাদা করা। মডেল কোথায় থামবে আর application code কোথা থেকে শুরু করবে, সেটি ঠিক করাই প্রথম কাজ। সংজ্ঞাগুলো semantic layer-এ লেখা থাকায় যাচাই করা যায়। এরপর দুটি জিনিস মেপেছি: কতগুলো প্রশ্নের উত্তর দেয় ও কোনগুলোতে থামে, আর query-র অর্থ ও ফল ঠিক কি না। nopCommerce এখানে পরীক্ষার জায়গা, গবেষণার বিষয় নয়। Thesis-এ আরেকটি উদ্দেশ্য আছে: মডেল আর application-এর ধাপগুলোতে কত সময় লাগে।""",
 "Research Methodology": """গবেষণায় Design Science Research পদ্ধতি অনুসরণ করেছি। সমস্যা চিহ্নিত করার পর artifact তৈরি, প্রদর্শন ও মূল্যায়ন করেছি এবং মূল্যায়নের ফল আবার ডিজাইনে ফিরিয়ে নিয়েছি। যেমন, row-by-row তুলনায় order-level যোগফল line item-এর join-এ বেড়ে যাওয়ার সমস্যা ধরা পড়ে, যা পরে compiler-এ সংশোধন করা হয়।""",
-"Proposed AEGIS Architecture": """AEGIS-এর সাতটি ধাপের প্রথমটিতে মডেল প্রশ্ন থেকে structured intent বের করে। পরবর্তী ধাপগুলো deterministic কোড দিয়ে সেই intent যাচাই করে, অনুমোদিত সংজ্ঞার সঙ্গে মেলায় এবং ফল তৈরি করে। মডেলের পাঠানো intent কোনো executable query নয়।""",
-"Semantic Layer Implementation": """Semantic layer-এ metric, dimension, join policy এবং output contract-এর অনুমোদিত সংজ্ঞা থাকে। যেমন, revenue কীভাবে গণনা হবে তা মডেল নয়, এই সংজ্ঞাই নির্ধারণ করে। কোনো প্রশ্নের জন্য প্রয়োজনীয় ধারণা সেখানে মডেল করা না থাকলে সেটিকে অনুমান করে উত্তর দেওয়ার বদলে সিস্টেম প্রত্যাখ্যান বা clarification চাইতে পারে।""",
-"Intent Extraction Boundary": """ব্যবহারকারীর প্রশ্নের সঙ্গে semantic layer থেকে তৈরি অনুমোদিত শব্দভাণ্ডার মডেলকে দেওয়া হয়। মডেল তার উত্তর structured JSON হিসেবে ফেরত দেয়। সেই intent-এ অনুমোদিত ধারণাগুলোর পরিচয় থাকে, কিন্তু SQL তৈরি বা join নির্ধারণের দায়িত্ব থাকে না।""",
+"Backup: The Semantic Layer": """Semantic layer-এ metric, dimension, join policy এবং output contract-এর অনুমোদিত সংজ্ঞা থাকে। যেমন, revenue কীভাবে গণনা হবে তা মডেল নয়, এই সংজ্ঞাই নির্ধারণ করে। কোনো প্রশ্নের জন্য প্রয়োজনীয় ধারণা সেখানে মডেল করা না থাকলে সেটিকে অনুমান করে উত্তর দেওয়ার বদলে সিস্টেম প্রত্যাখ্যান বা clarification চাইতে পারে।""",
 "The Intent Object, and What It Selects": """Intent Object-এ SQL-এর কোনো field নেই। এতে প্রশ্নের উদ্দেশ্য ও নির্বাচিত ধারণাগুলো প্রকাশ করা হয়, আর confidence অনুপস্থিত থাকলে তার ডিফল্ট LOW। intent_class অনুযায়ী এগারোটি নির্দিষ্ট compiler path-এর একটি বেছে নেওয়া হয়। Semantic layer-এ অচেনা identifier SQL তৈরির আগেই প্রত্যাখ্যাত হয়।""",
 "Semantic Mapping Under the Hood": """মডেল avg_order_value নির্বাচন করলে তার পেছনের SQL expression, AVG(COALESCE(o.OrderTotal, 0)), আসে প্রশাসকের নির্ধারিত সংজ্ঞা থেকে। একইভাবে প্রযোজ্য সংজ্ঞায় o.Deleted = 0-এর মতো শর্ত থাকে। Intent Object-এ মডেলের বোঝা উদ্দেশ্য থাকে, আর Analysis Plan-এ থাকে AEGIS অনুমোদিত সংজ্ঞার সঙ্গে যা মেলাতে পেরেছে।""",
 "Template-Based SQL Compilation": """Compiler আগে থেকে নির্ধারিত query template ব্যবহার করে। Semantic layer-এর অনুমোদিত expression দিয়ে template পূরণ হয় এবং ফল হিসেবে read-only SELECT তৈরি হয়। ব্যবহারকারীর দেওয়া মান query-র কাঠামোয় জুড়ে না দিয়ে parameter হিসেবে ব্যবহার করা হয়।""",
 "Walkthrough: A Question That Needs Four Joins": """এই উদাহরণে প্রশ্নের উত্তর দিতে চারটি join দরকার। মডেল প্রয়োজনীয় ধারণাগুলো নির্বাচন করে, কিন্তু join path দেয় না। ঘোষিত join graph থেকে BFS সেই পথ খুঁজে বের করে। Stock কম দশের প্রশ্নে সংখ্যাটি bound parameter হিসেবে ব্যবহৃত হয়। আর Google Ads থেকে revenue জানতে চাইলে traffic_source মডেল করা না থাকায় সিস্টেম কাছাকাছি কোনো মান ধরে নেয় না।""",
-"Output Generation": """ফলাফলের আকৃতি অনুযায়ী আউটপুটের ধরন নির্ধারিত হয়। একটি সংখ্যা KPI হিসেবে, সারিগুলো টেবিল হিসেবে এবং সময়ভিত্তিক ফল চার্টে দেখানো যায়। Prototype উত্তরটির পাশাপাশি তা কোন পথে তৈরি হয়েছে, সেটিও দেখায়।""",
-"Prototype Implementation": """Prototype-এ FastAPI, MySQL, একটি OpenAI-compatible API এবং semantic-layer ফাইল ব্যবহার করেছি। Seed data-তে ২,৫০০টি order, ৬,৩২০টি order item, ১,২০০ জন customer এবং ১৭টি product আছে। ছোট product catalogue মূল্যায়নের একটি সীমা, বিশেষ করে bestseller ধরনের প্রতিবেদনের ক্ষেত্রে।""",
-"Evaluation Track 1: 500 Natural-Language Questions": """এটি live end-to-end run: প্রশ্ন থেকে model intent বের করে, তারপর AEGIS SQL তৈরি করে। ৪২৫টি supported question-এর মধ্যে ৪২১টি SQL generation পর্যন্ত পৌঁছায় এবং প্রতিটি generated SQL execute হয়। সেই ৪২১টি generated SQL-এর gold reference SQL-এর সঙ্গে semantic alignment পরীক্ষা করা হয়েছে: metric, grain, join, filter, time window, grouping, projection, ordering এবং limit। এটি natural language থেকে SQL generation-এর প্রধান evaluation evidence।""",
+"Backup: Output Generation": """ফলাফলের আকৃতি অনুযায়ী আউটপুটের ধরন নির্ধারিত হয়। একটি সংখ্যা KPI হিসেবে, সারিগুলো টেবিল হিসেবে এবং সময়ভিত্তিক ফল চার্টে দেখানো যায়। Prototype উত্তরটির পাশাপাশি তা কোন পথে তৈরি হয়েছে, সেটিও দেখায়।""",
+"Prototype Used to Test AEGIS": """এই prototype AEGIS-এর নকশা পরীক্ষা করার জন্য বানানো; এটি নিজে গবেষণার অবদান নয়। এতে FastAPI, MySQL, একটি OpenAI-compatible API এবং semantic-layer ফাইল ব্যবহার করেছি। Seed data-তে ২,৫০০টি order, ৬,৩২০টি order item, ১,২০০ জন customer এবং ১৭টি product আছে। ছোট product catalogue মূল্যায়নের একটি সীমা, বিশেষ করে bestseller ধরনের প্রতিবেদনের ক্ষেত্রে।""",
+"Evaluation Track 1: 500 Natural-Language Questions": """এটি live end-to-end run: ৫০০টি প্রশ্নই live মডেল দিয়ে চালানো। ৫০০টিতেই মডেল ব্যবহারযোগ্য ফর্ম দিয়েছে। উত্তর দেওয়ার কথা এমন ৪২৫টির মধ্যে ৪২১টির SQL তৈরি হয়েছে এবং ৪২১টিই চলেছে। বাকি চারটির দুটিতে refund-এর অর্থ অস্পষ্ট ছিল, আর দুটি low stock প্রশ্নে মডেল ভুল ঘর পূরণ করেছিল। ৪২৫টির মধ্যে ৩৮৬টিতে intent হুবহু প্রত্যাশিত উত্তরের সমান। হুবহু না মিললেও SQL-এর অর্থ ঠিক থাকতে পারে, সাতটি ক্ষেত্রে তাই হয়েছে।
+প্রধান মাপ Gold SQL semantic alignment: ৪২১টি SQL-এর অর্থ আলাদা করে লেখা reference SQL-এর সঙ্গে মেলানো। ৩৯১টি মিলেছে, ৩০টি মেলেনি। বেশির ভাগ অমিল row limit-এ: AEGIS দিয়েছে ১০০, reference-এ ছিল ১০। এই পর্যালোচনা আমি নিজে করেছি; এটি SQL-এর অর্থের তুলনা, ফেরত আসা মানের নয়। সীমার বাইরের ৭৫টির একটিরও উত্তর দেয়নি।""",
 "Where the Time Goes": """সময়ের বড় অংশ মডেলের মাধ্যমে intent পাওয়ার পেছনে ব্যয় হয়, আর অন্যান্য ধাপে অপেক্ষাকৃত কম সময় লাগে। মডেলের response time নির্দিষ্ট gateway ও provider-এর ওপর নির্ভর করে, তাই অন্য deployment-এ তা ভিন্ন হতে পারে। সংরক্ষিত widget refresh করতে মডেলকে আবার ডাকতে হয় না।""",
 
-"Evaluation Track 2: nopCommerce's Own 20 Admin Reports": """দ্বিতীয় মূল্যায়নে nopCommerce-এর নিজস্ব admin menu-র বিশটি রিপোর্ট এবং তার নিজস্ব report code তুলনার ভিত্তি। একটি চেক দেখে রিপোর্টের জন্য SQL তৈরি হয়েছে কি না। অন্যটি একই database-এ ফলাফলের সারি ও মান প্ল্যাটফর্মের query-র সঙ্গে মেলে কি না, তা পরীক্ষা করে। এটি Track 1-এর static gold SQL alignment থেকে আলাদা stronger result-set fidelity evidence।""",
+"Evaluation Track 2: 20 Reference Reports": """দ্বিতীয় মূল্যায়নে একই database-এ ২০টি report-এর ফল reference query-র সঙ্গে মেলানো হয়েছে। ১৯টির SQL তৈরি হয়েছে, ১৫টির ফল পুরো মিলেছে। বাকি পাঁচটির মধ্যে দুটিতে সারির সংখ্যা আলাদা, দুটিতে customer-এর নামের বদলে reference-এ email ছিল, আর low stock report-এর SQL তৈরি হয়নি। Reference-গুলো যেখানে সম্ভব nopCommerce 5.00.0-এর নিয়ম থেকে নেওয়া; কয়েকটির সংজ্ঞা এই গবেষণার জন্য ঠিক করা। আমাদের উদাহরণের category report মিলে যাওয়া ১৫টির একটি।""",
 "Beneficiaries and Expected Impact": """ব্যবসায়িক ব্যবহারকারীরা প্রাকৃতিক ভাষায় প্রশ্ন করার সুযোগ পান এবং ডেভেলপারের বারবার নির্দিষ্ট রিপোর্ট তৈরির প্রয়োজন কমতে পারে। DBA অনুমোদিত metric, dimension ও join-এর সংজ্ঞা পর্যালোচনা করতে পারেন। গবেষণার দিক থেকে কাজটি ভাষা বোঝা ও query তৈরির কর্তৃত্ব আলাদা করার একটি পদ্ধতি দেখায়।""",
 "Scope of the Evaluation": """এই prototype nopCommerce ও MySQL-এ মূল্যায়ন করা হয়েছে। Semantic layer সীমিত এবং প্রতিটি deployment-এর জন্য নির্ধারিত। Spider ও BIRD-এর মতো benchmark অপরিচিত schema-তে generalisation মাপে, যা এই deployment-specific মূল্যায়নের লক্ষ্য নয়। Gateway প্রতিটি request-এ model alias resolve করে এবং ফলাফলের প্রতিটি সারিতে কোন মডেল সাড়া দিয়েছে তা সংরক্ষিত থাকে। গবেষণার পরিধি single-request analytics।""",
 "Limitations I Would Raise First": """Live end-to-end run-এ generated ৪২১টি SQL gold reference SQL-এর সঙ্গে static semantic alignment audit করা হয়েছে; এটি result-set verification বা external annotation নয়। ছোট catalogue-এ ১৭টি product থাকায় bestseller-এর মতো রিপোর্টের মূল্যায়ন সীমিত। কিছু supported প্রশ্ন intent-এর অস্পষ্টতা বা ভুল slot নির্বাচনের কারণে SQL তৈরি করতে পারেনি। অন্য SQL dialect সমর্থন করতে compiler বাড়াতে হবে। ২০-report differential evidence একটি পৃথক, database-result fidelity track।""",
-"Conclusion": """AEGIS ভাষা বোঝার কাজে LLM ব্যবহার করে, কিন্তু SQL লেখার দায়িত্ব মডেলকে দেয় না। Semantic layer বিশ্লেষণের সংজ্ঞাগুলো স্পষ্ট ও যাচাইযোগ্য রাখে, আর compiler অনুমোদিত সংজ্ঞা থেকে read-only SQL তৈরি করে। nopCommerce prototype, পাঁচশো প্রশ্নের পরীক্ষা এবং প্ল্যাটফর্মের নিজস্ব রিপোর্টের সঙ্গে তুলনা এই পদ্ধতি বাস্তবায়ন ও মূল্যায়নের পথ দেখায়।""",
+"Conclusion": """Slide-এর point-গুলোর মূল কথা তিনটি। এক, মডেল শুধু প্রশ্ন বোঝে; SQL লেখার দায়িত্ব তার নয়। দুই, query-তে কী থাকতে পারে তা ঠিক করে আমাদের অনুমোদিত সংজ্ঞা: metric, dimension, join, filter আর সময়ের নিয়ম। প্রশ্ন অস্পষ্ট বা সীমার বাইরে হলে সিস্টেম জিজ্ঞেস করে বা না বলে। তিন, query চলা আর query-র অর্থ ঠিক হওয়া এক কথা নয়, তাই দুটো আলাদা করে মেপেছি। তিনটি সংখ্যা তিনটি আলাদা প্রশ্নের উত্তর; এগুলো মিলিয়ে একটি accuracy বলা ঠিক হবে না। AEGIS যেকোনো প্রশ্নের জন্য text-to-SQL নয়; এটি অনুমোদিত সংজ্ঞার ভেতরে নিয়ন্ত্রিত reporting। পরীক্ষা হয়েছে একটি nopCommerce-ধরনের MySQL database-এ।""",
 "Future Work": """পরবর্তী কাজের একটি লক্ষ্য হলো semantic layer বদলে অন্য একটি ই-কমার্স সিস্টেমে পদ্ধতিটি পরীক্ষা করা। আরও reference রিপোর্ট যোগ করা, PostgreSQL ও SQL Server-এর জন্য compiler বাড়ানো, অস্পষ্ট প্রশ্নে clarification উন্নত করা এবং deterministic SQL generation বজায় রেখে chart recommendation সমৃদ্ধ করাও সম্ভাব্য কাজ।""",
 "References": """এই উপস্থাপনায় ব্যবহৃত গবেষণা ও প্রযুক্তিগত উৎসগুলো এখানে দেওয়া হয়েছে।""",
 "Thank You & Discussion": """মনোযোগ দিয়ে শোনার জন্য ধন্যবাদ। এখন আপনাদের প্রশ্ন ও আলোচনার জন্য প্রস্তুত আছি।""",
-"How the Intent Becomes SQL": """এখানে category অনুযায়ী product revenue বের করার প্রক্রিয়া দেখানো হয়েছে। মডেল একটি typed intent দেয়, যেখানে metric ও dimension-এর পরিচয় থাকে। Compiler intent class অনুযায়ী নির্দিষ্ট template বেছে নিয়ে semantic layer থেকে অনুমোদিত SQL expression খুঁজে নেয় এবং নির্ধারিত graph থেকে join path বের করে। Filter-এর মান parameter হিসেবে যুক্ত হয় এবং নিষিদ্ধ pattern পরীক্ষা করা হয়। এই ধাপে মডেলকে আর ডাকা হয় না।""",
+"Current Limitations and Boundaries": """এই গবেষণার সীমা পাঁচটি জায়গায়। একটি মাত্র nopCommerce-ধরনের MySQL database-এ পরীক্ষা হয়েছে। Semantic layer-এ যা লেখা নেই, তার উত্তর দেওয়া যায় না। Compiler নিয়ম মেনে চলে, কিন্তু প্রথম ধাপে মডেল প্রশ্ন ভুল বুঝতে পারে। ফলের মান মেলানো হয়েছে ২০টি report-এ; ৪২১টি SQL-এর পর্যালোচনা আমি নিজে করেছি। Role অনুযায়ী access নকশায় আছে, মূল্যায়ন করা হয়নি।""",
+"Proposed AEGIS Architecture: One Question, Seven Stages": """এখান থেকে একটি প্রশ্নই শেষ পর্যন্ত অনুসরণ করব: "Show product revenue by category"। প্রথম ধাপে মডেল শুধু প্রশ্নটি পড়ে একটি ফর্ম পূরণ করে। দ্বিতীয় থেকে সপ্তম ধাপ আমার লেখা application code। সেখানে মডেলকে আর ডাকা হয় না। কোনো তথ্য অস্পষ্ট হলে সিস্টেম পাল্টা প্রশ্ন করে, আর তালিকার বাইরে হলে না বলে দেয়। Permission Rewriter ধাপটি নকশার অংশ; prototype একটি নির্দিষ্ট public role ব্যবহার করে, তাই user-ভিত্তিক access মূল্যায়ন করা হয়নি।""",
+"Step 1: The Model Fills a Form": """প্রশ্নের সঙ্গে মডেলকে অনুমোদিত measure ও grouping-এর একটি তালিকা দেওয়া হয়। মডেল সেখান থেকে নাম বেছে এই ফর্মটি ফেরত দেয়। একেই আমরা Intent Object বলি। বাঁ দিকের কলামটি ফর্মের ঘর, মাঝেরটি মডেলের আসল উত্তর। এটি ১১ ডিসেম্বরের live run-এর NQ257 নম্বর প্রশ্নের রেকর্ড। লক্ষ্য করুন, এখানে কোনো SQL বা join নেই। মডেল ভুল ঘর পূরণ করতে পারে; সেই সীমাবদ্ধতা পরে বলব।""",
+"Step 2: Every Name Is Checked and Given Its Meaning": """এবার application code ফর্মের প্রতিটি নাম semantic layer-এর সঙ্গে মেলায়। Semantic layer হলো আমাদের লেখা একটি অভিধান: কোন নামের ব্যবসায়িক অর্থ কী আর database-এ সেটি কীভাবে হিসাব হয়। Product revenue মানে order total নয়, প্রতিটি item-এর কর-পূর্ব মূল্যের যোগফল। কারণ এক order-এ কয়েকটি category-র পণ্য থাকতে পারে; order total নিলে একই টাকা বারবার গোনা হতো। সব নাম মিললে ANSWER, অস্পষ্ট হলে CLARIFY, তালিকার বাইরে হলে REJECT।""",
+"Step 3: The Compiler Assembles the SQL": """এটাই মূল ধাপ। বাঁ দিকে চূড়ান্ত SQL, ডান দিকে প্রতিটি অংশ কোথা থেকে এলো। SELECT-এর দুটি অংশ আগের slide-এর অভিধান থেকে। টেবিলগুলোর সংযোগ আসে আগে থেকে ঘোষণা করা join path থেকে; program graph search দিয়ে পথটি খুঁজে নেয়। WHERE-এর শর্তগুলো টেবিল ব্যবহার হলেই নিজে থেকে যোগ হয়। শেষ অংশ আসে segment template থেকে, আর ১০০ হলো default সীমা। একই Intent Object দিলে প্রতিবার একই SQL তৈরি হয়। এখানে মডেলের লেখা একটি শব্দও নেই।""",
+"Step 4: The SQL Is Checked, Run and Shown": """SQL তৈরি হওয়ার পরও সরাসরি চালানো হয় না। আগে INSERT, UPDATE, DELETE, DROP-এর মতো নিষিদ্ধ শব্দ আছে কি না দেখা হয়। তারপর MySQL-এ চলে এবং ৭টি category-র ৭টি সারি ফেরে। একই SQL আমাদের ২০টি report তুলনার "Sales by category" report-এ reference query-র সঙ্গে পুরো মিলেছে। Chart-এর সংখ্যা database থেকে এসেছে, মডেল থেকে নয়। Data synthetic, তাই টাকার অঙ্ক বাস্তব দোকানের নয়।""",
+"When AEGIS Does Not Answer": """ভালো সিস্টেম কখন উত্তর দেবে না, সেটাও জানে। প্রথম উদাহরণে refund বলতে টাকার পরিমাণ না সংখ্যা, স্পষ্ট নয়; তাই পাল্টা প্রশ্ন। দ্বিতীয় উদাহরণে supplier আমাদের সংজ্ঞায় নেই; তাই কাছাকাছি কোনো উত্তর বানিয়ে না দিয়ে না বলেছে। দুই ক্ষেত্রেই SQL তৈরি হয়নি। সীমার বাইরের ৭৫টি প্রশ্নের একটিরও উত্তর দেয়নি। তবে এর একটি মূল্য আছে: refund প্রশ্নটি supported হিসেবে ধরা ছিল, তাই এটি coverage-এ ব্যর্থতা হিসেবে গোনা হয়েছে।""",
+"Backup: How a Filter Value Is Handled": """কেউ যদি জিজ্ঞেস করেন ব্যবহারকারীর দেওয়া মান SQL-এ ঢুকে যায় কি না, এই slide দেখাব। ১০০০ সংখ্যাটি SQL-এর লেখার মধ্যে নেই, সেখানে @p0 নামে একটি ফাঁকা জায়গা আছে। মানটি আলাদা parameter হিসেবে database-এ যায়। এটি live run-এর NQ319 নম্বর প্রশ্ন; ১৬টি সারি ফিরেছিল।""",
+"Backup: Business Rules in Detail": """এই slide-এ আর Intent Object বা SQL দেখাচ্ছি না। প্রশ্ন বোঝার পরে compiler কীভাবে business meaning ঠিক রাখে, সেটিই মূল কথা। প্রথম rule হলো metric যে level-এর data মাপে—order, item, customer, বা product—breakdown-টিও সেই level-এর metric দিয়ে করতে হবে; না হলে একটি total অনেক row-তে repeat হতে পারে। অন্য দুইটি উদাহরণে deleted record বাদ দেওয়া এবং সঠিক date ও customer identity ব্যবহার করা দেখানো হয়েছে। এগুলো model-এর অনুমান নয়; semantic layer-এ আগেই লেখা rule।""",
+"Backup: Proposed AEGIS Architecture": """AEGIS-এর সাতটি ধাপের প্রথমটিতে মডেল প্রশ্ন থেকে structured intent বের করে। পরবর্তী ধাপগুলো deterministic কোড দিয়ে সেই intent যাচাই করে, অনুমোদিত সংজ্ঞার সঙ্গে মেলায় এবং ফল তৈরি করে। মডেলের পাঠানো intent কোনো executable query নয়।""",
+"Backup: Intent Extraction Boundary": """ব্যবহারকারীর প্রশ্নের সঙ্গে semantic layer থেকে তৈরি অনুমোদিত শব্দভাণ্ডার মডেলকে দেওয়া হয়। মডেল তার উত্তর structured JSON হিসেবে ফেরত দেয়। সেই intent-এ অনুমোদিত ধারণাগুলোর পরিচয় থাকে, কিন্তু SQL তৈরি বা join নির্ধারণের দায়িত্ব থাকে না।""",
+"Backup: How the Intent Becomes SQL": """এখানে category অনুযায়ী product revenue বের করার প্রক্রিয়া দেখানো হয়েছে। মডেল একটি typed intent দেয়, যেখানে metric ও dimension-এর পরিচয় থাকে। Compiler intent class অনুযায়ী নির্দিষ্ট template বেছে নিয়ে semantic layer থেকে অনুমোদিত SQL expression খুঁজে নেয় এবং নির্ধারিত graph থেকে join path বের করে। Filter-এর মান parameter হিসেবে যুক্ত হয় এবং নিষিদ্ধ pattern পরীক্ষা করা হয়। এই ধাপে মডেলকে আর ডাকা হয় না।""",
+"Backup: Conclusion in Full": """Slide-এর point-গুলোর মূল কথা তিনটি। এক, মডেল শুধু প্রশ্ন বোঝে; SQL লেখার দায়িত্ব তার নয়। দুই, query-তে কী থাকতে পারে তা ঠিক করে আমাদের অনুমোদিত সংজ্ঞা: metric, dimension, join, filter আর সময়ের নিয়ম। প্রশ্ন অস্পষ্ট বা সীমার বাইরে হলে সিস্টেম জিজ্ঞেস করে বা না বলে। তিন, query চলা আর query-র অর্থ ঠিক হওয়া এক কথা নয়, তাই দুটো আলাদা করে মেপেছি। তিনটি সংখ্যা তিনটি আলাদা প্রশ্নের উত্তর; এগুলো মিলিয়ে একটি accuracy বলা ঠিক হবে না। AEGIS যেকোনো প্রশ্নের জন্য text-to-SQL নয়; এটি অনুমোদিত সংজ্ঞার ভেতরে নিয়ন্ত্রিত reporting। পরীক্ষা হয়েছে একটি nopCommerce-ধরনের MySQL database-এ।""",
 }
 
 
@@ -508,13 +525,13 @@ def add_bullet_text(slide, text, left, top, width, height, font_size=18, header_
 def add_problem_statement_text(slide, left, top, width, height, font_size=16):
     """Render the Problem Statement slide without blue body-text headers."""
     lines = [
-        ("Current Generative NL2SQL approaches have 3 structural vulnerability classes:", True),
-        ("1. Structural Injection Risk", True),
-        ("Adversarial prompt manipulation can bypass model instructions, causing neural models to output data-modifying DML/DDL statements (DROP, DELETE, UPDATE).", False),
-        ("2. Unbounded Schema Hallucination", True),
-        ("Probabilistic token generation leads to hallucinated table joins, non-existent entity relations, and invalid column attributes.", False),
-        ("3. Access Control & Context Bypass", True),
-        ("Direct query generation bypasses application-level multi-tenant boundaries and row-level security scopes.", False),
+        ("Bringing natural language to operational reporting raises three problems:", True),
+        ("1. Query Control", True),
+        ("A model that writes SQL can refer to tables or relationships that do not exist, or ask for an operation that a reporting interface should not perform.", False),
+        ("2. Meaning and Ambiguity", True),
+        ("A query can run and still count the wrong records. “Show refunds” may mean how many orders were refunded, or how much money was returned.", False),
+        ("3. Repeatable Reports", True),
+        ("A result that is returned once, without its definition, is hard to use for recurring reporting.", False),
     ]
     txBox = slide.shapes.add_textbox(left, top, width, height)
     tf = txBox.text_frame
@@ -552,6 +569,44 @@ def style_table(table, header_rows=1, zebra_color=RGBColor(0xF2, 0xF4, 0xF8),
             if r_idx >= header_rows and (r_idx - header_rows) % 2 == 1:
                 cell.fill.solid()
                 cell.fill.fore_color.rgb = zebra_color
+
+def copy_paragraph_fonts_to_runs(prs):
+    """Repeat paragraph-level font defaults on the runs that rely on them.
+
+    Many helpers set the font on the paragraph only. Not every viewer applies
+    those defaults, so the finished deck carries them on the runs as well.
+    """
+    ns = '{http://schemas.openxmlformats.org/drawingml/2006/main}'
+    order = ['ln', 'noFill', 'solidFill', 'latin', 'ea', 'cs', 'sym']
+    for slide in prs.slides:
+        for paragraph in slide._element.iter(ns + 'p'):
+            defaults = paragraph.find(ns + 'pPr/' + ns + 'defRPr')
+            if defaults is None:
+                continue
+            for run in paragraph.findall(ns + 'r'):
+                props = run.find(ns + 'rPr')
+                if props is None:
+                    props = run.makeelement(ns + 'rPr', {})
+                    run.insert(0, props)
+                for key, value in defaults.attrib.items():
+                    if key not in props.attrib:
+                        props.set(key, value)
+                present = {child.tag for child in props}
+                children = list(props) + [copy.deepcopy(c) for c in defaults if c.tag not in present]
+                for child in list(props):
+                    props.remove(child)
+                for child in sorted(children, key=lambda c: order.index(c.tag[len(ns):])):
+                    props.append(child)
+
+
+def export_pdf(pptx_path):
+    """Write the PDF beside the deck with LibreOffice."""
+    office = shutil.which('soffice') or shutil.which('libreoffice') or r'C:\Program Files\LibreOffice\program\soffice.exe'
+    if not os.path.exists(office):
+        raise SystemExit("LibreOffice was not found. Open the deck in PowerPoint and export the PDF from there.")
+    subprocess.run([office, '--headless', '--convert-to', 'pdf', '--outdir', os.path.dirname(pptx_path), pptx_path],
+                   check=True, timeout=180)
+
 
 def create_presentation():
     """Build the final-defense deck using the university template style."""
@@ -596,7 +651,7 @@ def create_presentation():
     # Shown in the footer of every content slide. Set this to the defense date
     # before the deck is presented — a stale date is the first thing a committee
     # notices, and it appears on all twenty-odd slides.
-    footer_date = "Tuesday, December 22, 2026"
+    footer_date = "Tuesday, December 29, 2026"
 
     for s in list(prs.slides._sldIdLst):
         prs.part.drop_rel(s.rId)
@@ -605,6 +660,11 @@ def create_presentation():
     primary_color = RGBColor(0, 51, 102)
     light_blue = RGBColor(0xE9, 0xF1, 0xFA)
     soft_green = RGBColor(0xE2, 0xF0, 0xD9)
+    soft_amber, amber = RGBColor(0xFF, 0xF2, 0xCC), RGBColor(0xB8, 0x86, 0x0B)
+    soft_red, dark_red = RGBColor(0xFB, 0xE3, 0xE0), RGBColor(0xB0, 0x3A, 0x2E)
+    dark_green = RGBColor(0x3B, 0x7D, 0x3B)
+    white = RGBColor(255, 255, 255)
+    pale_border = RGBColor(0xC9, 0xD6, 0xE8)
 
     def apply_title_slide_branding(s):
         for sh in orig_s1.shapes:
@@ -918,308 +978,89 @@ def create_presentation():
         p.alignment = PP_ALIGN.LEFT
         return bar
 
-    # 1
-    add_title_slide(notes=
-        "সম্মানিত সভাপতি ও কমিটির সদস্যবৃন্দ, আজ আমি AEGIS নিয়ে আমার গবেষণা উপস্থাপন করছি। "
-        "এটি LLM-এর সহায়তায় নিরাপদ প্রাকৃতিক ভাষাভিত্তিক বিশ্লেষণের জন্য একটি নিয়ন্ত্রণভিত্তিক আর্কিটেকচার। "
-        "আমি মো. রিয়াজ, এবং আমার গবেষণার তত্ত্বাবধায়ক মিসেস সাহেলা রহমান।")
+    def _write_segments(tf, paragraphs, size, align=PP_ALIGN.LEFT, color=BODY_COLOR,
+                        font=TEMPLATE_FONT, space_after=0):
+        """Write paragraphs made of (text, bold[, color[, size]]) segments."""
+        for i, segments in enumerate(paragraphs):
+            p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+            p.alignment = align
+            p.space_after = Pt(space_after)
+            if isinstance(segments, str):
+                segments = [(segments, False)]
+            for text, bold, *extra in segments:
+                run = p.add_run()
+                run.text = text
+                run.font.name = font
+                run.font.bold = bold
+                run.font.color.rgb = extra[0] if extra and extra[0] is not None else color
+                run.font.size = Pt(extra[1] if len(extra) > 1 else size)
 
-    # 2
-    s = add_content_slide("Outline")
-    add_bullet_text(s, "1. Introduction and Problem Statement\n2. Literature Review\n3. Objectives and Contributions\n4. Research Methodology\n5. AEGIS System Architecture\n6. Semantic Layer and Compiler Rules\n7. Dataset and Prototype\n8. Evaluation\n9. Limitations, Conclusion, Future Work, and References", Inches(1.55), Inches(1.68), Inches(10.3), Inches(4.75), font_size=18)
+    def add_rich_box(slide, paragraphs, left, top, width, height, fill, border=primary_color,
+                     font_size=15, align=PP_ALIGN.CENTER, space_after=0):
+        """A box like add_flat_box, for text that mixes bold and normal runs. Inches."""
+        shape = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(left), Inches(top),
+                                       Inches(width), Inches(height))
+        shape.adjustments[0] = min(0.09 / min(width, height), 0.5)
+        shape.fill.solid()
+        shape.fill.fore_color.rgb = fill
+        shape.line.color.rgb = border
+        shape.line.width = Pt(1)
+        shape.shadow.inherit = False
+        tf = shape.text_frame
+        tf.word_wrap = True
+        tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+        tf.margin_left = tf.margin_right = Inches(0.1)
+        tf.margin_top = tf.margin_bottom = Inches(0.04)
+        _write_segments(tf, paragraphs, max(font_size, MIN_LABEL_PT), align, space_after=space_after)
+        return shape
 
-    # 3
-    s = add_content_slide("Introduction")
-    add_bullet_text(s, "Motivation:\n- E-commerce systems store rich operational data, but built-in dashboards answer only a fixed set of questions.\n- When users need new analytical combinations, the request usually depends on a developer or BI person to translate it into report logic.\n- Natural language analytics can reduce that delay for managers, sales teams, and administrators.\n\nCentral Tension:\n- Direct LLM-to-SQL systems are flexible, but the model writes executable database code.\n- A safe analytics system should understand the question without giving the model authority to create arbitrary SQL.\n\nAEGIS Direction:\n- Use the LLM for intent extraction only.\n- Use deterministic semantic mapping and SQL compilation for execution.", Inches(1.2), Inches(1.62), Inches(11.0), Inches(5.18), font_size=16)
+    def add_rich_text(slide, paragraphs, left, top, width, height, font_size=16,
+                      align=PP_ALIGN.LEFT, anchor=MSO_ANCHOR.TOP):
+        box = slide.shapes.add_textbox(Inches(left), Inches(top), Inches(width), Inches(height))
+        tf = box.text_frame
+        tf.word_wrap = True
+        tf.vertical_anchor = anchor
+        tf.margin_left = tf.margin_right = Inches(0.04)
+        tf.margin_top = tf.margin_bottom = Inches(0.02)
+        _write_segments(tf, paragraphs, max(font_size, MIN_LABEL_PT), align)
+        return box
 
-    # 4
-    s = add_content_slide("Problem Statement")
-    add_problem_statement_text(s, Inches(1.2), Inches(1.92), Inches(11.0), Inches(4.38), font_size=16)
+    def add_arrow(slide, x1, y1, x2, y2, color=primary_color):
+        line = slide.shapes.add_connector(1, Inches(x1), Inches(y1), Inches(x2), Inches(y2))
+        line.line.color.rgb = color
+        line.line.width = Pt(1.75)
+        ln = line.line._get_or_add_ln()
+        ln.append(ln.makeelement('{http://schemas.openxmlformats.org/drawingml/2006/main}tailEnd', {'type': 'triangle'}))
+        return line
 
-    # 5 — the whole thesis in one picture, before any technical slide.
-    # Placed here deliberately: everything after this can be checked against it,
-    # so a non-specialist listener has somewhere to stand for the next ten
-    # slides instead of tracking eight unfamiliar stage names in the abstract.
-    s = add_content_slide("The Idea in One Picture")
-    add_bullet_text(
-        s,
-        "In a restaurant, the waiter writes down what you want — the dish, how many plates. "
-        "The waiter never walks into the kitchen and cooks it.",
-        Inches(1.1), Inches(1.5), Inches(11.1), Inches(0.8), font_size=17)
-    add_flat_box(s, "Waiter\ntakes the order", Inches(1.25), Inches(2.5), Inches(3.0), Inches(1.0), light_blue, primary_color, font_size=15)
-    add_flat_box(s, "Order form\nfixed fields only", Inches(5.0), Inches(2.5), Inches(3.0), Inches(1.0), soft_green, primary_color, font_size=15)
-    add_flat_box(s, "Kitchen\ncooks the dish", Inches(8.75), Inches(2.5), Inches(3.0), Inches(1.0), light_blue, primary_color, font_size=15)
-    for x1, x2 in [(4.25, 5.0), (8.0, 8.75)]:
-        line = s.shapes.add_connector(1, Inches(x1), Inches(3.0), Inches(x2), Inches(3.0))
-        line.line.color.rgb = primary_color
-        line.line.width = Pt(2)
-    tbl = s.shapes.add_table(4, 3, Inches(1.25), Inches(3.85), Inches(10.5), Inches(2.05)).table
-    for i, w in enumerate([3.0, 3.75, 3.75]):
-        tbl.columns[i].width = Inches(w)
-    add_header_row(tbl, ["In the restaurant", "In AEGIS", "What it cannot do"], size=12.5)
-    rows = [
-        ["The waiter", "The language model", "Cannot write or run SQL"],
-        ["The order form", "The Intent Object", "Cannot hold a table or column name of its own"],
-        ["The kitchen", "The SQL compiler", "Cannot accept anything outside the approved list"],
-    ]
-    for r, row in enumerate(rows, start=1):
-        for c, value in enumerate(row):
-            set_cell(tbl.cell(r, c), value, size=12.5, bold=(c == 0),
-                     fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
-    style_table(tbl, margin_left=0.07, margin_right=0.07, margin_top=0.03, margin_bottom=0.03)
-    add_plain_line(s, "AI for understanding the question; system rules for execution.")
-
-    # 5
-    s = add_content_slide("Literature Review")
-    tbl = s.shapes.add_table(6, 3, Inches(0.78), Inches(1.55), Inches(11.82), Inches(4.4)).table
-    widths = [1.65, 5.25, 4.92]
-    for i, w in enumerate(widths):
-        tbl.columns[i].width = Inches(w)
-    add_header_row(tbl, ["Work", "Approach", "Gap / Opportunity for AEGIS"], size=12)
-    literature_rows = [
-        ["NaLIR [1]", "Translates natural language into SQL, using interaction to resolve ambiguity.", "Opportunity to combine ambiguity handling with an approved semantic layer for query construction."],
-        ["nl4dv [2]", "Takes a natural-language query and tabular data, then outputs data attributes, analytic tasks, and suggested visualization specifications as JSON.", "Focuses on visualization; opportunity to address controlled SQL construction."],
-        ["RAT-SQL [3]", "Uses relation-aware schema encoding to improve table and column linking before the model generates SQL.", "Improves schema selection, but the model still writes the final SQL; business definitions remain inferred rather than approved."],
-        ["PICARD [4]", "Uses incremental parsing to reject invalid tokens during model-generated SQL.", "Constrains SQL syntax during decoding, but does not replace model-authored query meaning with approved definitions."],
-        ["G-SQL [5] / TriSQL [6]", "G-SQL maps question terms to the schema and uses guided templates; TriSQL selects relevant schema, generates SQL, and refines it based on query complexity.", "Opportunity to combine LLM-based intent extraction with SQL compiled from an approved semantic layer."],
-    ]
-    for r, row in enumerate(literature_rows, start=1):
-        for c, text in enumerate(row):
-            set_cell(tbl.cell(r, c), text, size=12, bold=(c == 0), fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
-    style_table(tbl, margin_left=0.04, margin_right=0.04, margin_top=0.015, margin_bottom=0.015)
-    add_plain_line(s, "AEGIS separates language understanding from SQL construction: the LLM extracts intent; an approved semantic layer and deterministic compiler produce SQL.", top_inches=6.25, font_size=13)
-
-    # 7
-    s = add_content_slide("Objectives and Contributions")
-    tbl = s.shapes.add_table(5, 2, Inches(0.9), Inches(1.45), Inches(11.55), Inches(5.0)).table
-    tbl.columns[0].width = Inches(3.3)
-    tbl.columns[1].width = Inches(8.25)
-    add_header_row(tbl, ["Objective", "Contribution"], size=13)
-    rows = [
-        ["Reduce execution risk", "Separate natural-language understanding from SQL creation."],
-        ["Make analytics auditable", "Define metrics, dimensions, filters, join paths, and output shapes in a semantic layer."],
-        ["Support real e-commerce reports", "Implement AEGIS over a seeded nopCommerce [7] MySQL database."],
-        ["Evaluate against an independent reference", "Measure coverage on 500 fixed natural-language questions, and accuracy against nopCommerce's own twenty admin reports."],
-    ]
-    for r, row in enumerate(rows, start=1):
-        for c, text in enumerate(row):
-            set_cell(tbl.cell(r, c), text, size=13, bold=(c == 0), fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
-    style_table(tbl)
-
-    # 8 — Design-Science Research is the method: an evaluated artifact is
-    # designed, built, assessed against fixed evidence, then refined.
-    s = add_content_slide(
-        "Research Methodology",
-        notes="""এই গবেষণায় Design-Science Research অনুসরণ করা হয়েছে। প্রথমে nopCommerce reporting context ও direct model-authored SQL-এর ঝুঁকি বিশ্লেষণ করেছি। এরপর AEGIS artifact design ও prototype implementation করেছি। শেষে fixed evaluation evidence দিয়ে পরীক্ষা করে পাওয়া defect—যেমন grain, mandatory filter, customer grouping, ও time-anchor—refine করেছি।""")
-    methodology_steps = [
-        ("1. Analyze problem", "nopCommerce reporting needs, schema, and model-authored SQL risks."),
-        ("2. Design AEGIS artifact", "Typed intent, semantic layer, deterministic compiler, and terminal outcomes."),
-        ("3. Build prototype", "Approved metrics, dimensions, joins, filters, and read-only templates."),
-        ("4. Evaluate", "Live 500-question run and 20 nopCommerce report comparisons."),
-        ("5. Refine", "Use findings to correct grain, filters, identity grouping, and time anchors."),
-    ]
-    tbl = s.shapes.add_table(6, 2, Inches(0.78), Inches(1.52), Inches(7.05), Inches(4.72)).table
-    tbl.columns[0].width = Inches(2.30)
-    tbl.columns[1].width = Inches(4.75)
-    add_header_row(tbl, ["Design-Science step", "How it was applied in this research"], size=12.5)
-    for r, row in enumerate(methodology_steps, start=1):
-        for c, value in enumerate(row):
-            set_cell(tbl.cell(r, c), value, size=13, bold=(c == 0),
-                     fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
-    style_table(tbl, margin_left=0.07, margin_right=0.07, margin_top=0.03, margin_bottom=0.03)
-
-    flow_x, flow_w, flow_h = 8.35, 3.90, 0.54
-    flow_items = ["Analyze", "Design", "Build", "Evaluate", "Refine"]
-    for i, label in enumerate(flow_items):
-        top = 1.58 + i * 0.82
-        add_flat_box(s, label, Inches(flow_x), Inches(top), Inches(flow_w), Inches(flow_h),
-                     soft_green if i in (1, 4) else light_blue, primary_color, font_size=15)
-        if i < len(flow_items) - 1:
-            arrow = s.shapes.add_connector(1, Inches(flow_x + flow_w / 2), Inches(top + flow_h),
-                                           Inches(flow_x + flow_w / 2), Inches(top + 0.82))
-            arrow.line.color.rgb = primary_color
-            arrow.line.width = Pt(1.8)
-
-    # 9
-    s = add_content_slide("Proposed AEGIS Architecture")
-    fig = os.path.join(figures_dir, 'figure-03-architecture-pipeline.png')
-    if os.path.exists(fig):
-        add_fit_picture(s, fig, Inches(0.68), Inches(1.2), Inches(12.0), Inches(4.72))
-    add_bullet_text(
-        s,
-        "The LLM stops after intent extraction. The remaining stages validate the intent, bind it to approved definitions, compile read-only SQL, execute it, and present the result.",
-        Inches(0.85), Inches(5.98), Inches(11.5), Inches(0.76), font_size=12.5)
-
-    # 10 — a compact diagram establishes the structure; the right panel states
-    # the concrete implementation artifacts without repeating another query example.
-    s = add_content_slide("The Semantic Layer: Approved Building Blocks")
-    fig = os.path.join(figures_dir, 'figure-04-semantic-layer-modularity.png')
-    if os.path.exists(fig):
-        add_fit_picture(s, fig, Inches(0.5), Inches(1.9), Inches(6.2), Inches(4.8))
-    add_bullet_text(s, "Implemented per target system:\n- Business vocabulary: approved metrics, dimensions, filters, and time periods.\n- Metric definitions: SQL expressions such as order count, revenue, average order value, and customer count.\n- Dimension definitions: status, customer, product, manufacturer, category, date, and geography.\n- Join policy: allowed tables and join paths from the nopCommerce [7] schema.\n- Output contracts: table, matrix, KPI, and chart-ready shapes.", Inches(6.75), Inches(1.78), Inches(5.5), Inches(4.55), font_size=14.5)
-
-    # 11
-    s = add_content_slide("Intent Extraction Boundary")
-    add_flat_box(s, "1. User asks a business question", Inches(0.72), Inches(1.46), Inches(3.15), Inches(0.62), light_blue, primary_color, font_size=13)
-    add_bullet_text(
-        s,
-        "Example:\nShow order average by status",
-        Inches(0.9), Inches(2.24), Inches(2.9), Inches(1.45),
-        font_size=15,
-        line_spacing=1.0,
-    )
-    add_flat_box(s, "2. Prompt exposes approved vocabulary", Inches(4.25), Inches(1.46), Inches(3.65), Inches(0.62), light_blue, primary_color, font_size=12.6)
-    add_bullet_text(
-        s,
-        "Vocabulary excerpt:\n- Metrics: revenue, order_count, avg_order_value\n- Dimensions: order_status, category, country\n- Output: kpi, table, matrix, chart",
-        Inches(4.32), Inches(2.2), Inches(3.45), Inches(2.05),
-        font_size=10.7,
-        line_spacing=0.9,
-        min_font_size=14,
-    )
-    add_flat_box(s, "3. LLM returns an Intent Object", Inches(8.62), Inches(1.46), Inches(3.5), Inches(0.62), soft_green, primary_color, font_size=12.8)
-    add_sql_box(
-        s,
-        '{\n  "intent_class": "segment",\n  "metric_term": "avg_order_value",\n  "dimension_term": "order_status",\n  "output_shape": "table"\n}',
-        Inches(8.72), Inches(2.2), Inches(3.25), Inches(1.68),
-        font_size=9.7,
-    )
-    for x1, y1, x2, y2 in [
-        (3.87, 1.77, 4.25, 1.77),
-        (7.9, 1.77, 8.62, 1.77),
-    ]:
-        line = s.shapes.add_connector(1, Inches(x1), Inches(y1), Inches(x2), Inches(y2))
-        line.line.color.rgb = primary_color
-        line.line.width = Pt(2)
-    tbl = s.shapes.add_table(3, 3, Inches(0.88), Inches(4.68), Inches(11.25), Inches(1.42)).table
-    tbl.columns[0].width = Inches(2.45)
-    tbl.columns[1].width = Inches(4.1)
-    tbl.columns[2].width = Inches(4.7)
-    add_header_row(tbl, ["Stage", "Allowed", "Not allowed"], size=11.5)
-    boundary_rows = [
-        ["LLM", "Choose approved ids from vocabulary", "Raw SQL, joins, table names, writes"],
-        ["AEGIS", "Bind ids to semantic definitions", "Unknown ids, silent fallback, unsafe execution"],
-    ]
-    for r, row in enumerate(boundary_rows, start=1):
-        for c, value in enumerate(row):
-            set_cell(tbl.cell(r, c), value, size=10.6, bold=(c == 0), align=PP_ALIGN.CENTER if c == 0 else PP_ALIGN.LEFT, fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
-    style_table(tbl, margin_left=0.04, margin_right=0.04, margin_top=0.015, margin_bottom=0.015)
-    add_plain_line(s, "The model picks names from a list we wrote. It never sees a table name, and never writes SQL.")
-
-    # 14b — the step the audience keeps asking about: how the intent object
-    # actually turns into SQL. The answer is deliberately unglamorous -- two
-    # dictionary lookups and a graph walk -- and saying so is the point: there
-    # is no generation step to be confused about. Every string is from a real
-    # compile of "product revenue by category".
-    s = add_content_slide("How the Intent Becomes SQL")
-    add_flat_box(s, "The model returns only a typed intent",
-                 Inches(0.72), Inches(1.42), Inches(5.65), Inches(0.5), soft_green, primary_color, font_size=13)
-    add_sql_box(
-        s,
-        '{\n  "intent_class": "segment",\n  "metric_term": "line_item_revenue",\n  "dimension_term": "category_name"\n}',
-        Inches(0.78), Inches(2.0), Inches(5.6), Inches(1.28), font_size=11.5)
-    add_flat_box(s, "The semantic layer: a file I wrote, each approved id to a SQL fragment",
-                 Inches(0.72), Inches(3.5), Inches(5.65), Inches(0.5), light_blue, primary_color, font_size=13)
-    add_sql_box(
-        s,
-        'line_item_revenue  ->  SUM(oi.PriceExclTax)\n'
-        'category_name      ->  c.Name\n'
-        'revenue            ->  SUM(COALESCE(o.OrderTotal, 0))',
-        Inches(0.78), Inches(4.08), Inches(5.6), Inches(1.25), font_size=11.0)
-    add_bullet_text(
-        s,
-        "The compiler builds the query -- the model is never called:\n"
-        "- Pick a fixed template from the intent_class.\n"
-        "- Replace each approved id with its SQL fragment.\n"
-        "- Resolve the joins by graph search over a fixed graph.\n"
-        "- Bind filter values as parameters; scan for forbidden patterns.",
-        Inches(6.65), Inches(1.42), Inches(5.95), Inches(2.55), font_size=16, min_font_size=14, line_spacing=1.0)
-    add_sql_box(
-        s,
-        'SELECT c.Name AS label, SUM(oi.PriceExclTax) AS value\n'
-        'FROM `Order` o\n'
-        'LEFT JOIN `OrderItem` oi ON o.Id = oi.OrderId\n'
-        'LEFT JOIN `Product` p ON oi.ProductId = p.Id\n'
-        'LEFT JOIN `Product_Category_Mapping` pcm ON p.Id = pcm.ProductId\n'
-        'LEFT JOIN `Category` c ON pcm.CategoryId = c.Id\n'
-        'WHERE 1=1 AND o.Deleted = 0 AND p.Deleted = 0\n'
-        'GROUP BY c.Name  ORDER BY value DESC  LIMIT 100',
-        Inches(6.65), Inches(4.18), Inches(5.95), Inches(1.9), font_size=9.3)
-    add_plain_line(s, "Every blank is a lookup in that file or a walk over a fixed graph -- so the same intent always compiles to the same SQL.",
-                   top_inches=6.34, font_size=13)
-
-    # 12 — unlike Slide 11, this slide deliberately contains neither an intent
-    # object nor SQL. It shows the business rules the deterministic compiler
-    # preserves once a request has already been grounded.
-    s = add_content_slide(
-        "Business Rules the Compiler Enforces",
-        notes="""এই slide-এ আর Intent Object বা SQL দেখাচ্ছি না। প্রশ্ন বোঝার পরে compiler কীভাবে business meaning ঠিক রাখে, সেটিই মূল কথা। প্রথম rule হলো metric যে level-এর data মাপে—order, item, customer, বা product—breakdown-টিও সেই level-এর metric দিয়ে করতে হবে; না হলে একটি total অনেক row-তে repeat হতে পারে। অন্য দুইটি উদাহরণে deleted record বাদ দেওয়া এবং সঠিক date ও customer identity ব্যবহার করা দেখানো হয়েছে। এগুলো model-এর অনুমান নয়; semantic layer-এ আগেই লেখা rule।""")
-    add_bullet_text(
-        s,
-        "The compiler does not merely connect tables. It enforces approved business rules before any query is executed.",
-        Inches(0.86), Inches(1.40), Inches(11.45), Inches(0.52), font_size=13.5, min_font_size=13)
-
-    card_lefts = [0.72, 4.46, 8.20]
-    card_width = Inches(3.38)
-    card_top = Inches(2.02)
-    card_height = Inches(3.62)
-    card_specs = [
-        (
-            "1. Match the metric to the analysis level", light_blue,
-            "Every measure has a level: order, item, customer, or product.\n\n"
-            "The compiler uses a measure at the same level as the requested breakdown.\n\n"
-            "This prevents one total from being repeated across several rows."
-        ),
-        (
-            "2. Apply mandatory conditions", soft_green,
-            "When the resolved path uses Order, Product, or Customer, their deleted rows are excluded automatically.\n\n"
-            "Rule: platform predicates are attached by table, not remembered from the question.\n\n"
-            "Why: the LLM cannot omit a required business condition."
-        ),
-        (
-            "3. Use approved time and identity", light_blue,
-            "“Customers registered this month” uses the customer registration date—not an order date.\n\n"
-            "Customer names may be shown; grouping uses customer ID.\n\n"
-            "Why: correct period and no merging of different people with the same name."
-        ),
-    ]
-    for x, (heading, fill, body) in zip(card_lefts, card_specs):
-        add_flat_box(s, heading, Inches(x), card_top, card_width, Inches(0.62), fill, primary_color, font_size=12.4)
-        panel = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(2.72), card_width, card_height)
-        panel.fill.solid()
-        panel.fill.fore_color.rgb = RGBColor(0xFA, 0xFC, 0xFE)
-        panel.line.color.rgb = primary_color
-        panel.line.width = Pt(1)
-        add_bullet_text(s, body, Inches(x + 0.18), Inches(2.94), Inches(3.02), Inches(3.18),
-                        font_size=14.0, min_font_size=13, line_spacing=1.02)
-    add_plain_line(
-        s,
-        "Metrics, joins, filters, time anchors, grouping, and limits are declared once—then enforced consistently for every question.",
-        top_inches=6.27, font_size=12.6)
-
-    # 16
-    s = add_content_slide("Output Generation")
-    fig = os.path.join(script_dir, 'figure-08-widget-lifecycle-slide.png')
-    if os.path.exists(fig):
-        add_fit_picture(s, fig, Inches(0.85), Inches(1.45), Inches(5.7), Inches(4.35))
-    add_bullet_text(s, "Output is based on result shape, not model narration:\n- KPI: one numeric value with label.\n- Table: row/column data with responsive scrolling in the prototype.\n- Matrix: period columns such as today, week, month, year, and all time.\n- Chart-ready output: categories and values are produced from query results.\n\nThis lets the prototype show both the answer and the evidence path used to produce it.", Inches(6.8), Inches(1.78), Inches(5.45), Inches(4.45), font_size=14.2)
-
-    # 15
-    s = add_content_slide("Prototype Implementation")
-    add_bullet_text(s, "Prototype stack:\n- FastAPI backend for NL analytics requests.\n- MySQL seeded with nopCommerce-style [7] commerce data.\n- OpenAI-compatible LLM API for intent extraction.\n- Semantic-layer files define metrics, dimensions, filters, and output shapes.\n- Frontend shows answer output plus AEGIS stage evidence.", Inches(0.95), Inches(1.55), Inches(5.65), Inches(3.35), font_size=14.5)
-    add_bar_chart(
-        s, "Seeded Data Used in Evaluation",
-        ["Order items", "Orders", "Customers", "Products"],
-        [6320, 2500, 1200, 17],
-        Inches(6.95), Inches(1.55), Inches(5.35), Inches(3.35),
-        axis_max=7000, orientation="horizontal")
-    add_bullet_text(s, "Reproducibility:\n- Docker build includes app, database seed scripts, and smoke checks.\n- Implemented and evaluated on nopCommerce with MySQL.", Inches(0.95), Inches(5.18), Inches(11.2), Inches(1.35), font_size=14.5)
-
-    # The live demo is shown directly in the browser, without a presentation slide.
-
-    # The detailed prompt → intent → SQL debug walkthrough remains available in
-    # the prototype and appendix. It is omitted from the main final-defense
-    # narrative because Slides 10–12 already establish this mechanism.
+    def add_walk_table(slide, rows, left, top, widths, heights, code_columns=(), row_fills=None):
+        """Header plus body rows. A cell is text, or a list of lines / segment lists."""
+        tbl = slide.shapes.add_table(len(rows), len(widths), Inches(left), Inches(top),
+                                     Inches(sum(widths)), Inches(sum(heights))).table
+        for i, width in enumerate(widths):
+            tbl.columns[i].width = Inches(width)
+        for r, row in enumerate(rows):
+            tbl.rows[r].height = Inches(heights[r])
+            for c, value in enumerate(row):
+                cell = tbl.cell(r, c)
+                cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+                cell.margin_left = cell.margin_right = Inches(0.1)
+                cell.margin_top = cell.margin_bottom = Inches(0.03)
+                cell.fill.solid()
+                paragraphs = value if isinstance(value, list) else [value]
+                if r == 0:
+                    cell.fill.fore_color.rgb = primary_color
+                    _write_segments(cell.text_frame, [[(t, True)] for t in paragraphs], 15,
+                                    PP_ALIGN.CENTER, RGBColor(255, 255, 255))
+                    continue
+                cell.fill.fore_color.rgb = (row_fills[r - 1] if row_fills else
+                                            RGBColor(0xCF, 0xD5, 0xE8) if r % 2 else RGBColor(0xF2, 0xF3, 0xF9))
+                code = c in code_columns
+                if c == 0 and not code:
+                    paragraphs = [[(t, True)] if isinstance(t, str) else t for t in paragraphs]
+                _write_segments(cell.text_frame, paragraphs, 14 if code else 15,
+                                font=CODE_FONT if code else TEMPLATE_FONT)
+        return tbl
 
     # 17-18 — every figure below is read out of the committed result artifact
     # at build time. Nothing on these two slides is typed by hand, so the deck
@@ -1252,165 +1093,811 @@ def create_presentation():
         counts = gold_alignment.get("denominators") or {}
         generated_line = f"{counts.get('live_sql_generated_and_executed', 'not measured')}/{counts.get('supported_in_corpus', 'not measured')}"
 
-    s = add_content_slide("Evaluation Track 1: 500 Natural-Language Questions")
-    add_bullet_text(
-        s,
-        "425 questions the semantic layer should answer, 75 realistic e-commerce questions it should decline. "
-        "Every prompt in this table ran through the live LLM parser and the AEGIS pipeline.",
-        Inches(0.85), Inches(1.4), Inches(11.5), Inches(0.72), font_size=13.5)
-    tbl = s.shapes.add_table(7, 3, Inches(0.85), Inches(2.1), Inches(11.5), Inches(2.82)).table
-    for i, w in enumerate([4.45, 2.35, 4.75]):
-        tbl.columns[i].width = Inches(w)
-    add_header_row(tbl, ["End-to-end measure", "Result", "What it establishes"], size=10.8)
-    rows = [
-        ["Parser produced a typed intent", _metric(live, "parser_success"), "The live model returned parseable structured output."],
-        ["Supported questions answered", _metric(live, "supported_answer_rate"), "421 supported prompts reached ANSWER; four stopped before SQL generation."],
-        ["Generated SQL executed", "421/421 (100.0%)", "Every SQL statement actually generated by an ANSWER outcome executed against MySQL."],
-        ["Intent matched the expected answer", _metric(live, "supported_intent_exact"), "Strict parser-slot agreement against the committed target intent."],
-        ["Gold SQL semantic alignment", _gold_metric(gold_alignment, "gold_sql_semantic_alignment"), "The 421 generated SQL statements were checked against reference SQL semantics."],
-        ["Out-of-scope questions declined", _metric(live, "boundary_rejection_accuracy"), "64 rejected and 11 clarified; none was answered."],
+    def _report_mismatches(payload):
+        """Group the reports that did not match by the reason the verifier recorded."""
+        if not payload:
+            return [["not measured", "not measured"]]
+        rows, labels, no_sql, other = [], [], [], []
+        for result in payload["results"]:
+            if result["match"]:
+                continue
+            problem = (result.get("problems") or [""])[0]
+            count = re.match(r"row count mismatch: AEGIS=(\d+) oracle=(\d+)", problem)
+            if count:
+                rows.append("%s (%s vs. %s)" % (result["report"], count.group(1), count.group(2)))
+            elif "label mismatch" in problem:
+                labels.append(result["report"])
+            elif "did not produce SQL" in problem:
+                no_sql.append(result["report"])
+            else:
+                other.append(result["report"])
+        groups = [("Different number of rows", rows),
+                  ("Customer name shown, reference uses email", labels),
+                  ("No SQL produced", no_sql), ("Other difference", other)]
+        return [[name, ", ".join(reports)] for name, reports in groups if reports]
+
+    def _live_case(question_id):
+        """One recorded question from the live run, as the walkthrough slides show it."""
+        for result in (live or {}).get("results", []):
+            if result["id"] == question_id:
+                return result
+        raise ValueError("%s is missing from the live benchmark results" % question_id)
+
+    def _same_sql(shown, recorded):
+        """Stop the build if the SQL laid out on a slide is not the recorded SQL."""
+        if " ".join(shown.split()) != " ".join(recorded.split()):
+            raise ValueError("the SQL on the slide no longer matches the recorded SQL:\n" + recorded)
+
+    # The question followed from Architecture to the result, and its answer.
+    example = _live_case("NQ257")
+    example_question = "“%s”" % example["prompt"]
+    with open(os.path.join(presentation_assets_dir, "nq257_product_revenue_by_category.json"), encoding="utf-8") as fh:
+        example_rows = json.load(fh)["rows"]
+
+    # One function per slide. The order they are shown in, and the numbers in the
+    # footer, come only from DECK below, so moving a slide is a one-line change
+    # and editing one never means reading the others.
+
+    def slide_title():
+        add_title_slide(notes=
+            "সম্মানিত সভাপতি ও কমিটির সদস্যবৃন্দ, আজ আমি AEGIS নিয়ে আমার গবেষণা উপস্থাপন করছি। "
+            "এটি LLM-এর সহায়তায় নিরাপদ প্রাকৃতিক ভাষাভিত্তিক বিশ্লেষণের জন্য একটি নিয়ন্ত্রণভিত্তিক আর্কিটেকচার। "
+            "আমি মো. রিয়াজ, এবং আমার গবেষণার তত্ত্বাবধায়ক মিসেস সাহেলা রহমান।")
+
+    def slide_outline():
+        s = add_content_slide("Outline")
+        add_bullet_text(s, "1. Introduction and Problem Statement\n2. Literature Review\n3. Objectives and Contributions\n4. Research Methodology\n5. AEGIS System Architecture\n6. Semantic Layer and Compiler Rules\n7. Dataset and Prototype\n8. Evaluation\n9. Limitations, Conclusion, Future Work, and References", Inches(1.55), Inches(1.68), Inches(10.3), Inches(4.75), font_size=18)
+
+    def slide_introduction():
+        s = add_content_slide("Introduction")
+        add_bullet_text(s, "Motivation:\n- E-commerce systems store rich operational data, but built-in dashboards answer only a fixed set of questions.\n- When users need new analytical combinations, the request usually depends on a developer or BI person to translate it into report logic.\n- Natural language analytics can reduce that delay for managers, sales teams, and administrators.\n\nCentral Tension:\n- Direct LLM-to-SQL systems are flexible, but the model writes executable database code.\n- A safe analytics system should understand the question without giving the model authority to create arbitrary SQL.\n\nAEGIS Direction:\n- Use the LLM for intent extraction only.\n- Use deterministic semantic mapping and SQL compilation for execution.", Inches(1.2), Inches(1.62), Inches(11.0), Inches(5.18), font_size=16)
+
+    def slide_problem_statement():
+        s = add_content_slide("Problem Statement")
+        add_problem_statement_text(s, Inches(1.2), Inches(1.92), Inches(11.0), Inches(4.38), font_size=16)
+
+    def slide_idea_in_one_picture():
+        # 5 — the whole thesis in one picture, before any technical slide.
+        # Placed here deliberately: everything after this can be checked against it,
+        # so a non-specialist listener has somewhere to stand for the next ten
+        # slides instead of tracking eight unfamiliar stage names in the abstract.
+        s = add_content_slide("The Idea in One Picture")
+        add_bullet_text(
+            s,
+            "In a restaurant, the waiter writes down what you want — the dish, how many plates. "
+            "The waiter never walks into the kitchen and cooks it.",
+            Inches(1.1), Inches(1.5), Inches(11.1), Inches(0.8), font_size=17)
+        add_flat_box(s, "Waiter\ntakes the order", Inches(1.25), Inches(2.5), Inches(3.0), Inches(1.0), light_blue, primary_color, font_size=15)
+        add_flat_box(s, "Order form\nfixed fields only", Inches(5.0), Inches(2.5), Inches(3.0), Inches(1.0), soft_green, primary_color, font_size=15)
+        add_flat_box(s, "Kitchen\ncooks the dish", Inches(8.75), Inches(2.5), Inches(3.0), Inches(1.0), light_blue, primary_color, font_size=15)
+        for x1, x2 in [(4.25, 5.0), (8.0, 8.75)]:
+            line = s.shapes.add_connector(1, Inches(x1), Inches(3.0), Inches(x2), Inches(3.0))
+            line.line.color.rgb = primary_color
+            line.line.width = Pt(2)
+        tbl = s.shapes.add_table(4, 3, Inches(1.25), Inches(3.85), Inches(10.5), Inches(2.05)).table
+        for i, w in enumerate([3.0, 3.75, 3.75]):
+            tbl.columns[i].width = Inches(w)
+        add_header_row(tbl, ["In the restaurant", "In AEGIS", "What it cannot do"], size=12.5)
+        rows = [
+            ["The waiter", "The language model", "Cannot write or run SQL"],
+            ["The order form", "The Intent Object", "Has no field for SQL or joins"],
+            ["The kitchen", "The SQL compiler", "Cannot accept anything outside the approved list"],
+        ]
+        for r, row in enumerate(rows, start=1):
+            for c, value in enumerate(row):
+                set_cell(tbl.cell(r, c), value, size=12.5, bold=(c == 0),
+                         fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
+        style_table(tbl, margin_left=0.07, margin_right=0.07, margin_top=0.03, margin_bottom=0.03)
+        add_plain_line(s, "AI for understanding the question; system rules for execution.")
+
+    def slide_literature_review():
+        s = add_content_slide("Literature Review")
+        tbl = s.shapes.add_table(6, 3, Inches(0.78), Inches(1.55), Inches(11.82), Inches(4.4)).table
+        widths = [1.65, 5.25, 4.92]
+        for i, w in enumerate(widths):
+            tbl.columns[i].width = Inches(w)
+        add_header_row(tbl, ["Work", "Approach", "Gap / Opportunity for AEGIS"], size=12)
+        literature_rows = [
+            ["NaLIR [1]", "Translates natural language into SQL, using interaction to resolve ambiguity.", "Opportunity to combine ambiguity handling with an approved semantic layer for query construction."],
+            ["nl4dv [2]", "Takes a natural-language query and tabular data, then outputs data attributes, analytic tasks, and suggested visualization specifications as JSON.", "Focuses on visualization; opportunity to address controlled SQL construction."],
+            ["RAT-SQL [3]", "Uses relation-aware schema encoding to improve table and column linking before the model generates SQL.", "Improves schema selection, but the model still writes the final SQL; business definitions remain inferred rather than approved."],
+            ["PICARD [4]", "Uses incremental parsing to reject invalid tokens during model-generated SQL.", "Constrains SQL syntax during decoding, but does not replace model-authored query meaning with approved definitions."],
+            ["G-SQL [5] / TriSQL [6]", "G-SQL maps question terms to the schema and uses guided templates; TriSQL selects relevant schema, generates SQL, and refines it based on query complexity.", "Opportunity to combine LLM-based intent extraction with SQL compiled from an approved semantic layer."],
+        ]
+        for r, row in enumerate(literature_rows, start=1):
+            for c, text in enumerate(row):
+                set_cell(tbl.cell(r, c), text, size=12, bold=(c == 0), fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
+        style_table(tbl, margin_left=0.04, margin_right=0.04, margin_top=0.015, margin_bottom=0.015)
+        add_plain_line(s, "AEGIS separates language understanding from SQL construction: the LLM extracts intent; an approved semantic layer and deterministic compiler produce SQL.", top_inches=6.25, font_size=13)
+
+    def slide_objectives():
+        s = add_content_slide("Objectives and Contributions")
+        tbl = s.shapes.add_table(5, 2, Inches(0.9), Inches(1.8), Inches(11.55), Inches(4.6)).table
+        tbl.columns[0].width = Inches(4.0)
+        tbl.columns[1].width = Inches(7.55)
+        add_header_row(tbl, ["Objective", "Contribution"], size=17)
+        rows = [
+            ["Reduce execution risk", "Separate natural-language understanding from SQL creation."],
+            ["Make analytics auditable", "Define metrics, dimensions, filters, join paths, and output shapes in a semantic layer."],
+            ["Assess answer coverage and boundary decisions", "Run 500 fixed questions through the live model: 425 to answer, and 75 to decline or clarify."],
+            ["Check query meaning and returned values", "Compare generated queries with Gold SQL, and results with 20 reference reports, on a nopCommerce [7] test database."],
+        ]
+        for r, row in enumerate(rows, start=1):
+            for c, text in enumerate(row):
+                set_cell(tbl.cell(r, c), text, size=17, bold=(c == 0), fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
+        style_table(tbl)
+
+    def slide_methodology():
+        # 8 — Design-Science Research is the method: an evaluated artifact is
+        # designed, built, assessed against fixed evidence, then refined.
+        s = add_content_slide(
+            "Research Methodology",
+            notes="""এই গবেষণায় Design-Science Research অনুসরণ করা হয়েছে। প্রথমে দেখেছি, মডেল সরাসরি SQL লিখলে কী সমস্যা হয়। এরপর AEGIS-এর নকশা করেছি। নকশাটি পরীক্ষার জন্য একটি system-এ, nopCommerce-এ, prototype বানিয়েছি। শেষে fixed evaluation evidence দিয়ে পরীক্ষা করে পাওয়া defect—যেমন grain, mandatory filter, customer grouping, ও time-anchor—refine করেছি।""")
+        methodology_steps = [
+            ("1. Analyze problem", "SQL written by a model can break reporting rules, count the wrong records, or be hard to reuse."),
+            ("2. Design AEGIS artifact", "Typed intent, semantic layer, deterministic compiler, and terminal outcomes."),
+            ("3. Build prototype", "The design implemented for one test system, nopCommerce with MySQL."),
+            ("4. Evaluate", "500 live questions, a Gold SQL review, and 20 reference reports."),
+            ("5. Refine", "Use findings to correct grain, filters, identity grouping, and time anchors."),
+        ]
+        tbl = s.shapes.add_table(6, 2, Inches(0.78), Inches(1.52), Inches(7.05), Inches(4.72)).table
+        tbl.columns[0].width = Inches(2.30)
+        tbl.columns[1].width = Inches(4.75)
+        add_header_row(tbl, ["Design-Science step", "How it was applied in this research"], size=15)
+        for r, row in enumerate(methodology_steps, start=1):
+            for c, value in enumerate(row):
+                set_cell(tbl.cell(r, c), value, size=15, bold=(c == 0),
+                         fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
+        style_table(tbl, margin_left=0.07, margin_right=0.07, margin_top=0.03, margin_bottom=0.03)
+
+        flow_x, flow_w, flow_h = 8.35, 3.90, 0.54
+        flow_items = ["Analyze", "Design", "Build", "Evaluate", "Refine"]
+        for i, label in enumerate(flow_items):
+            top = 1.58 + i * 0.82
+            add_flat_box(s, label, Inches(flow_x), Inches(top), Inches(flow_w), Inches(flow_h),
+                         soft_green if i in (1, 4) else light_blue, primary_color, font_size=15)
+            if i < len(flow_items) - 1:
+                arrow = s.shapes.add_connector(1, Inches(flow_x + flow_w / 2), Inches(top + flow_h),
+                                               Inches(flow_x + flow_w / 2), Inches(top + 0.82))
+                arrow.line.color.rgb = primary_color
+                arrow.line.width = Pt(1.8)
+
+    # Slides from here to slide_no_answer follow one recorded question through
+    # the pipeline. Intent, SQL and counts are read from the live run.
+
+    def slide_architecture():
+        s = add_content_slide("Proposed AEGIS Architecture: One Question, Seven Stages")
+        add_rich_box(s, [[("Our example question:  ", True, primary_color), (example_question, False)]],
+                     3.2, 1.8, 6.93, 0.52, white, font_size=17)
+        stages = [
+            ("LLM Intent Parser", "Reads the question and fills a form", light_blue),
+            ("Structured Intent Validator", "Checks every field of the form", soft_green),
+            ("Semantic Mapper", "Looks up our approved definitions", soft_green),
+            ("Permission Rewriter", "Place for access rules (design point)", RGBColor(0xF5, 0xF5, 0xF5)),
+            ("Query Compiler and Executor", "Builds, checks and runs the SQL", soft_green),
+            ("Visualization Selector", "Picks a chart or a table", soft_green),
+            ("Widget Engine", "Saves the report for reuse", soft_green),
+        ]
+        left, width, gap = 0.72, 1.56, 0.16
+        add_rich_box(s, [[("The model", True, white)]], left, 2.5, width, 0.42, primary_color)
+        add_rich_box(s, [[("Application code with fixed rules: the model is not called again", True, white)]],
+                     left + width + gap, 2.5, 6 * width + 5 * gap, 0.42, dark_green, dark_green)
+        for i, (name, role, fill) in enumerate(stages):
+            x = left + i * (width + gap)
+            add_rich_box(s, [[(str(i + 1), True, primary_color, 18)], [(name, True, primary_color, 14)], [(role, False, None, 13)]],
+                         x, 3.05, width, 1.95, fill, space_after=3)
+            if i < len(stages) - 1:
+                add_arrow(s, x + width, 4.02, x + width + gap, 4.02)
+        exit_left = left + width + gap
+        exit_width = 2 * width + gap
+        add_rich_box(s, [[("Unclear: ask the user", True)], [("Outside the list: decline", True)]],
+                     exit_left, 5.42, exit_width, 0.68, soft_amber, amber, font_size=14)
+        add_arrow(s, exit_left + exit_width / 2, 5.0, exit_left + exit_width / 2, 5.42, amber)
+        add_rich_text(s, ["In both cases no SQL is built. The next slides follow the example question through these stages."],
+                      exit_left + exit_width + 0.25, 5.45, 6.3, 0.65, font_size=15, anchor=MSO_ANCHOR.MIDDLE)
+        add_plain_line(s, "The AI only understands the question. Rules that we wrote decide what the database runs.", font_size=15)
+
+    def slide_step1_form():
+        intent = example["parsed_intent"]
+        s = add_content_slide("Step 1: The Model Fills a Form")
+        add_rich_box(s, [[("User asks", True, primary_color)], example_question], 0.72, 1.85, 3.55, 1.0, white)
+        add_rich_box(s, [[("Language model", True, primary_color)], "reads the question and our approved list of names"],
+                     0.72, 3.3, 3.55, 1.15, light_blue)
+        add_rich_box(s, [[("No SQL in the form", True, primary_color)],
+                         "It has no field for a query, a table or a join. Step 2 rejects unknown names."],
+                     0.72, 4.9, 3.55, 1.15, soft_amber, amber)
+        add_arrow(s, 2.5, 2.85, 2.5, 3.3)
+        add_arrow(s, 4.27, 3.87, 4.75, 3.87)
+        add_rich_text(s, [[("The Intent Object returned for our question", True, primary_color)]], 4.75, 1.8, 7.85, 0.4, font_size=17)
+        add_walk_table(s, [
+            ["Field", "Model’s answer", "Meaning"],
+            ["Task class", intent["intent_class"], "One measure, split into groups"],
+            ["Measure", intent["metric_term"], "Product revenue"],
+            ["Grouping", intent["dimension_term"], "One row for each category"],
+            ["Time window", intent["time_term"] or "(empty)", "No period was asked for"],
+            ["Filters", str(intent["filters"] or "(empty)"), "No condition was asked for"],
+            ["Confidence", intent["confidence"], "The model reported no doubt"],
+        ], 4.75, 2.25, [2.0, 2.55, 3.3], [0.51] * 7, code_columns=(1,))
+        add_rich_text(s, ["Source: recorded live run, question NQ257, 11 December 2026. Main fields shown."], 4.75, 5.88, 7.85, 0.35, font_size=12)
+        add_plain_line(s, "Like a waiter’s order form: fixed boxes, filled with names from our menu.", font_size=15)
+
+    def slide_step2_meaning():
+        s = add_content_slide("Step 2: Every Name Is Checked and Given Its Meaning")
+        add_rich_text(s, [[("The semantic layer is our dictionary: ", True, primary_color),
+                           ("approved name, business meaning, and the exact database expression.", False)]], 0.72, 1.76, 11.88, 0.4, font_size=17)
+        add_walk_table(s, [
+            ["Name in the form", "Approved business meaning", "What the database will use"],
+            ["line_item_revenue", "Product revenue: sum of item prices before tax", "SUM(oi.PriceExclTax)"],
+            ["category_name", "Name of the product category", "c.Name"],
+            ["segment", "Report shape: one measure for each group", "SELECT ... GROUP BY ..."],
+            ["(always added)", "Deleted orders and products must not be counted", "o.Deleted = 0, p.Deleted = 0"],
+        ], 0.72, 2.28, [2.75, 5.0, 4.13], [0.5] * 5, code_columns=(0, 2))
+        for x, name, meaning, fill, border in [
+            (0.72, "ANSWER", "All names are approved. Build the query.", soft_green, dark_green),
+            (4.76, "CLARIFY", "In scope but unclear. Ask the user.", soft_amber, amber),
+            (8.80, "REJECT", "Not in the approved definitions. Stop.", soft_red, dark_red),
+        ]:
+            add_rich_box(s, [[(name, True, border, 17)], meaning], x, 5.05, 3.8, 0.98, fill, border)
+        add_plain_line(s, "Our question passes: both names are in the dictionary, so it gets ANSWER and moves on.", font_size=15)
+
+    def slide_step3_sql():
+        s = add_content_slide("Step 3: The Compiler Assembles the SQL")
+        parts = [
+            (["SELECT c.Name AS label,", "       SUM(oi.PriceExclTax) AS value"],
+             "Dictionary (Step 2): ", "category name and product revenue", light_blue, 0.68),
+            (["FROM `Order` o",
+              "LEFT JOIN `OrderItem` oi ON o.Id = oi.OrderId",
+              "LEFT JOIN `Product` p ON oi.ProductId = p.Id",
+              "LEFT JOIN `Product_Category_Mapping` pcm",
+              "       ON p.Id = pcm.ProductId",
+              "LEFT JOIN `Category` c ON pcm.CategoryId = c.Id"],
+             "Declared join path: ", "Order, item, product, category. The program finds the route on a fixed map.", soft_green, 1.72),
+            (["WHERE 1=1 AND o.Deleted = 0 AND p.Deleted = 0"],
+             "Mandatory rules: ", "added because these tables are used", soft_amber, 0.55),
+            (["GROUP BY c.Name ORDER BY value desc", "LIMIT 100"],
+             "Report template: ", "“segment”, with a default cap of 100 rows", RGBColor(0xEF, 0xE6, 0xF5), 0.68),
+        ]
+        _same_sql(" ".join(line for part in parts for line in part[0]), example["sql"])
+        add_walk_table(s, [["Final SQL (complete)", "Where this part comes from"]]
+                       + [[lines, [[(source, True), (detail, False)]]] for lines, source, detail, _, _ in parts],
+                       0.72, 1.85, [7.75, 4.13], [0.4] + [part[4] for part in parts],
+                       code_columns=(0,), row_fills=[part[3] for part in parts])
+        add_plain_line(s, "The query is built from parts we approved. The model wrote none of it, and the same form gives the same SQL.", font_size=15)
+
+    def slide_step4_result():
+        if len(example_rows) != example["row_count"]:
+            raise ValueError("the result rows no longer match the recorded row count")
+        s = add_content_slide("Step 4: The SQL Is Checked, Run and Shown")
+        steps = [
+            ("1. Screen:  ", "Stop if a forbidden word such as INSERT, UPDATE, DELETE or DROP appears", soft_amber),
+            ("2. Run:  ", "MySQL executes the query and returns %d rows, one for each category with sales" % len(example_rows), light_blue),
+            ("3. Show:  ", "The numbers on the chart come from the database, not from the model", soft_green),
+        ]
+        for i, (name, detail, fill) in enumerate(steps):
+            y = 1.85 + i * 1.12
+            add_rich_box(s, [[(name, True, primary_color), (detail, False)]], 0.72, y, 4.6, 0.88, fill, align=PP_ALIGN.LEFT)
+            if i < len(steps) - 1:
+                add_arrow(s, 3.02, y + 0.88, 3.02, y + 1.12)
+        add_rich_box(s, [[("Separate check:  ", True, primary_color),
+                          ("the “Sales by category” reference query returned the same %d rows" % len(example_rows), False)]],
+                     0.72, 5.21, 4.6, 0.86, white, align=PP_ALIGN.LEFT)
+        data = CategoryChartData(number_format='0.0')
+        data.categories = [row["label"] for row in example_rows]
+        data.add_series("Product revenue (million)", [row["value"] / 1e6 for row in example_rows])
+        chart = s.shapes.add_chart(XL_CHART_TYPE.BAR_CLUSTERED, Inches(5.6), Inches(1.78), Inches(7.0), Inches(4.05), data).chart
+        chart.has_legend = False
+        chart.has_title = True
+        _write_segments(chart.chart_title.text_frame,
+                        [[("Product Revenue by Category (million, synthetic test data)", True, primary_color)]], 15, PP_ALIGN.CENTER)
+        plot = chart.plots[0]
+        plot.gap_width = 45
+        plot.has_data_labels = True
+        plot.data_labels.number_format = '0.0'
+        plot.data_labels.number_format_is_linked = False
+        plot.data_labels.position = XL_LABEL_POSITION.OUTSIDE_END
+        for font in (plot.data_labels.font, chart.category_axis.tick_labels.font):
+            font.size = Pt(14)
+            font.name = TEMPLATE_FONT
+            font.color.rgb = BODY_COLOR
+        plot.series[0].format.fill.solid()
+        plot.series[0].format.fill.fore_color.rgb = primary_color
+        chart.category_axis.reverse_order = True
+        chart.category_axis.has_major_gridlines = False
+        chart.category_axis.format.line.color.rgb = RGBColor(0x99, 0x99, 0x99)
+        chart.value_axis.visible = False
+        chart.value_axis.has_major_gridlines = False
+        chart.value_axis.minimum_scale = 0
+        chart.value_axis.maximum_scale = max(row["value"] for row in example_rows) / 1e6 * 1.14
+        add_rich_text(s, ["2,500 seeded orders. The prototype draws this as a pie chart; bars are easier to read here."], 5.6, 5.83, 7.0, 0.3, font_size=12)
+        add_plain_line(s, "One plain question became a checked query, and the database supplied every number.", font_size=15)
+
+    def slide_no_answer():
+        s = add_content_slide("When AEGIS Does Not Answer")
+        cases = [
+            (0.72, "NQ191", "CLARIFY", soft_amber, amber, "“Refunds” can mean the amount returned or the number of refunded orders.", "AEGIS asks which one is meant."),
+            (6.79, "NQ437", "REJECT", soft_red, dark_red, "Supplier and late delivery are not in the approved definitions.", "AEGIS says so and stops."),
+        ]
+        for x, question_id, decision, fill, border, reason, action in cases:
+            case = _live_case(question_id)
+            if case["resolution_outcome"] != decision.lower() or case["sql"]:
+                raise ValueError("%s is no longer recorded as %s without SQL" % (question_id, decision))
+            question = case["prompt"][0].upper() + case["prompt"][1:]
+            add_rich_box(s, [[("Question:  ", True, primary_color), ("“%s”" % question, False)]], x, 1.85, 5.81, 0.62, white, font_size=16)
+            add_arrow(s, x + 2.9, 2.47, x + 2.9, 2.75)
+            add_rich_box(s, [[("What is wrong:  ", True, primary_color), (reason, False)]], x, 2.75, 5.81, 0.78, light_blue)
+            add_arrow(s, x + 2.9, 3.53, x + 2.9, 3.81)
+            add_rich_box(s, [[(decision, True, border, 20)], action + "  No SQL is built."], x, 3.81, 5.81, 0.95, fill, border, font_size=16)
+        metrics = live["metrics"]
+        rejected, clarified = metrics["boundary_rejected"]["n"], metrics["boundary_clarified"]["n"]
+        total = metrics["boundary_rejected"]["of"]
+        add_rich_text(s, [[("Live test: %d questions that should be declined or clarified" % total, True, primary_color)]],
+                      0.72, 4.92, 11.88, 0.35, font_size=16, align=PP_ALIGN.CENTER)
+        for x, count, label in [(0.72, rejected, "rejected"), (4.76, clarified, "asked for clarification"),
+                                (8.80, total - rejected - clarified, "answered")]:
+            add_rich_box(s, [[("%d  " % count, True, primary_color, 24), (label, False, None, 16)]], x, 5.32, 3.8, 0.78, white, pale_border)
+        add_plain_line(s, "If a term is unclear or not defined, the user gets a question or a refusal, not a guessed number.", font_size=15)
+
+    def slide_semantic_layer():
+        # 10 — a compact diagram establishes the structure; the right panel states
+        # the concrete implementation artifacts without repeating another query example.
+        s = add_content_slide("Backup: The Semantic Layer")
+        fig = os.path.join(figures_dir, 'figure-04-semantic-layer-modularity.png')
+        if os.path.exists(fig):
+            add_fit_picture(s, fig, Inches(0.5), Inches(1.9), Inches(6.2), Inches(4.8))
+        add_bullet_text(s, "Implemented per target system:\n- Business vocabulary: approved metrics, dimensions, filters, and time periods.\n- Metric definitions: SQL expressions such as order count, revenue, average order value, and customer count.\n- Dimension definitions: status, customer, product, manufacturer, category, date, and geography.\n- Join policy: allowed tables and join paths from the nopCommerce [7] schema.\n- Output contracts: table, matrix, KPI, and chart-ready shapes.", Inches(6.75), Inches(1.78), Inches(5.5), Inches(4.55), font_size=14.5)
+
+    def slide_business_rules():
+        # The rule types are the subject; nopCommerce appears only as the example.
+        # The longer nopCommerce wording is in slide_backup_business_rules.
+        s = add_content_slide(
+            "Rules AEGIS Applies While Building SQL",
+            notes="""এই slide-এর বিষয় AEGIS-এর নিয়ম, কোনো দোকানের নিয়ম নয়। SQL ঠিকমতো চললেও হিসাব ভুল হতে পারে, তাই তিন ধরনের নিয়ম semantic layer-এ আগেই ঘোষণা করা থাকে। এক, row grain: একটি record কী বোঝায়। Measure আর grouping-এর স্তর না মিললে AEGIS মানানসই measure নেয়, না থাকলে উত্তর দেয় না। উদাহরণে order total প্রতিটি item-এর সঙ্গে যোগ করলে একই টাকা বারবার গোনা হতো। দুই, mandatory predicate: কোনো table ব্যবহার হলেই তার শর্ত নিজে থেকে যোগ হয়, প্রশ্নে বলা না থাকলেও। তিন, time rule: কোন measure-এর সময় কোন তারিখ ধরে হিসাব হবে। নতুন system-এ বসালে এই ঘোষণাগুলো সেই system-এর জন্য লিখতে হবে। আমরা পরীক্ষা করেছি একটি nopCommerce database-এ; অন্য system-এ পরীক্ষা ভবিষ্যতের কাজ।""")
+        add_rich_text(s, ["The semantic layer declares these rules for each deployment. The model does not decide them."],
+                      0.72, 1.78, 11.88, 0.42, font_size=18)
+        rows = [
+            ["Rule type", "What AEGIS does", "Example from nopCommerce"],
+            ["Row grain",
+             "Each measure declares what one record represents. If the grouping does not fit, AEGIS uses a matching measure or declines.",
+             "Revenue by category adds item amounts, not order totals."],
+            ["Mandatory predicate",
+             "A condition declared for a table is added whenever a query uses that table.",
+             "Deleted orders, products and customers are left out."],
+            ["Time rule",
+             "Each measure declares which date a time period applies to.",
+             "“Customers registered this month” uses the registration date."],
+        ]
+        tbl = s.shapes.add_table(len(rows), 3, Inches(0.72), Inches(2.4), Inches(11.88), Inches(3.55)).table
+        for i, width in enumerate([2.45, 5.33, 4.1]):
+            tbl.columns[i].width = Inches(width)
+        add_header_row(tbl, rows[0], size=17)
+        for row, height in zip(tbl.rows, [0.5, 1.15, 0.95, 0.95]):
+            row.height = Inches(height)
+        for r, row in enumerate(rows[1:], start=1):
+            for c, text in enumerate(row):
+                set_cell(tbl.cell(r, c), text, size=18, bold=(c == 0),
+                         fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
+        style_table(tbl, margin_left=0.1, margin_right=0.1, margin_top=0.03, margin_bottom=0.03)
+        add_plain_line(s, "The rule types belong to AEGIS. The examples come from nopCommerce, the one system we tested.", font_size=15)
+
+    def slide_output_generation():
+        s = add_content_slide("Backup: Output Generation")
+        fig = os.path.join(script_dir, 'figure-08-widget-lifecycle-slide.png')
+        if os.path.exists(fig):
+            add_fit_picture(s, fig, Inches(0.85), Inches(1.45), Inches(5.7), Inches(4.35))
+        add_bullet_text(s, "Output is based on result shape, not model narration:\n- KPI: one numeric value with label.\n- Table: row/column data with responsive scrolling in the prototype.\n- Matrix: period columns such as today, week, month, year, and all time.\n- Chart-ready output: categories and values are produced from query results.\n\nThis lets the prototype show both the answer and the evidence path used to produce it.", Inches(6.8), Inches(1.78), Inches(5.45), Inches(4.45), font_size=14.2)
+
+    def slide_prototype():
+        s = add_content_slide("Prototype Used to Test AEGIS")
+        add_bullet_text(s, "Prototype stack:\n- FastAPI backend for NL analytics requests.\n- MySQL seeded with nopCommerce-style [7] commerce data.\n- OpenAI-compatible LLM API for intent extraction.\n- Semantic-layer files define metrics, dimensions, filters, and output shapes.\n- Frontend shows answer output plus AEGIS stage evidence.", Inches(0.95), Inches(1.55), Inches(5.65), Inches(3.35), font_size=14.5)
+        add_bar_chart(
+            s, "Seeded Data Used in Evaluation",
+            ["Order items", "Orders", "Customers", "Products"],
+            [6320, 2500, 1200, 17],
+            Inches(6.95), Inches(1.55), Inches(5.35), Inches(3.35),
+            axis_max=7000, orientation="horizontal")
+        add_bullet_text(s, "Reproducibility:\n- Docker build includes app, database seed scripts, and smoke checks.\n- Tested on one system: a nopCommerce-compatible MySQL database.", Inches(0.95), Inches(5.18), Inches(11.2), Inches(1.35), font_size=14.5)
+
+        # The live demo is shown directly in the browser, without a presentation slide.
+
+        # The detailed prompt → intent → SQL debug walkthrough remains available in
+        # the prototype and appendix. It is omitted from the main final-defense
+        # narrative because the Step 1 to Step 4 slides already establish this mechanism.
+
+    def slide_evaluation_questions():
+        metrics = live["metrics"]
+        answered, declined = metrics["supported_answer_rate"], metrics["boundary_rejection_accuracy"]
+        ran = metrics["supported_execution_validity"]["n"]
+        generated = gold_alignment["denominators"]["live_sql_generated_and_executed"]
+        aligned = gold_alignment["metrics"]["gold_sql_semantic_alignment"]
+        s = add_content_slide("Evaluation Track 1: 500 Natural-Language Questions")
+        add_rich_text(s, ["AEGIS should answer %d of these questions and should not answer the other %d. All %d ran through the live model."
+                          % (answered["of"], declined["of"], metrics["parser_success"]["of"])],
+                      0.72, 1.76, 11.88, 0.4, font_size=18)
+        rows = [
+            ("Parser produced a typed intent", _metric(live, "parser_success"),
+             "The model returned a usable form every time."),
+            ("Supported questions answered", _metric(live, "supported_answer_rate"),
+             "%d stopped before any SQL was built." % (answered["of"] - answered["n"])),
+            ("Generated SQL executed", "%d/%d (%.1f%%)" % (ran, generated, 100.0 * ran / generated),
+             "Every generated query ran on MySQL."),
+            ("Intent matched the expected answer", _metric(live, "supported_intent_exact"),
+             "Every field equal to the expected intent."),
+            ("Gold SQL semantic alignment", _gold_metric(gold_alignment, "gold_sql_semantic_alignment"),
+             "%d differed, mostly in the row limit." % (aligned["of"] - aligned["n"])),
+            ("Out-of-scope questions declined", _metric(live, "boundary_rejection_accuracy"),
+             "%d rejected and %d clarified. None was answered."
+             % (metrics["boundary_rejected"]["n"], metrics["boundary_clarified"]["n"])),
+        ]
+        tbl = s.shapes.add_table(len(rows) + 1, 3, Inches(0.72), Inches(2.24), Inches(11.88), Inches(3.22)).table
+        for i, width in enumerate([4.3, 2.28, 5.3]):
+            tbl.columns[i].width = Inches(width)
+        add_header_row(tbl, ["End-to-end measure", "Result", "What it shows"], size=16)
+        for row in tbl.rows:
+            row.height = Inches(0.46)
+        for r, row in enumerate(rows, start=1):
+            main = row[0].startswith("Gold SQL")
+            for c, text in enumerate(row):
+                set_cell(tbl.cell(r, c), text, size=17, bold=main or c == 1,
+                         align=PP_ALIGN.CENTER if c == 1 else PP_ALIGN.LEFT,
+                         fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
+        style_table(tbl, margin_left=0.1, margin_right=0.1, margin_top=0.02, margin_bottom=0.02)
+        add_rich_text(s, [[("Gold SQL semantic alignment ", True, primary_color),
+                           ("compares each generated query with a reference query written separately: metric, grain, joins, "
+                            "filters, time window, grouping, projection, ordering and limit.", False)]],
+                      0.72, 5.56, 11.88, 0.6, font_size=15)
+        add_plain_line(s, "%d of the %d generated queries had the same meaning as the Gold SQL. We did this review ourselves."
+                       % (aligned["n"], aligned["of"]), font_size=15)
+
+    def slide_evaluation_reports():
+        s = add_content_slide("Evaluation Track 2: 20 Reference Reports")
+        add_bullet_text(
+            s,
+            "Where possible, references follow nopCommerce 5.00.0 reporting rules; some use definitions set for this study.",
+            Inches(0.85), Inches(1.44), Inches(11.6), Inches(0.45), font_size=14, min_font_size=14)
+        suite_line = (f"{suite['reproduced']}/{suite['total']}" if suite else "not measured")
+        diff_line = (f"{diff['matched']}/{diff['total']} ({diff['accuracy']:.1f}%)" if diff else "not measured")
+        tbl = s.shapes.add_table(3, 3, Inches(0.85), Inches(2.02), Inches(11.5), Inches(1.52)).table
+        for i, w in enumerate([3.6, 2.2, 5.7]):
+            tbl.columns[i].width = Inches(w)
+        add_header_row(tbl, ["Check", "Result", "What it does and does not show"], size=12.5)
+        rows = [
+            ["Report reached an answer\nand compiled to SQL", suite_line,
+             "Coverage of the report shape. Not correctness — several once passed this while silently wrong."],
+            ["Result set matched the\nreference query", diff_line,
+             "The check that tests the claim: same database, same rows, same values."],
+        ]
+        for r, row in enumerate(rows, start=1):
+            for c, text in enumerate(row):
+                set_cell(tbl.cell(r, c), text, size=12.5, bold=(c == 1),
+                         align=PP_ALIGN.CENTER if c == 1 else PP_ALIGN.LEFT,
+                         fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
+        style_table(tbl, margin_left=0.06, margin_right=0.06, margin_top=0.025, margin_bottom=0.025)
+        add_flat_box(s, "The five reports that did not match, and why", Inches(0.85), Inches(3.72), Inches(11.5), Inches(0.48), soft_green, primary_color, font_size=13)
+        # Read from the differential artifact. Typed by hand, this table once
+        # listed a report that had matched and left out one that had not.
+        rows = _report_mismatches(diff)
+        tbl = s.shapes.add_table(len(rows) + 1, 2, Inches(0.85), Inches(4.27), Inches(11.5), Inches(1.6)).table
+        tbl.columns[0].width = Inches(4.6)
+        tbl.columns[1].width = Inches(6.9)
+        add_header_row(tbl, ["Difference", "Reports affected"], size=12.5)
+        for r, row in enumerate(rows, start=1):
+            for c, text in enumerate(row):
+                set_cell(tbl.cell(r, c), text, size=12.5, bold=False,
+                         fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
+        style_table(tbl, margin_left=0.07, margin_right=0.07, margin_top=0.035, margin_bottom=0.035)
+        add_plain_line(s, "15 reports matched fully. Where the customer label differed, the check stopped there, so those values stay unconfirmed.")
+
+    def slide_limitations():
+        s = add_content_slide("Current Limitations and Boundaries")
+        add_bullet_text(
+            s,
+            "- The prototype is evaluated on one nopCommerce deployment using MySQL; it does not establish cross-domain generality.\n"
+            "- The semantic layer is finite: telemetry, campaign attribution, sentiment, forecasting, churn, and other undeclared concepts cannot be answered.\n"
+            "- The compiler is deterministic, but intent extraction still depends on the configured LLM and may misread vague language.\n"
+            "- Database result-set verification covers 20 standard reports; the 421 Gold SQL review is static and author-led.\n"
+            "- Widget persistence is prototype-level, and role-based permission rewriting is demonstrated rather than evaluated.",
+            Inches(1.1), Inches(1.58), Inches(11.1), Inches(4.95), font_size=18, min_font_size=16, line_spacing=1.08)
+
+    def slide_conclusion():
+        answered = live["metrics"]["supported_answer_rate"]
+        aligned = gold_alignment["metrics"]["gold_sql_semantic_alignment"]
+        s = add_content_slide("Conclusion")
+        add_bullet_text(
+            s,
+            "- The LLM only extracts the intent. Application code builds the SQL.\n"
+            "- The semantic layer holds the approved metrics, dimensions, joins, filters and time rules.\n"
+            "- Unclear or unsupported requests are clarified or rejected, and no SQL is built for them.\n"
+            f"- In the live benchmark, {answered['n']} of {answered['of']} supported questions were answered, and "
+            f"{aligned['n']} of the {aligned['of']} generated queries aligned with the Gold SQL.\n"
+            f"- In the report comparison, {diff['matched']} of {diff['total']} result sets matched the reference queries.\n"
+            "- A query can run and still have the wrong meaning, so the two were checked separately.",
+            Inches(1.1), Inches(1.72), Inches(11.1), Inches(4.8), font_size=18, min_font_size=16, line_spacing=1.08)
+
+    def slide_future_work():
+        s = add_content_slide("Future Work")
+        add_bullet_text(
+            s,
+            "- Evaluate AEGIS on another e-commerce or operational system by defining a new semantic layer.\n"
+            "- Add PostgreSQL and SQL Server compiler modules.\n"
+            "- Collect natural-language questions from store owners or administrators and use independent annotation.\n"
+            "- Extend database result-set comparison beyond the 20 standard reports.\n"
+            "- Improve clarification for ambiguous requests and add approved concepts for new reporting needs.\n"
+            "- Move widgets to transactional storage and enforce deployment-specific role and row-security rules.",
+            Inches(1.1), Inches(1.58), Inches(11.1), Inches(4.95), font_size=18, min_font_size=16, line_spacing=1.08)
+
+    def slide_references():
+        s = add_content_slide("References")
+        # Full citations remain on one slide; use the whole clear content area and
+        # compact paragraph spacing so the selected 16 pt text stays readable.
+        refs_box = s.shapes.add_textbox(Inches(0.8), Inches(1.52), Inches(11.75), Inches(5.22))
+        refs_tf = refs_box.text_frame
+        refs_tf.word_wrap = True
+        references = [
+            "[1] Li, F., & Jagadish, H. V. (2014). Constructing an interactive natural language interface for relational databases. PVLDB.",
+            "[2] Narechania, A., Srinivasan, A., & Stasko, J. (2021). nl4dv: A toolkit for generating analytic specifications from natural language. IEEE TVCG.",
+            "[3] Wang, B., Shin, R., Liu, X., Polozov, O., & Richardson, M. (2020). RAT-SQL: Relation-aware schema encoding and linking for text-to-SQL parsers. ACL.",
+            "[4] Scholak, T., Schucher, N., & Bahdanau, D. (2021). PICARD: Parsing incrementally for constrained auto-regressive decoding. EMNLP.",
+            "[5] Shalaan, H. S. et al. (2025). G-SQL: A schema-aware and rule-guided approach for robust natural language to SQL translation. IEEE Access.",
+            "[6] Su, X. et al. (2026). A robust natural language text-to-SQL generation framework with dynamic strategies based on LLMs. Scientific Reports.",
+            "[7] nopSolutions. nopCommerce open-source e-commerce platform. GitHub repository.",
+        ]
+        for i, ref_text in enumerate(references):
+            p = refs_tf.paragraphs[0] if i == 0 else refs_tf.add_paragraph()
+            run = p.add_run()
+            run.text = ref_text
+            run.font.name = TEMPLATE_FONT
+            run.font.size = Pt(16)
+            run.font.color.rgb = BODY_COLOR
+            _set_hanging_indent(p, 0.3, -0.3)
+            p.space_after = Pt(3)
+            p.line_spacing = 0.92
+
+    def slide_thank_you():
+        s = add_content_slide("Thank You & Discussion")
+        qa = s.shapes.add_textbox(Inches(1), Inches(2.6), Inches(11.3), Inches(2))
+        qtf = qa.text_frame
+        p1 = qtf.paragraphs[0]
+        p1.text = "THANK YOU!"
+        p1.alignment = PP_ALIGN.CENTER
+        p1.font.size = Pt(36)
+        p1.font.name = TEMPLATE_FONT
+        p1.font.bold = True
+        p1.font.color.rgb = primary_color
+        p2 = qtf.add_paragraph()
+        p2.text = "Questions & Final Defense Discussion"
+        p2.alignment = PP_ALIGN.CENTER
+        p2.font.size = Pt(20)
+        p2.font.name = TEMPLATE_FONT
+        p2.font.italic = True
+        p2.font.color.rgb = RGBColor(70, 70, 70)
+
+    def slide_backup_filter():
+        case = _live_case("NQ319")
+        condition = case["parsed_intent"]["filters"][0]
+        sql = ["SELECT p.Name AS `Product Name`,",
+               "       p.StockQuantity AS `Stock Qty`,",
+               "       p.ApprovedTotalReviews AS `Reviews`",
+               "FROM `Product` p",
+               "WHERE 1=1 AND p.Price > @p0 AND p.Deleted = 0",
+               "LIMIT 100"]
+        _same_sql(" ".join(sql), case["sql"])
+        s = add_content_slide("Backup: How a Filter Value Is Handled")
+        add_rich_box(s, [[("Question:  ", True, primary_color), ("“%s”" % case["prompt"], False)]], 0.72, 1.85, 11.88, 0.58, white, font_size=17)
+        add_walk_table(s, [
+            ["Stage", "Recorded value"],
+            ["Filter in the form", "field: %(field)s,  operator: %(operator)s,  value: %(value)s" % condition],
+            ["Compiled SQL", sql],
+            ["Bound separately", "@p0 = %s" % condition["value"]],
+            ["Result", "%d rows" % case["row_count"]],
+        ], 0.72, 2.7, [2.7, 9.18], [0.4, 0.45, 1.65, 0.45, 0.45], code_columns=(1,))
+        add_plain_line(s, "The user’s value travels beside the SQL, not inside it.", font_size=15)
+
+    def slide_backup_architecture():
+        s = add_content_slide("Backup: Proposed AEGIS Architecture")
+        fig = os.path.join(figures_dir, 'figure-03-architecture-pipeline.png')
+        if os.path.exists(fig):
+            add_fit_picture(s, fig, Inches(0.68), Inches(1.2), Inches(12.0), Inches(4.72))
+        add_bullet_text(
+            s,
+            "The LLM stops after intent extraction. The remaining stages validate the intent, bind it to approved definitions, compile read-only SQL, execute it, and present the result.",
+            Inches(0.85), Inches(5.98), Inches(11.5), Inches(0.76), font_size=12.5)
+
+    def slide_backup_intent_boundary():
+        # The earlier slide listed "output_shape", which is not an intent field,
+        # and a question that was never run. NQ165 is the recorded equivalent.
+        case = _live_case("NQ165")
+        intent = {key: case["parsed_intent"][key] for key in ("intent_class", "metric_term", "dimension_term")}
+        s = add_content_slide("Backup: Intent Extraction Boundary")
+        add_flat_box(s, "1. User asks a business question", Inches(0.72), Inches(1.46), Inches(3.15), Inches(0.62), light_blue, primary_color, font_size=13)
+        add_bullet_text(
+            s,
+            "Example:\n" + case["prompt"],
+            Inches(0.9), Inches(2.24), Inches(2.9), Inches(1.45),
+            font_size=15,
+            line_spacing=1.0,
+        )
+        add_flat_box(s, "2. Prompt exposes approved vocabulary", Inches(4.25), Inches(1.46), Inches(3.65), Inches(0.62), light_blue, primary_color, font_size=12.6)
+        add_bullet_text(
+            s,
+            "Vocabulary excerpt:\n- Metrics: revenue, order_count, avg_order_value\n- Dimensions: order_status, category_name, country_name\n- Task classes: kpi, ranking, trend, segment",
+            Inches(4.32), Inches(2.2), Inches(3.45), Inches(2.05),
+            font_size=10.7,
+            line_spacing=0.9,
+            min_font_size=14,
+        )
+        add_flat_box(s, "3. LLM returns an Intent Object", Inches(8.62), Inches(1.46), Inches(3.5), Inches(0.62), soft_green, primary_color, font_size=12.8)
+        add_sql_box(
+            s,
+            json.dumps(intent, indent=2),
+            Inches(8.62), Inches(2.2), Inches(3.8), Inches(1.68),
+            font_size=11,
+        )
+        for x1, y1, x2, y2 in [
+            (3.87, 1.77, 4.25, 1.77),
+            (7.9, 1.77, 8.62, 1.77),
+        ]:
+            line = s.shapes.add_connector(1, Inches(x1), Inches(y1), Inches(x2), Inches(y2))
+            line.line.color.rgb = primary_color
+            line.line.width = Pt(2)
+        tbl = s.shapes.add_table(3, 3, Inches(0.88), Inches(4.5), Inches(11.25), Inches(1.42)).table
+        tbl.columns[0].width = Inches(2.45)
+        tbl.columns[1].width = Inches(4.1)
+        tbl.columns[2].width = Inches(4.7)
+        add_header_row(tbl, ["Stage", "Allowed", "Not allowed"], size=14)
+        boundary_rows = [
+            ["LLM", "Choose approved ids from vocabulary", "Raw SQL, joins, table names, writes"],
+            ["AEGIS", "Bind ids to semantic definitions", "Unknown ids, silent fallback, unsafe execution"],
+        ]
+        for r, row in enumerate(boundary_rows, start=1):
+            for c, value in enumerate(row):
+                set_cell(tbl.cell(r, c), value, size=14, bold=(c == 0), align=PP_ALIGN.CENTER if c == 0 else PP_ALIGN.LEFT, fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
+        style_table(tbl, margin_left=0.04, margin_right=0.04, margin_top=0.015, margin_bottom=0.015)
+        add_plain_line(s, "The model picks names from a list we wrote. It never sees a table name, and never writes SQL.")
+
+    def slide_backup_intent_to_sql():
+        # 14b — the step the audience keeps asking about: how the intent object
+        # actually turns into SQL. The answer is deliberately unglamorous -- two
+        # dictionary lookups and a graph walk -- and saying so is the point: there
+        # is no generation step to be confused about. Every string is from a real
+        # compile of "product revenue by category".
+        s = add_content_slide("Backup: How the Intent Becomes SQL")
+        add_flat_box(s, "The model returns only a typed intent",
+                     Inches(0.72), Inches(1.42), Inches(5.65), Inches(0.5), soft_green, primary_color, font_size=13)
+        add_sql_box(
+            s,
+            '{\n  "intent_class": "segment",\n  "metric_term": "line_item_revenue",\n  "dimension_term": "category_name"\n}',
+            Inches(0.78), Inches(2.0), Inches(5.6), Inches(1.28), font_size=11.5)
+        add_flat_box(s, "The semantic layer: a file mapping each approved id to SQL",
+                     Inches(0.72), Inches(3.5), Inches(5.65), Inches(0.5), light_blue, primary_color, font_size=13)
+        add_sql_box(
+            s,
+            'line_item_revenue  ->  SUM(oi.PriceExclTax)\n'
+            'category_name      ->  c.Name\n'
+            'revenue            ->  SUM(COALESCE(o.OrderTotal, 0))',
+            Inches(0.78), Inches(4.08), Inches(5.6), Inches(1.25), font_size=11.0)
+        add_bullet_text(
+            s,
+            "The compiler builds the query without the model:\n"
+            "- Pick a fixed template from the intent_class.\n"
+            "- Replace each approved id with its SQL fragment.\n"
+            "- Resolve the joins by graph search over a fixed graph.\n"
+            "- Bind filter values as parameters; scan for forbidden patterns.",
+            Inches(6.65), Inches(1.42), Inches(5.95), Inches(2.55), font_size=16, min_font_size=14, line_spacing=1.0)
+        add_sql_box(
+            s,
+            'SELECT c.Name AS label, SUM(oi.PriceExclTax) AS value\n'
+            'FROM `Order` o\n'
+            'LEFT JOIN `OrderItem` oi ON o.Id = oi.OrderId\n'
+            'LEFT JOIN `Product` p ON oi.ProductId = p.Id\n'
+            'LEFT JOIN `Product_Category_Mapping` pcm ON p.Id = pcm.ProductId\n'
+            'LEFT JOIN `Category` c ON pcm.CategoryId = c.Id\n'
+            'WHERE 1=1 AND o.Deleted = 0 AND p.Deleted = 0\n'
+            'GROUP BY c.Name  ORDER BY value DESC  LIMIT 100',
+            Inches(6.65), Inches(4.18), Inches(5.95), Inches(1.9), font_size=10.5)
+        add_plain_line(s, "Every blank is a lookup in that file or a walk over a fixed graph, so the same intent always compiles to the same SQL.",
+                       top_inches=6.34, font_size=13)
+
+    def slide_backup_business_rules():
+        # The longer text of the Business Rules slide, set in one weight.
+        s = add_content_slide(
+            "Backup: Business Rules in Detail")
+        add_rich_text(s, ["The compiler does not merely connect tables. It enforces approved business rules before any query is executed."],
+                      0.72, 1.74, 11.88, 0.36, font_size=15)
+
+        card_lefts = [0.72, 4.76, 8.80]
+        card_width = Inches(3.8)
+        card_top = Inches(2.14)
+        card_specs = [
+            (
+                "1. Match the metric to the analysis level", light_blue,
+                "Every measure has a level: order, item, customer, or product.\n\n"
+                "The compiler uses a measure at the same level as the requested breakdown.\n\n"
+                "This prevents one total from being repeated across several rows."
+            ),
+            (
+                "2. Apply mandatory conditions", soft_green,
+                "When the resolved path uses Order, Product, or Customer, their deleted rows are excluded automatically.\n\n"
+                "Rule: platform predicates are attached by table, not remembered from the question.\n\n"
+                "Why: the LLM cannot omit a required business condition."
+            ),
+            (
+                "3. Use approved time and identity", light_blue,
+                "“Customers registered this month” uses the customer registration date—not an order date.\n\n"
+                "Customer names may be shown; grouping uses customer ID.\n\n"
+                "Why: correct period and no merging of different people with the same name."
+            ),
+        ]
+        for x, (heading, fill, body) in zip(card_lefts, card_specs):
+            add_flat_box(s, heading, Inches(x), card_top, card_width, Inches(0.5), fill, primary_color, font_size=12.4)
+            panel = add_rich_box(s, body.split("\n\n"), x, 2.72, 3.8, 3.45, white,
+                                 font_size=16, align=PP_ALIGN.LEFT, space_after=8)
+            panel.text_frame.vertical_anchor = MSO_ANCHOR.TOP
+            panel.text_frame.margin_top = Inches(0.12)
+            panel.text_frame.margin_left = panel.text_frame.margin_right = Inches(0.15)
+        add_plain_line(
+            s,
+            "Metrics, joins, filters, time anchors, grouping, and limits are declared once—then enforced consistently for every question.",
+            top_inches=6.27, font_size=12.6)
+
+    def slide_backup_conclusion():
+        s = add_content_slide("Backup: Conclusion in Full")
+        conclusion_box = s.shapes.add_textbox(Inches(1.1), Inches(1.68), Inches(11.0), Inches(4.7))
+        conclusion_tf = conclusion_box.text_frame
+        conclusion_tf.word_wrap = True
+        conclusion_tf.vertical_anchor = MSO_ANCHOR.TOP
+        conclusion_text = (
+            "AEGIS separates language understanding from SQL authority: the LLM returns typed intent, while deterministic components construct and execute read-only SQL. "
+            "Its semantic layer makes approved metrics, dimensions, joins, filters, time rules, and output contracts explicit for each deployment. "
+            "The nopCommerce prototype shows bounded natural-language analytics in practice: unsupported or ambiguous requests can be clarified or rejected instead of being silently mapped to a plausible query.\n\n"
+            "The evaluation provides two evidence tracks. In the live benchmark, 421 of 425 supported prompts reached ANSWER and execution, and 391 of 421 generated SQL statements aligned in the static Gold SQL review. "
+            "In the comparison with 20 reference reports, 15 result sets matched. Together, these results show a controlled architecture for safe, auditable analytics over approved business definitions—not an unrestricted text-to-SQL engine."
+        )
+        for i, paragraph_text in enumerate(conclusion_text.split("\n\n")):
+            p = conclusion_tf.paragraphs[0] if i == 0 else conclusion_tf.add_paragraph()
+            p.text = paragraph_text
+            p.font.name = TEMPLATE_FONT
+            p.font.size = Pt(19)
+            p.font.color.rgb = BODY_COLOR
+            p.line_spacing = 1.15
+            p.space_after = Pt(18)
+
+    DECK = [
+        slide_title,
+        slide_outline,
+        slide_introduction,
+        slide_problem_statement,
+        slide_idea_in_one_picture,
+        slide_literature_review,
+        slide_objectives,
+        slide_methodology,
+        slide_architecture,
+        slide_step1_form,
+        slide_step2_meaning,
+        slide_step3_sql,
+        slide_step4_result,
+        slide_no_answer,
+        slide_business_rules,
+        slide_prototype,
+        slide_evaluation_questions,
+        slide_evaluation_reports,
+        slide_limitations,
+        slide_conclusion,
+        slide_future_work,
+        slide_references,
+        slide_thank_you,
+        # Backup slides, shown only if a question calls for them.
+        slide_backup_filter,
+        slide_semantic_layer,
+        slide_output_generation,
+        # Earlier versions of slides that the main flow now shows more simply.
+        slide_backup_architecture,
+        slide_backup_intent_boundary,
+        slide_backup_intent_to_sql,
+        slide_backup_business_rules,
+        slide_backup_conclusion,
     ]
-    for r, row in enumerate(rows, start=1):
-        for c, text in enumerate(row):
-            set_cell(tbl.cell(r, c), text, size=10.4, bold=(c == 0 or (r == 5 and c == 1)),
-                     align=PP_ALIGN.LEFT if c != 1 else PP_ALIGN.CENTER,
-                     fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
-    style_table(tbl, margin_left=0.055, margin_right=0.055, margin_top=0.018, margin_bottom=0.018)
-    add_bullet_text(
-        s,
-        "Gold SQL alignment checks the business meaning of the SQL the live pipeline actually generated: metric, grain, joins, filters, time window, grouping, projection, ordering, and limit.",
-        Inches(0.85), Inches(5.05), Inches(11.5), Inches(0.72), font_size=12.2)
-    add_plain_line(s, "Main result: 391 of 421 live generated SQL statements aligned with the target business semantics.")
-
-    s = add_content_slide("Evaluation Track 2: nopCommerce's Own 20 Admin Reports")
-    add_bullet_text(
-        s,
-        "The report list and comparison query both come from nopCommerce's own admin reporting system.",
-        Inches(0.85), Inches(1.44), Inches(11.5), Inches(0.45), font_size=15, min_font_size=14)
-    suite_line = (f"{suite['reproduced']}/{suite['total']}" if suite else "not measured")
-    diff_line = (f"{diff['matched']}/{diff['total']} ({diff['accuracy']:.1f}%)" if diff else "not measured")
-    tbl = s.shapes.add_table(3, 3, Inches(0.85), Inches(2.02), Inches(11.5), Inches(1.52)).table
-    for i, w in enumerate([3.6, 2.2, 5.7]):
-        tbl.columns[i].width = Inches(w)
-    add_header_row(tbl, ["Check", "Result", "What it does and does not show"], size=12.5)
-    rows = [
-        ["Report reached an answer\nand compiled to SQL", suite_line,
-         "Coverage of the report shape. Not correctness — several once passed this while silently wrong."],
-        ["Result set matched the\nplatform's own query", diff_line,
-         "The check that tests the claim: same database, same rows, same values."],
-    ]
-    for r, row in enumerate(rows, start=1):
-        for c, text in enumerate(row):
-            set_cell(tbl.cell(r, c), text, size=12.5, bold=(c == 1),
-                     align=PP_ALIGN.CENTER if c == 1 else PP_ALIGN.LEFT,
-                     fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
-    style_table(tbl, margin_left=0.06, margin_right=0.06, margin_top=0.025, margin_bottom=0.025)
-    add_flat_box(s, "The five reports that did not match, and why", Inches(0.85), Inches(3.72), Inches(11.5), Inches(0.48), soft_green, primary_color, font_size=13)
-    tbl = s.shapes.add_table(3, 2, Inches(0.85), Inches(4.30), Inches(11.5), Inches(1.42)).table
-    tbl.columns[0].width = Inches(4.6)
-    tbl.columns[1].width = Inches(6.9)
-    add_header_row(tbl, ["Difference", "Reports affected"], size=12.5)
-    rows = [
-        ["Row count only — the platform's report\ncarries its own LIMIT (5, 15, 100)",
-         "Bestsellers by quantity, Bestsellers by amount, Latest orders, Best customers by order count"],
-        ["Label column — customer name where the\nplatform's query labels by email",
-         "Best customers by order total, Best customers by order count"],
-    ]
-    for r, row in enumerate(rows, start=1):
-        for c, text in enumerate(row):
-            set_cell(tbl.cell(r, c), text, size=12.5, bold=False,
-                     fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
-    style_table(tbl, margin_left=0.07, margin_right=0.07, margin_top=0.035, margin_bottom=0.035)
-    add_plain_line(s, "The difference is presentation: row limits or labels—not the values in overlapping rows.")
-
-    s = add_content_slide("Current Limitations and Boundaries")
-    add_bullet_text(
-        s,
-        "- The prototype is evaluated on one nopCommerce deployment using MySQL; it does not establish cross-domain generality.\n"
-        "- The semantic layer is finite: telemetry, campaign attribution, sentiment, forecasting, churn, and other undeclared concepts cannot be answered.\n"
-        "- The compiler is deterministic, but intent extraction still depends on the configured LLM and may misread vague language.\n"
-        "- Database result-set verification covers 20 standard reports; the 421 Gold SQL review is static and author-led.\n"
-        "- Widget persistence is prototype-level, and role-based permission rewriting is demonstrated rather than evaluated.",
-        Inches(1.1), Inches(1.58), Inches(11.1), Inches(4.95), font_size=18, min_font_size=16, line_spacing=1.08)
-
-    # Conclusion slide title already states its purpose; the body remains a concise narrative, not Q&A bullets.
-    s = add_content_slide("Conclusion")
-    conclusion_box = s.shapes.add_textbox(Inches(1.1), Inches(1.68), Inches(11.0), Inches(4.7))
-    conclusion_tf = conclusion_box.text_frame
-    conclusion_tf.word_wrap = True
-    conclusion_tf.vertical_anchor = MSO_ANCHOR.TOP
-    conclusion_text = (
-        "AEGIS separates language understanding from SQL authority: the LLM returns typed intent, while deterministic components construct and execute read-only SQL. "
-        "Its semantic layer makes approved metrics, dimensions, joins, filters, time rules, and output contracts explicit for each deployment. "
-        "The nopCommerce prototype shows bounded natural-language analytics in practice: unsupported or ambiguous requests can be clarified or rejected instead of being silently mapped to a plausible query.\n\n"
-        "The evaluation provides two evidence tracks. In the live benchmark, 421 of 425 supported prompts reached ANSWER and execution, and 391 of 421 generated SQL statements aligned in the static Gold SQL review. "
-        "Against nopCommerce's own standard reports, 15 of 20 result sets matched exactly. Together, these results show a controlled architecture for safe, auditable analytics over approved business definitions—not an unrestricted text-to-SQL engine."
-    )
-    for i, paragraph_text in enumerate(conclusion_text.split("\n\n")):
-        p = conclusion_tf.paragraphs[0] if i == 0 else conclusion_tf.add_paragraph()
-        p.text = paragraph_text
-        p.font.name = TEMPLATE_FONT
-        p.font.size = Pt(19)
-        p.font.color.rgb = BODY_COLOR
-        p.line_spacing = 1.15
-        p.space_after = Pt(18)
-
-    s = add_content_slide("Future Work")
-    add_bullet_text(
-        s,
-        "- Evaluate AEGIS on another e-commerce or operational system by defining a new semantic layer.\n"
-        "- Add PostgreSQL and SQL Server compiler modules.\n"
-        "- Collect natural-language questions from store owners or administrators and use independent annotation.\n"
-        "- Extend database result-set comparison beyond the 20 standard reports.\n"
-        "- Improve clarification for ambiguous requests and add approved concepts for new reporting needs.\n"
-        "- Move widgets to transactional storage and enforce deployment-specific role and row-security rules.",
-        Inches(1.1), Inches(1.58), Inches(11.1), Inches(4.95), font_size=18, min_font_size=16, line_spacing=1.08)
-
-    # 22
-    s = add_content_slide("References")
-    # Full citations remain on one slide; use the whole clear content area and
-    # compact paragraph spacing so the selected 16 pt text stays readable.
-    refs_box = s.shapes.add_textbox(Inches(0.8), Inches(1.52), Inches(11.75), Inches(5.22))
-    refs_tf = refs_box.text_frame
-    refs_tf.word_wrap = True
-    references = [
-        "[1] Li, F., & Jagadish, H. V. (2014). Constructing an interactive natural language interface for relational databases. PVLDB.",
-        "[2] Narechania, A., Srinivasan, A., & Stasko, J. (2021). nl4dv: A toolkit for generating analytic specifications from natural language. IEEE TVCG.",
-        "[3] Wang, B., Shin, R., Liu, X., Polozov, O., & Richardson, M. (2020). RAT-SQL: Relation-aware schema encoding and linking for text-to-SQL parsers. ACL.",
-        "[4] Scholak, T., Schucher, N., & Bahdanau, D. (2021). PICARD: Parsing incrementally for constrained auto-regressive decoding. EMNLP.",
-        "[5] Shalaan, H. S. et al. (2025). G-SQL: A schema-aware and rule-guided approach for robust natural language to SQL translation. IEEE Access.",
-        "[6] Su, X. et al. (2026). A robust natural language text-to-SQL generation framework with dynamic strategies based on LLMs. Scientific Reports.",
-        "[7] nopSolutions. nopCommerce open-source e-commerce platform. GitHub repository.",
-    ]
-    for i, ref_text in enumerate(references):
-        p = refs_tf.paragraphs[0] if i == 0 else refs_tf.add_paragraph()
-        run = p.add_run()
-        run.text = ref_text
-        run.font.name = TEMPLATE_FONT
-        run.font.size = Pt(16)
-        run.font.color.rgb = BODY_COLOR
-        _set_hanging_indent(p, 0.3, -0.3)
-        p.space_after = Pt(3)
-        p.line_spacing = 0.92
-
-    # 23
-    s = add_content_slide("Thank You & Discussion")
-    qa = s.shapes.add_textbox(Inches(1), Inches(2.6), Inches(11.3), Inches(2))
-    qtf = qa.text_frame
-    p1 = qtf.paragraphs[0]
-    p1.text = "THANK YOU!"
-    p1.alignment = PP_ALIGN.CENTER
-    p1.font.size = Pt(36)
-    p1.font.name = TEMPLATE_FONT
-    p1.font.bold = True
-    p1.font.color.rgb = primary_color
-    p2 = qtf.add_paragraph()
-    p2.text = "Questions & Final Defense Discussion"
-    p2.alignment = PP_ALIGN.CENTER
-    p2.font.size = Pt(20)
-    p2.font.name = TEMPLATE_FONT
-    p2.font.italic = True
-    p2.font.color.rgb = RGBColor(70, 70, 70)
+    for build_slide in DECK:
+        build_slide()
 
     # Geometry is settled here, after every slide has been populated: move each
     # content stack clear of the header band, then re-measure the finished deck.
@@ -1434,6 +1921,7 @@ def create_presentation():
 
     band_problems = verify_content_band(prs)
 
+    copy_paragraph_fonts_to_runs(prs)
     prs.save(output_path)
     print(f"Successfully generated final-defense presentation: {output_path}")
     if BAND_ADJUSTMENTS:
@@ -1450,7 +1938,11 @@ def create_presentation():
             print(f"  - {problem}")
     if not (OVERFLOW_WARNINGS or band_problems):
         print("Layout check: every content shape clears both bands and its text fits.")
+    return output_path
 
 
 if __name__ == '__main__':
-    create_presentation()
+    # python docs/scripts/generate_riaz_presentation.py [--pdf]
+    deck_path = create_presentation()
+    if '--pdf' in sys.argv[1:]:
+        export_pdf(deck_path)

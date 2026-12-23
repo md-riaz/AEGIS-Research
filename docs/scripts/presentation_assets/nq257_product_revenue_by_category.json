@@ -1,0 +1,14 @@
+{
+  "question_id": "NQ257",
+  "prompt": "Show product revenue by category.",
+  "note": "Rows returned by the SQL recorded for NQ257 in nopcommerce_500_live_benchmark_results.json, re-run on 22 December 2026 against the seed data in database/ (MySQL 8.0). The live benchmark stored only the row count (7). The first three rows and the row count agree with 'Sales by category' in report_differential_results.json. Synthetic data.",
+  "rows": [
+    {"label": "Laptops", "value": 394000000.0},
+    {"label": "Smartphones", "value": 249340000.0},
+    {"label": "Home Appliances", "value": 102322000.0},
+    {"label": "Accessories", "value": 62472000.0},
+    {"label": "Apparel", "value": 14734100.0},
+    {"label": "Toys & Games", "value": 7769000.0},
+    {"label": "Books", "value": 644000.0}
+  ]
+}
