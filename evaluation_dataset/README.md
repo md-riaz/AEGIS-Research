@@ -115,35 +115,28 @@ to.
 
 | Metric | Value |
 |---|---|
-| Parser success | 498/500 (99.6%) |
-| Supported intent exact match | 345/425 (81.2%) |
-| Supported answer rate | 422/425 (99.3%) |
-| Supported execution validity | 422/425 (99.3%) |
-| Boundary rejection accuracy | 74/75 (98.7%) |
+| Parser success | 500/500 (100.0%) |
+| Supported intent exact match | 386/425 (90.8%) |
+| Supported answer rate | 421/425 (99.1%) |
+| Supported execution validity | 421/425 (99.1%) |
+| Boundary rejection accuracy | 75/75 (100.0%): 64 rejected, 11 clarified |
 
-Intent exact match is the lowest figure here and the most informative one: in
-roughly a fifth of supported requests the parser produced an intent that differs
-from the committed annotation, while the answer rate stayed at 99.3%. Whether
-those divergent intents produced *correct* answers is a separate question that
-the answer rate does not settle, and it has not been measured. Do not present
-the gap between the two as evidence that the semantic layer absorbs intent
-variation until it has been.
+Intent exact match is the lowest figure here. An intent can differ from its
+annotation and still compile to equivalent SQL, so the 421 emitted statements
+were also compared by meaning with separately written reference SQL in an
+author-led review: 391/421 aligned (92.9%). See
+[the alignment report](../docs/analysis/nopcommerce_421_end_to_end_gold_sql_alignment_report.md).
 
 **20 standard admin reports:**
 
 | Check | Value | Artifact |
 |---|---|---|
-| Reproduced (ANSWER + SQL emitted) | 20/20 | `report_suite_results.json` |
-| Result set matches nopCommerce's own report logic | 12/20 (60.0%) | `report_differential_results.json` |
+| Reproduced (ANSWER + SQL emitted) | 19/20 | `report_suite_results.json` |
+| Result set matches nopCommerce's own report logic | 15/20 (75.0%) | `report_differential_results.json` |
 
-**The differential figure must be re-run before it is quoted.**
-`report_differential_results.json` was written before the parity fixes in
-`aegis/server/compiler.py` and the intent-validation changes that followed.
-Several of the eight recorded mismatches have exactly the shape of defects
-`docs/analysis/nopcommerce_sql_parity.md` reports as fixed — a customer
-breakdown labelled by display name rather than the oracle's email, and
-ordering/limit differences on otherwise row-matched results. What the number is
-today is unknown, and 60.0% should not be quoted as the current result.
+Of the five reports that did not match, two returned a different number of rows,
+two showed the customer's name where the reference shows the email, and the
+low-stock request produced no SQL.
 
 ## nopCommerce Report Semantics Reference
 

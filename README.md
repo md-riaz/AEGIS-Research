@@ -2,7 +2,7 @@
 
 **AEGIS** *(Analytics Engine with Guaranteed Injection Safety)* — a research prototype that converts plain-English reporting requests into dynamic, refreshable dashboard widgets. The LLM never generates SQL; it only extracts intent. A deterministic compiler generates SQL from pre-approved templates.
 
-> Research paper: [`docs/AEGIS_Manuscript.md`](docs/AEGIS_Manuscript.md) · LaTeX source: [`docs/AEGIS_Manuscript.tex`](docs/AEGIS_Manuscript.tex) · Defense guide: [`EXPLAINER.md`](EXPLAINER.md)
+> Thesis: [`docs/AEGIS_Thesis_Final_Md_Riaz.pdf`](docs/AEGIS_Thesis_Final_Md_Riaz.pdf) · Defense slides: [`docs/scripts/Md_Riaz_Final_Defense_0322310105101024.pdf`](docs/scripts/Md_Riaz_Final_Defense_0322310105101024.pdf) · Journal manuscript: [`docs/AEGIS_Manuscript.md`](docs/AEGIS_Manuscript.md)
 
 ---
 
@@ -145,9 +145,10 @@ AEGIS-Research/
 │   ├── nopcommerce_report_oracles.json         # Oracle queries for those reports
 │   └── *_results.json                          # Recorded verification outputs
 ├── docs/
-│   ├── AEGIS_Manuscript.md    # Full research paper (Markdown)
-│   └── AEGIS_Manuscript.tex   # Full research paper (LaTeX)
-├── EXPLAINER.md               # Visual guide + defense Q&A
+│   ├── AEGIS_Thesis_Final_Md_Riaz.docx  # Thesis (editable source) with matching PDF
+│   ├── AEGIS_Manuscript.md    # Journal manuscript (Markdown)
+│   └── scripts/               # Defense slides, their generator and thesis tooling
+├── paper/jiis_submission/     # Journal submission package (LaTeX and PDF)
 ├── run_demo_server.py         # FastAPI server entry point
 └── run_demo_cli.py            # CLI pipeline demo
 ```
@@ -173,8 +174,11 @@ AEGIS is evaluated on two tracks over the nopCommerce e-commerce schema:
 a **500-question natural-language corpus** (425 supported requests, 75 boundary
 requests that should be declined), and **nopCommerce's own 20 standard admin
 reports**, whose result sets are compared against the platform's own report
-logic on the same database. See [`evaluation_dataset/`](evaluation_dataset/)
-for the datasets, the runners, and the recorded results.
+logic on the same database. The recorded run (11 December 2026,
+`gpt-5.6-luna`) answered and executed 421 of the 425 supported questions,
+answered none of the 75 boundary questions, and matched 15 of the 20 report
+result sets. See [`evaluation_dataset/`](evaluation_dataset/) for the datasets,
+the runners, and the recorded results.
 
 ```bash
 # Breadth — 500 questions end-to-end, live parser
@@ -192,27 +196,19 @@ python evaluation_dataset/verify_report_differential.py
 
 ## Deploying on a New Schema
 
-Only the semantic layer changes — the LLM, compiler, and safety scanner require zero modification. The WooCommerce evaluation in this research took **14 person-hours** end-to-end. See [EXPLAINER.md § Adding a New Schema](EXPLAINER.md#9-adding-a-new-schema-eg-woocommerce) for a step-by-step guide.
+A new schema needs its own semantic layer: approved metrics, dimensions, filters and joins. A different SQL dialect also needs its own compiler templates. The thesis evaluates one schema, nopCommerce on MySQL; a second schema is listed there as future work.
 
 ---
 
-## Research Paper
+## Thesis and Manuscript
 
-The full manuscript (`docs/AEGIS_Manuscript.md`) covers:
+The thesis ([Word](docs/AEGIS_Thesis_Final_Md_Riaz.docx), [PDF](docs/AEGIS_Thesis_Final_Md_Riaz.pdf)) and the journal manuscript (`docs/AEGIS_Manuscript.md`) are separate documents, and a change in one does not update the other. Edit the thesis in Word by following the [thesis review workflow](docs/scripts/thesis_review/README.md).
 
-- Formal safety model and threat boundary (§4.2–4.3)
-- Semantic layer design and structured intent validation (§4.4–4.5)
-- SQL compilation with BFS join resolution (§4.7)
-- Prototype evaluation against 4 baselines (§6)
-- Generalizability study on WooCommerce (§6.8)
-- Limitations and future work (§8)
+## Historical Thesis Book Generator
 
-For committee Q&A preparation, architecture diagrams, and a complete walkthrough of a query through all 7 stages, see [`EXPLAINER.md`](EXPLAINER.md).
-
-## Thesis Book Generator
-
-The thesis book DOCX/PDF generator and versioned figure workflow live in
-[`docs/scripts/thesis_book_generator/`](docs/scripts/thesis_book_generator/README.md).
+[`docs/scripts/thesis_book_generator/`](docs/scripts/thesis_book_generator/README.md)
+holds the earlier DOCX generator and the versioned figure sources. It does not
+reproduce the submitted thesis.
 
 That README documents:
 

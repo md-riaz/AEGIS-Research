@@ -14,7 +14,8 @@ Two artifacts drive this comparison, both committed under `evaluation_dataset/`:
   running the real parse → resolve → compile pipeline (no database required,
   since compilation is offline; the script's own docstring is explicit that
   this checks compilability, not result-set correctness). All 20 questions
-  reached `outcome: answer` with SQL emitted (`"total": 20, "reproduced": 20`).
+  reached `outcome: answer` with SQL emitted (`"total": 20, "reproduced": 20`)
+  in that pass. The committed 11 December 2026 run records 19 of 20.
 
 Comparing against the platform's own service-layer source is stronger
 evidence than comparing against a self-authored specification of what the

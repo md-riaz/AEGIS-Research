@@ -15,11 +15,11 @@ They answer different questions and must not be conflated.
 | **Breadth** — 500 natural-language questions | Over a fixed question set, what share does the pipeline answer, refuse, or ask to clarify — and is any absent value silently substituted? | `run_nopcommerce_500_live_benchmark.py` | `nopcommerce_500_live_benchmark_results.json` |
 | **Fidelity** — nopCommerce's own 20 admin reports | Does the SQL AEGIS compiles return the *same data* as the platform's own report code? | `verify_report_suite.py` → `verify_report_differential.py` | `report_suite_results.json`, `report_differential_results.json` |
 
-The question set and the report list are **not chosen by this project**: the
-500 questions target a fixed nopCommerce semantic layer, and the 20 reports are
-nopCommerce's own admin menu, compared against nopCommerce's own report code
-read from source. There was no opportunity to pick questions the system was
-known to handle.
+The two tracks differ in who chose the material. The 500 questions were
+**written for this study**, so their rates describe this question set and not
+the requests of unknown users. The report list is **not chosen by this
+project**: the 20 reports are nopCommerce's own admin menu, compared against
+nopCommerce's own report code read from source.
 
 ## 2. Three ways the breadth track can be run — and what each proves
 
@@ -108,9 +108,6 @@ python3 evaluation_dataset/verify_report_suite.py
 python3 evaluation_dataset/verify_report_differential.py
 ```
 
-See `RUNBOOK_item9.md` for the step-by-step re-measurement after the
-silent-substitution fix (supervisor item 9).
-
 ## 6. Files in this directory
 
 | File | Role |
@@ -124,4 +121,3 @@ silent-substitution fix (supervisor item 9).
 | `verify_report_suite.py` / `verify_report_differential.py` | fidelity: compile, then result-set comparison |
 | `run_500_baseline_llm.py` | same questions, same model, no semantic layer (baseline) |
 | `*_results.json` | committed run outputs |
-| `RUNBOOK_item9.md` | re-measurement steps for the item-9 fix |

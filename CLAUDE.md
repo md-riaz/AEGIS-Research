@@ -45,9 +45,8 @@ questions:
   nopCommerce's own report logic on the same database. The differential is the
   one that tests the claim.
 
-`report_differential_results.json` was written before the parity fixes in
-`aegis/server/compiler.py` and the intent-validation changes that followed, so
-its 12/20 must be re-run before it is quoted.
+`report_differential_results.json` holds the 11 December 2026 re-run: 15/20
+result sets match. Re-run it whenever the compiler or the report suite changes.
 
 ### A pass/fail check must test the claim, not a proxy for it
 
