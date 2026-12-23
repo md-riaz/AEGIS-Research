@@ -63,7 +63,7 @@ SPEAKER_NOTES = {
 "Step 2: Every Name Is Checked and Given Its Meaning": """এবার application code ফর্মের প্রতিটি নাম semantic layer-এর সঙ্গে মেলায়। Semantic layer হলো আমাদের লেখা একটি অভিধান: কোন নামের ব্যবসায়িক অর্থ কী আর database-এ সেটি কীভাবে হিসাব হয়। Product revenue মানে order total নয়, প্রতিটি item-এর কর-পূর্ব মূল্যের যোগফল। কারণ এক order-এ কয়েকটি category-র পণ্য থাকতে পারে; order total নিলে একই টাকা বারবার গোনা হতো। সব নাম মিললে ANSWER, অস্পষ্ট হলে CLARIFY, তালিকার বাইরে হলে REJECT।""",
 "Step 3: The Compiler Assembles the SQL": """এটাই মূল ধাপ। বাঁ দিকে চূড়ান্ত SQL, ডান দিকে প্রতিটি অংশ কোথা থেকে এলো। SELECT-এর দুটি অংশ আগের slide-এর অভিধান থেকে। টেবিলগুলোর সংযোগ আসে আগে থেকে ঘোষণা করা join path থেকে; program graph search দিয়ে পথটি খুঁজে নেয়। WHERE-এর শর্তগুলো টেবিল ব্যবহার হলেই নিজে থেকে যোগ হয়। শেষ অংশ আসে segment template থেকে, আর ১০০ হলো default সীমা। একই Intent Object দিলে প্রতিবার একই SQL তৈরি হয়। এখানে মডেলের লেখা একটি শব্দও নেই।""",
 "Step 4: The SQL Is Checked, Run and Shown": """SQL তৈরি হওয়ার পরও সরাসরি চালানো হয় না। আগে INSERT, UPDATE, DELETE, DROP-এর মতো নিষিদ্ধ শব্দ আছে কি না দেখা হয়। তারপর MySQL-এ চলে এবং ৭টি category-র ৭টি সারি ফেরে। একই SQL আমাদের ২০টি report তুলনার "Sales by category" report-এ reference query-র সঙ্গে পুরো মিলেছে। Chart-এর সংখ্যা database থেকে এসেছে, মডেল থেকে নয়। Data synthetic, তাই টাকার অঙ্ক বাস্তব দোকানের নয়।""",
-"When AEGIS Does Not Answer": """ভালো সিস্টেম কখন উত্তর দেবে না, সেটাও জানে। প্রথম উদাহরণে refund বলতে টাকার পরিমাণ না সংখ্যা, স্পষ্ট নয়; তাই পাল্টা প্রশ্ন। দ্বিতীয় উদাহরণে supplier আমাদের সংজ্ঞায় নেই; তাই কাছাকাছি কোনো উত্তর বানিয়ে না দিয়ে না বলেছে। দুই ক্ষেত্রেই SQL তৈরি হয়নি। সীমার বাইরের ৭৫টি প্রশ্নের একটিরও উত্তর দেয়নি। তবে এর একটি মূল্য আছে: refund প্রশ্নটি supported হিসেবে ধরা ছিল, তাই এটি coverage-এ ব্যর্থতা হিসেবে গোনা হয়েছে।""",
+"When AEGIS Does Not Answer": """ভালো সিস্টেম কখন উত্তর দেবে না, সেটাও জানে। দুটি উদাহরণই নিচের ৭৫টি প্রশ্নের মধ্য থেকে নেওয়া। প্রথমটিতে DHL আর FedEx-এর shipping cost তুলনা করতে বলা হয়েছে, delivered order প্রতি। মোট shipping cost আমাদের সংজ্ঞায় আছে, কিন্তু order প্রতি খরচের সংজ্ঞা নেই; তাই সিস্টেম জানতে চায় কোন হিসাবটি চাওয়া হচ্ছে। দ্বিতীয়টিতে supplier আমাদের সংজ্ঞায় নেই; তাই কাছাকাছি কোনো উত্তর বানিয়ে না দিয়ে না বলেছে। দুই ক্ষেত্রেই SQL তৈরি হয়নি। ৭৫টি প্রশ্নের একটিরও উত্তর দেয়নি: ৬৪টি বাতিল, ১১টিতে পাল্টা প্রশ্ন। Test-এ এই ৭৫টিরই প্রত্যাশিত ফল ছিল উত্তর না দেওয়া; বাতিল আর পাল্টা প্রশ্ন, দুটোকেই ঠিক ধরা হয়েছে।""",
 "Backup: How a Filter Value Is Handled": """কেউ যদি জিজ্ঞেস করেন ব্যবহারকারীর দেওয়া মান SQL-এ ঢুকে যায় কি না, এই slide দেখাব। ১০০০ সংখ্যাটি SQL-এর লেখার মধ্যে নেই, সেখানে @p0 নামে একটি ফাঁকা জায়গা আছে। মানটি আলাদা parameter হিসেবে database-এ যায়। এটি live run-এর NQ319 নম্বর প্রশ্ন; ১৬টি সারি ফিরেছিল।""",
 "Backup: Business Rules in Detail": """এই slide-এ আর Intent Object বা SQL দেখাচ্ছি না। প্রশ্ন বোঝার পরে compiler কীভাবে business meaning ঠিক রাখে, সেটিই মূল কথা। প্রথম rule হলো metric যে level-এর data মাপে—order, item, customer, বা product—breakdown-টিও সেই level-এর metric দিয়ে করতে হবে; না হলে একটি total অনেক row-তে repeat হতে পারে। অন্য দুইটি উদাহরণে deleted record বাদ দেওয়া এবং সঠিক date ও customer identity ব্যবহার করা দেখানো হয়েছে। এগুলো model-এর অনুমান নয়; semantic layer-এ আগেই লেখা rule।""",
 "Backup: Proposed AEGIS Architecture": """AEGIS-এর সাতটি ধাপের প্রথমটিতে মডেল প্রশ্ন থেকে structured intent বের করে। পরবর্তী ধাপগুলো deterministic কোড দিয়ে সেই intent যাচাই করে, অনুমোদিত সংজ্ঞার সঙ্গে মেলায় এবং ফল তৈরি করে। মডেলের পাঠানো intent কোনো executable query নয়।""",
@@ -1414,13 +1414,16 @@ def create_presentation():
     def slide_no_answer():
         s = add_content_slide("When AEGIS Does Not Answer")
         cases = [
-            (0.72, "NQ191", "CLARIFY", soft_amber, amber, "“Refunds” can mean the amount returned or the number of refunded orders.", "AEGIS asks which one is meant."),
+            (0.72, "NQ447", "CLARIFY", soft_amber, amber, "Total shipping cost is defined, but cost per delivered order is not.", "AEGIS asks which calculation is meant."),
             (6.79, "NQ437", "REJECT", soft_red, dark_red, "Supplier and late delivery are not in the approved definitions.", "AEGIS says so and stops."),
         ]
         for x, question_id, decision, fill, border, reason, action in cases:
             case = _live_case(question_id)
             if case["resolution_outcome"] != decision.lower() or case["sql"]:
                 raise ValueError("%s is no longer recorded as %s without SQL" % (question_id, decision))
+            # Both examples must come from the boundary questions counted below.
+            if case["capability"] != "boundary":
+                raise ValueError("%s is not one of the boundary questions" % question_id)
             question = case["prompt"][0].upper() + case["prompt"][1:]
             add_rich_box(s, [[("Question:  ", True, primary_color), ("“%s”" % question, False)]], x, 1.85, 5.81, 0.62, white, font_size=16)
             add_arrow(s, x + 2.9, 2.47, x + 2.9, 2.75)

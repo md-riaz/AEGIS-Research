@@ -358,3 +358,8 @@ Presentation decisions made earlier:
 - Slide 7: the last two objectives follow thesis Table 1.1 (coverage and boundary decisions; query meaning and returned values). "Support real e-commerce reports" is gone.
 - Slide 8: the first step starts from the problems with model-written SQL, and nopCommerce appears as the test system in the build step.
 - Slide 16: retitled "Prototype Used to Test AEGIS". Table text on slides 7 and 8 is larger.
+
+### 2026-12-23 - Final defense deck: slide 14 uses a boundary question
+
+- The CLARIFY example on slide 14 is now NQ447 (DHL and FedEx shipping cost per delivered order). The earlier refund example, NQ191, was a supported question that the benchmark expected AEGIS to answer, so it was not one of the 75 boundary questions counted on the slide.
+- The build stops if either example is not a boundary question.
