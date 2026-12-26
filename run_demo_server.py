@@ -25,7 +25,7 @@ from fastapi.responses import HTMLResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from aegis.server.intent_parser import IntentParser
+from aegis.server.intent_parser import IntentParser, RESOLVED_MODEL
 from aegis.server.mapper import SemanticMapper
 from aegis.server.compiler import SQLCompiler
 from aegis.server.visualization import VisualizationSelector
@@ -36,6 +36,7 @@ from aegis.server.ai_config import LLM_API_KEY, LLM_MODEL, GROQ_API_KEY
 from aegis.server.semantic_layer import METRICS, DIMENSIONS
 from aegis.server.models import IntentClass, Outcome
 from aegis.server.explain import explain_plan, explain_bindings
+from aegis.server.trace import build_trace, trace_to_text
 from aegis.server import time_grammar
 
 logging.basicConfig(level=logging.INFO, format="%(name)s | %(levelname)s | %(message)s")
@@ -132,6 +133,8 @@ class QueryResponse(BaseModel):
     question: str | None = None
     options: list[str] = []
     error: str | None = None
+    #: The same run as five readable steps, for every outcome.
+    trace: dict = {}
 
 
 # ---------------------------------------------------------------------------
@@ -140,6 +143,17 @@ class QueryResponse(BaseModel):
 
 @app.post("/api/query", response_model=QueryResponse)
 async def process_query(req: QueryRequest):
+    """Run one request and attach its decision trace, whatever the outcome."""
+    response = await _run_pipeline(req)
+    response.trace = build_trace(
+        req.query, [s.model_dump() for s in response.stages],
+        response.outcome, response.error,
+    )
+    logger.info("Decision trace\n%s", trace_to_text(response.trace))
+    return response
+
+
+async def _run_pipeline(req: QueryRequest) -> QueryResponse:
     """Process a natural-language query through the full AEGIS pipeline."""
     stages = []
     
@@ -155,12 +169,18 @@ async def process_query(req: QueryRequest):
                 "user_message": req.query,
                 "system_prompt": parser.system_prompt,
                 "intent_class": intent.intent_class,
+                "model": RESOLVED_MODEL.get() or LLM_MODEL,
                 "metric_term": intent.metric_term,
+                "metric_terms": intent.metric_terms,
                 "dimension_term": intent.dimension_term,
                 "time_term": intent.time_term,
                 "filters": [f.model_dump() for f in intent.filters] if intent.filters else [],
+                "sort": intent.sort,
+                "limit": intent.limit,
                 "confidence": intent.confidence,
                 "needs_clarification": intent.needs_clarification,
+                "clarification_reason": intent.clarification_reason,
+                "unmapped_terms": intent.unmapped_terms,
             }
         ))
         
@@ -180,6 +200,9 @@ async def process_query(req: QueryRequest):
                 "coverage": result.coverage.model_dump(),
                 "interpretation": explain_plan(result.plan) if result.plan else None,
                 "evidence": explain_bindings(result.bindings),
+                "message": result.message,
+                "question": result.question,
+                "options": result.options,
             }
         ))
 
@@ -207,6 +230,8 @@ async def process_query(req: QueryRequest):
                 "matrix_summary": plan.matrix_summary,
                 "time_rule": plan.time_rule,
                 "time_range": plan.time_range.model_dump() if plan.time_range else None,
+                "filters": [f.model_dump() for f in plan.filters],
+                "notes": plan.notes,
                 "join_path": plan.join_path,
                 "visual": plan.visual,
             }
@@ -249,6 +274,12 @@ async def process_query(req: QueryRequest):
                 error=str(db_err),
             )
 
+        stages.append(PipelineStage(
+            stage="execution",
+            label="Query Execution",
+            data={"row_count": len(data), "preview": data[:10]}
+        ))
+
         # Stage 5 — Visualization Selection
         vis_spec = vis_selector.select(plan, row_count=len(data) if data else None)
         stages.append(PipelineStage(
@@ -267,8 +298,10 @@ async def process_query(req: QueryRequest):
             data=data,
             stages=[s.model_dump() for s in stages],
         )
+        # Asked before registering: `register` replaces the entry that has the
+        # same id, so afterwards a repeated request looks like a new one.
+        is_reused = widget_registry.get(widget.widget_id) is not None
         registered = widget_registry.register(widget)
-        is_reused = registered.widget_id != widget.widget_id or len(registered.run_history) > 1
         
         stages.append(PipelineStage(
             stage="persistence",
@@ -306,13 +339,22 @@ async def process_query(req: QueryRequest):
         )
 
 
+def _with_trace(widget: dict) -> dict:
+    """Add the readable trace to a stored widget, including older ones."""
+    has_record = {"intent", "resolution", "sql"} <= {
+        s.get("stage") for s in widget["stages"]}
+    return {**widget, "trace": build_trace(
+        widget["original_query"], widget["stages"], "answer", saved=widget,
+    ) if has_record else None}
+
+
 @app.get("/api/widgets")
 async def list_widgets():
     """List all persisted widgets."""
     widgets = widget_registry.list_all()
     return {
         "count": len(widgets),
-        "widgets": [w.to_dict() for w in widgets],
+        "widgets": [_with_trace(w.to_dict()) for w in widgets],
     }
 
 
