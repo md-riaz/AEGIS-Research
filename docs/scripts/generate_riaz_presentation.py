@@ -38,7 +38,9 @@ SPEAKER_NOTES = {
 "Research Gap": """অনেক পদ্ধতি SQL তৈরির নির্ভুলতা বাড়ানোর দিকে মনোযোগ দেয়। তবে syntax সঠিক হলেই query নিরাপদ বা অর্থের দিক থেকে সঠিক হয় না। এই কাজে প্রাকৃতিক ভাষা বোঝার দায়িত্ব মডেলের কাছে রেখে SQL তৈরি করা হয়েছে স্পষ্ট semantic layer ও deterministic compiler দিয়ে।""",
 "Objectives and Contributions": """গবেষণার মূল উদ্দেশ্য ভাষা বোঝা আর query তৈরিকে আলাদা করা। মডেল কোথায় থামবে আর application code কোথা থেকে শুরু করবে, সেটি ঠিক করাই প্রথম কাজ। সংজ্ঞাগুলো semantic layer-এ লেখা থাকায় যাচাই করা যায়। এরপর দুটি জিনিস মেপেছি: কতগুলো প্রশ্নের উত্তর দেয় ও কোনগুলোতে থামে, আর query-র অর্থ ও ফল ঠিক কি না। nopCommerce এখানে পরীক্ষার জায়গা, গবেষণার বিষয় নয়। Thesis-এ আরেকটি উদ্দেশ্য আছে: মডেল আর application-এর ধাপগুলোতে কত সময় লাগে।""",
 "Research Methodology": """গবেষণায় Design Science Research পদ্ধতি অনুসরণ করেছি। সমস্যা চিহ্নিত করার পর artifact তৈরি, প্রদর্শন ও মূল্যায়ন করেছি এবং মূল্যায়নের ফল আবার ডিজাইনে ফিরিয়ে নিয়েছি। যেমন, row-by-row তুলনায় order-level যোগফল line item-এর join-এ বেড়ে যাওয়ার সমস্যা ধরা পড়ে, যা পরে compiler-এ সংশোধন করা হয়।""",
-"Backup: The Semantic Layer": """Semantic layer-এ metric, dimension, join policy এবং output contract-এর অনুমোদিত সংজ্ঞা থাকে। যেমন, revenue কীভাবে গণনা হবে তা মডেল নয়, এই সংজ্ঞাই নির্ধারণ করে। কোনো প্রশ্নের জন্য প্রয়োজনীয় ধারণা সেখানে মডেল করা না থাকলে সেটিকে অনুমান করে উত্তর দেওয়ার বদলে সিস্টেম প্রত্যাখ্যান বা clarification চাইতে পারে।""",
+"The Semantic Layer: What AEGIS Is Allowed to Use": """পরের slide-গুলোতে বারবার “অনুমোদিত নাম” কথাটা আসবে, তাই আগে এই অংশটা বলছি। Semantic layer একটা অভিধান, যেটা মানুষ লেখে, model নয়। এতে তিন ধরনের জিনিস থাকে: কী মাপা যাবে, কীসের ভিত্তিতে ভাগ করা যাবে, আর কোন filter ও সময়ের নিয়ম চলবে। কোন table কার সঙ্গে যুক্ত, সেটাও এখানে ঘোষণা করা থাকে। যেমন, revenue কীভাবে গোনা হবে তা model ঠিক করে না, এই সংজ্ঞা ঠিক করে। যা এখানে নেই তা দিয়ে query তৈরি হয় না। নতুন system-এ বসাতে হলে এই অভিধান সেই system-এর জন্য নতুন করে লিখতে হবে।""",
+"Step 5: The Report Is Saved with Its Definition": """শুরুতে তিন নম্বর সমস্যা বলেছিলাম: একবার ফল পেলেও তার সংজ্ঞা না থাকলে পরে report-টা আর কাজে লাগে না। এই ধাপ তার উত্তর। যাচাই করা request থেকে একটা identifier তৈরি হয়। একই request আবার এলে একই identifier হয়, তাই দ্বিতীয় copy না বানিয়ে আগের entry-টাই হালনাগাদ হয়। সংখ্যার সঙ্গে সংজ্ঞা, SQL আর দেখানোর ধরনও থাকে। Prototype-এ এগুলো একটা local file-এ থাকে; নিজে থেকে নিয়মিত refresh হওয়া বা আলাদা user-এর অনুমতি আমরা পরীক্ষা করিনি।""",
+"How the Compiler Works for Any Question": """এতক্ষণ একটা প্রশ্ন ধরে দেখিয়েছি। এই slide-এ দেখাচ্ছি পদ্ধতিটা সব প্রশ্নে একই। এক, task class দেখে একটা নির্দিষ্ট template বাছা হয়। দুই, প্রতিটি অনুমোদিত নামের জায়গায় তার SQL expression বসে। তিন, কোন table কার সঙ্গে যুক্ত তার একটা মানচিত্র আগে থেকেই ঘোষণা করা আছে; program সেখানে সবচেয়ে ছোট পথ খোঁজে। চার, বাধ্যতামূলক শর্ত যোগ হয়, user-এর দেওয়া মান আলাদা করে পাঠানো হয়, আর নিষিদ্ধ শব্দ থাকলে query থেমে যায়। নিচে manufacturer-এর প্রশ্নে সবুজ পথটা বদলেছে, কিন্তু ধাপগুলো বদলায়নি। মানচিত্রে সব table দেখানো হয়নি, শুধু একটা অংশ।""",
 "The Intent Object, and What It Selects": """Intent Object-এ SQL-এর কোনো field নেই। এতে প্রশ্নের উদ্দেশ্য ও নির্বাচিত ধারণাগুলো প্রকাশ করা হয়, আর confidence অনুপস্থিত থাকলে তার ডিফল্ট LOW। intent_class অনুযায়ী এগারোটি নির্দিষ্ট compiler path-এর একটি বেছে নেওয়া হয়। Semantic layer-এ অচেনা identifier SQL তৈরির আগেই প্রত্যাখ্যাত হয়।""",
 "Semantic Mapping Under the Hood": """মডেল avg_order_value নির্বাচন করলে তার পেছনের SQL expression, AVG(COALESCE(o.OrderTotal, 0)), আসে প্রশাসকের নির্ধারিত সংজ্ঞা থেকে। একইভাবে প্রযোজ্য সংজ্ঞায় o.Deleted = 0-এর মতো শর্ত থাকে। Intent Object-এ মডেলের বোঝা উদ্দেশ্য থাকে, আর Analysis Plan-এ থাকে AEGIS অনুমোদিত সংজ্ঞার সঙ্গে যা মেলাতে পেরেছে।""",
 "Template-Based SQL Compilation": """Compiler আগে থেকে নির্ধারিত query template ব্যবহার করে। Semantic layer-এর অনুমোদিত expression দিয়ে template পূরণ হয় এবং ফল হিসেবে read-only SELECT তৈরি হয়। ব্যবহারকারীর দেওয়া মান query-র কাঠামোয় জুড়ে না দিয়ে parameter হিসেবে ব্যবহার করা হয়।""",
@@ -1293,7 +1295,7 @@ def create_presentation():
         add_rich_box(s, [[("Unclear: ask the user", True)], [("Outside the list: decline", True)]],
                      exit_left, 5.42, exit_width, 0.68, soft_amber, amber, font_size=14)
         add_arrow(s, exit_left + exit_width / 2, 5.0, exit_left + exit_width / 2, 5.42, amber)
-        add_rich_text(s, ["In both cases no SQL is built. The next slides follow the example question through these stages."],
+        add_rich_text(s, ["In both cases no SQL is built. The five step slides follow the example question through these stages."],
                       exit_left + exit_width + 0.25, 5.45, 6.3, 0.65, font_size=15, anchor=MSO_ANCHOR.MIDDLE)
         add_plain_line(s, "The AI only understands the question. Rules that we wrote decide what the database runs.", font_size=15)
 
@@ -1441,13 +1443,86 @@ def create_presentation():
         add_plain_line(s, "If a term is unclear or not defined, the user gets a question or a refusal, not a guessed number.", font_size=15)
 
     def slide_semantic_layer():
-        # 10 — a compact diagram establishes the structure; the right panel states
-        # the concrete implementation artifacts without repeating another query example.
-        s = add_content_slide("Backup: The Semantic Layer")
-        fig = os.path.join(figures_dir, 'figure-04-semantic-layer-modularity.png')
-        if os.path.exists(fig):
-            add_fit_picture(s, fig, Inches(0.5), Inches(1.9), Inches(6.2), Inches(4.8))
-        add_bullet_text(s, "Implemented per target system:\n- Business vocabulary: approved metrics, dimensions, filters, and time periods.\n- Metric definitions: SQL expressions such as order count, revenue, average order value, and customer count.\n- Dimension definitions: status, customer, product, manufacturer, category, date, and geography.\n- Join policy: allowed tables and join paths from the nopCommerce [7] schema.\n- Output contracts: table, matrix, KPI, and chart-ready shapes.", Inches(6.75), Inches(1.78), Inches(5.5), Inches(4.55), font_size=14.5)
+        # Comes before Step 1: the walkthrough uses "approved names", so the
+        # audience needs to know first what is approved and who declares it.
+        # The diagram is drawn as shapes because the picture version was too
+        # small to read once projected.
+        s = add_content_slide("The Semantic Layer: What AEGIS Is Allowed to Use")
+        add_rich_box(s, [""], 0.72, 1.85, 6.25, 4.2, RGBColor(0xF7, 0xFB, 0xF5), dark_green)
+        add_rich_text(s, [[("What may be asked", True, dark_green)]], 0.9, 1.95, 5.9, 0.38, font_size=16, align=PP_ALIGN.CENTER)
+        for i, (name, sample) in enumerate([
+            ("Approved measures", "revenue, order count"),
+            ("Approved groupings", "category, date"),
+            ("Filters and time rules", "status, this month"),
+        ]):
+            add_rich_box(s, [[(name, True, primary_color, 15)], [(sample, False, None, 14)]],
+                         0.92 + i * 1.98, 2.38, 1.88, 1.05, soft_green, dark_green)
+        add_arrow(s, 3.84, 3.43, 3.84, 3.85, dark_green)
+        add_rich_text(s, [[("How a checked request becomes a query", True, dark_green)]], 0.9, 3.85, 5.9, 0.38, font_size=16, align=PP_ALIGN.CENTER)
+        chain = [("Checked request", light_blue), ("Report template", soft_green),
+                 ("Declared join path", soft_green), ("Read-only SQL", light_blue)]
+        for i, (name, fill) in enumerate(chain):
+            x = 0.92 + i * 1.5
+            add_rich_box(s, [[(name, True, primary_color, 15)]], x, 4.28, 1.32, 0.85, fill)
+            if i < len(chain) - 1:
+                add_arrow(s, x + 1.32, 4.7, x + 1.5, 4.7)
+        add_rich_text(s, ["A name or link that is not declared here cannot become a query."],
+                      0.9, 5.35, 5.9, 0.5, font_size=15, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
+        add_bullet_text(s, "Written once for each target system:\n- Business vocabulary: approved measures, groupings, filters, and time periods.\n- Measure definitions: SQL expressions for order count, revenue, average order value, and others.\n- Grouping definitions: status, customer, product, manufacturer, category, date, and geography.\n- Join policy: allowed tables and join paths from the nopCommerce [7] schema.\n- Output shapes: single value, table, matrix, and chart-ready data.",
+                        Inches(7.25), Inches(1.85), Inches(5.35), Inches(4.2), font_size=16)
+        add_plain_line(s, "It is a dictionary that people write. The model can only choose names from it.", font_size=15)
+
+    def slide_compiler_method():
+        # The walkthrough shows one question. This slide shows that the method is
+        # general: same four steps, a different question, a different path.
+        case = _live_case("NQ259")
+        s = add_content_slide("How the Compiler Works for Any Question")
+        steps = [
+            ("1. Pick a template", "The task class chooses one fixed query shape."),
+            ("2. Replace the names", "Each approved name is swapped for its SQL expression."),
+            ("3. Find the joins", "A graph search finds the shortest path on the join map."),
+            ("4. Add rules and screen", "Mandatory rules go in, values stay separate, and a forbidden word stops the query."),
+        ]
+        width, gap = 2.76, 0.28
+        for i, (name, detail) in enumerate(steps):
+            x = 0.72 + i * (width + gap)
+            add_rich_box(s, [[(name, True, primary_color, 17)], [(detail, False, None, 15)]],
+                         x, 1.82, width, 1.4, light_blue if i != 2 else soft_amber, space_after=2)
+            if i < len(steps) - 1:
+                add_arrow(s, x + width, 2.52, x + width + gap, 2.52)
+
+        add_rich_text(s, [[("Step 3 on another question:  ", True, primary_color), ("“%s”" % case["prompt"], False)]],
+                      0.72, 3.38, 11.88, 0.4, font_size=17)
+        # Part of the declared join map. The build checks that the highlighted
+        # tables are exactly the tables in the recorded SQL.
+        path = [("Order", "Order"), ("OrderItem", "Order item"), ("Product", "Product"),
+                ("Product_Manufacturer_Mapping", "Product to manufacturer"), ("Manufacturer", "Manufacturer")]
+        used = re.findall(r"(?:FROM|JOIN) `(\w+)`", case["sql"])
+        if used != [table for table, _ in path]:
+            raise ValueError("the join path on the slide no longer matches the recorded SQL: %s" % used)
+        grey, grey_line = RGBColor(0xF2, 0xF2, 0xF2), RGBColor(0xA6, 0xA6, 0xA6)
+        node_w, node_h, step = 1.9, 0.62, 2.495
+        top_y, mid_y, low_y = 3.88, 4.72, 5.56
+        def node(name, col, y, fill, border, bold):
+            add_rich_box(s, [[(name, bold, None, 14)]], 0.72 + col * step, y, node_w, node_h, fill, border)
+        def link(c1, y1, c2, y2, color):
+            add_arrow(s, 0.72 + c1 * step + node_w, y1 + node_h / 2, 0.72 + c2 * step, y2 + node_h / 2, color)
+        link(0, mid_y, 1, top_y, grey_line)
+        link(0, mid_y, 1, low_y, grey_line)
+        link(1, low_y, 2, low_y, grey_line)
+        link(2, mid_y, 3, low_y, grey_line)
+        link(3, low_y, 4, low_y, grey_line)
+        for name, col, y in [("Customer", 1, top_y), ("Address", 1, low_y), ("Country", 2, low_y),
+                             ("Product to category", 3, low_y), ("Category", 4, low_y)]:
+            node(name, col, y, grey, grey_line, False)
+        for col in range(len(path) - 1):
+            link(col, mid_y, col + 1, mid_y, dark_green)
+        for col, (_, label) in enumerate(path):
+            node(label, col, mid_y, soft_green, dark_green, True)
+        add_rich_text(s, [[("Green: ", True, dark_green), ("the path this question uses. ", False),
+                           ("Grey: ", True, SUBDETAIL_COLOR), ("other declared links.", False)]],
+                      5.75, 3.9, 6.85, 0.5, font_size=14, align=PP_ALIGN.RIGHT, anchor=MSO_ANCHOR.MIDDLE)
+        add_plain_line(s, "A new question changes the names and the path, not the method. No step asks the model to write SQL.", font_size=15)
 
     def slide_business_rules():
         # The rule types are the subject; nopCommerce appears only as the example.
@@ -1481,6 +1556,37 @@ def create_presentation():
                          fill=(RGBColor(0xF5, 0xF7, 0xFB) if r % 2 == 0 else None))
         style_table(tbl, margin_left=0.1, margin_right=0.1, margin_top=0.03, margin_bottom=0.03)
         add_plain_line(s, "The rule types belong to AEGIS. The examples come from nopCommerce, the one system we tested.", font_size=15)
+
+    def slide_step5_reuse():
+        # Answers the third problem on the Problem Statement slide (repeatable
+        # reports), which no other main slide did. Describes only what the
+        # prototype does: one entry per resolved plan (widget_engine.py).
+        intent = example["parsed_intent"]
+        s = add_content_slide("Step 5: The Report Is Saved with Its Definition")
+        left, width = 0.72, 4.7
+        add_rich_box(s, [[("The checked request", True, primary_color)],
+                         [(intent["metric_term"] + " by " + intent["dimension_term"], False, None, 14)]],
+                     left, 1.85, width, 0.82, light_blue)
+        add_arrow(s, left + width / 2, 2.67, left + width / 2, 2.98)
+        add_rich_box(s, [[("An identifier is made from it", True, primary_color)], "Same request, same identifier"],
+                     left, 2.98, width, 0.82, light_blue)
+        add_arrow(s, left + width / 2, 3.8, left + width / 2, 4.11)
+        add_rich_box(s, [[("Is this report already saved?", True)]], left, 4.11, width, 0.58, soft_amber, amber, font_size=16)
+        half = (width - 0.2) / 2
+        for i, (answer, action) in enumerate([("Yes: ", "keep one entry and update it"), ("No: ", "save a new report")]):
+            x = left + i * (half + 0.2)
+            add_arrow(s, x + half / 2, 4.69, x + half / 2, 5.05)
+            add_rich_box(s, [[(answer, True, dark_green), (action, False)]], x, 5.05, half, 0.95, soft_green, dark_green)
+        add_walk_table(s, [
+            ["What is saved", "Why it matters"],
+            ["Definition", "Measure, grouping, period and filters stay the same when the report is used again."],
+            ["Checked SQL", "Anyone can see which query produced the numbers."],
+            ["Display settings", "Chosen from the task and the result: one value as a card, rows as a table, groups or dates as a chart."],
+        ], 5.75, 1.85, [1.9, 4.95], [0.45, 0.82, 0.68, 0.98])
+        add_rich_text(s, [[("Back to Problem 3: ", True, primary_color),
+                           ("a result without its definition is hard to use for recurring reporting.", False)]],
+                      5.75, 5.1, 6.85, 0.85, font_size=17, anchor=MSO_ANCHOR.MIDDLE)
+        add_plain_line(s, "AEGIS saves what the report means, not only the numbers it showed once.", font_size=15)
 
     def slide_output_generation():
         s = add_content_slide("Backup: Output Generation")
@@ -1874,11 +1980,14 @@ def create_presentation():
         slide_objectives,
         slide_methodology,
         slide_architecture,
+        slide_semantic_layer,
         slide_step1_form,
         slide_step2_meaning,
         slide_step3_sql,
         slide_step4_result,
+        slide_step5_reuse,
         slide_no_answer,
+        slide_compiler_method,
         slide_business_rules,
         slide_prototype,
         slide_evaluation_questions,
@@ -1890,9 +1999,8 @@ def create_presentation():
         slide_thank_you,
         # Backup slides, shown only if a question calls for them.
         slide_backup_filter,
-        slide_semantic_layer,
-        slide_output_generation,
         # Earlier versions of slides that the main flow now shows more simply.
+        slide_output_generation,
         slide_backup_architecture,
         slide_backup_intent_boundary,
         slide_backup_intent_to_sql,
