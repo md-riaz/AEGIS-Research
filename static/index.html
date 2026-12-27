@@ -65,8 +65,10 @@
   .result-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 16px; border: 1px solid #2d3a4f; border-left: 4px solid var(--tone); border-radius: 12px; background: #111827; font-size: .85rem; }
   .result-bar .text { flex: 1 1 320px; overflow-wrap: anywhere; }
   .tone-answer { --tone: #10b981; } .tone-clarify { --tone: #f59e0b; } .tone-reject { --tone: #ef4444; }
-  .tone-error { --tone: #94a3b8; } .tone-wait { --tone: #6366f1; }
+  .tone-error { --tone: #94a3b8; }
   .badge { color: var(--tone); font-weight: 700; font-size: .75rem; letter-spacing: .04em; }
+  #dashboardSection { scroll-margin-top: 16px; }
+  .is-latest { border-color: #6366f1 !important; box-shadow: 0 0 30px rgba(99,102,241,.25); }
   .link-btn { color: #818cf8; font-size: .8rem; font-weight: 600; padding: 4px 10px; border: 1px solid #2d3a4f; border-radius: 8px; }
   .link-btn:hover { border-color: #6366f1; color: #e2e8f0; }
 
@@ -131,12 +133,7 @@
       <button id="queryBtn" class="px-7 py-3 btn-gradient text-white font-semibold text-[0.95rem] transition-opacity hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed">Analyze</button>
     </div>
     
-    <!-- Result of the latest question (filled by JS) -->
-    <div id="result" class="mt-4 hidden" aria-live="polite"></div>
-
-    <details id="examples" class="mt-3.5 max-w-[900px] mx-auto" open>
-    <summary class="cursor-pointer text-text2 text-[0.8rem] mb-2">Example questions</summary>
-    <div class="flex flex-col gap-1.5">
+    <div class="mt-3.5 flex flex-col gap-1.5 max-w-[900px] mx-auto">
       <div class="flex items-center gap-2 flex-wrap">
         <span class="text-[0.7rem] font-bold uppercase tracking-wider text-accent2 min-w-[70px] text-right">KPI</span>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="What is the total revenue this month?">Total revenue</button>
@@ -209,7 +206,6 @@
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Show me earnings this month">Earnings (reuse test)</button>
       </div>
     </div>
-    </details>
   </section>
 
   <!-- Dashboard Grid -->
@@ -222,6 +218,9 @@
       </div>
     </h2>
     
+    <!-- What AEGIS decided for the latest question (filled by JS) -->
+    <div id="result" class="mb-5 hidden" aria-live="polite"></div>
+
     <div id="widgetGrid" class="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-5">
       <div id="emptyState" class="col-span-full text-center py-20 px-5 text-text2">
         <div class="text-5xl mb-4 opacity-50">📊</div>
@@ -271,6 +270,7 @@ $(() => {
       sessionStorage.setItem('has_cleared', 'true');
       await $.ajax({url: API + '/api/widgets', type: 'DELETE'});
       showToast('All widgets cleared', 'success');
+      $('#result').addClass('hidden');
       await loadWidgets();
     } catch(e) {
       console.error('Clear failed:', e);
@@ -301,7 +301,7 @@ $(() => {
   $(document).on('keydown', e => { if(e.key === 'Escape') closeLog(); });
 });
 
-// `quiet` is for loading the default reports: no result panel for each one.
+// `quiet` is for loading the default reports: no result line for each one.
 async function submitQuery({quiet = false} = {}) {
   const input = $('#queryInput');
   const btn = $('#queryBtn');
@@ -309,7 +309,6 @@ async function submitQuery({quiet = false} = {}) {
   if(!query) return;
 
   btn.prop('disabled', true).html('<span class="w-5 h-5 border-2 border-border rounded-full inline-block align-middle mr-2 spinner"></span>Processing...');
-  if(!quiet) showWaiting(query);
 
   try {
     const res = await $.ajax({
@@ -318,13 +317,14 @@ async function submitQuery({quiet = false} = {}) {
       data: JSON.stringify({query})
     });
 
-    if(res.success) await loadWidgets();
-    if(!quiet) showResult(res.trace, res.stages, savedWidgets[res.widget_id]);
+    if(!quiet) latestWidgetId = res.success ? res.widget_id : null;
+    await loadWidgets();
+    if(!quiet) showResult(res.trace, res.stages, res.success);
     else if(res.outcome === 'error') showToast('A default report could not be loaded', 'error');
   } catch(e) {
     const reason = e.responseJSON?.detail || e.statusText || e.message || 'no response';
     if(quiet) showToast('A default report could not be loaded', 'error');
-    else showResult(connectionFailure(query, reason), []);
+    else showResult(connectionFailure(query, reason), [], false);
   }
 
   btn.prop('disabled', false).text('Analyze');
@@ -360,36 +360,25 @@ async function seedDefaultReports() {
 }
 
 // ---------------------------------------------------------------------------
-// Result of the latest question: the report itself, or a short decision.
+// Latest question: its report is the first widget of the dashboard, and one
+// line above the widgets says what AEGIS decided.
 // ---------------------------------------------------------------------------
 let latest = null;
+let latestWidgetId = null;
 
-function openResult(html) {
-  $('#examples').prop('open', false);
-  $('#result').html(html).removeClass('hidden');
-  document.querySelector('.query-shell').scrollIntoView({behavior: 'smooth', block: 'start'});
-}
-
-function showWaiting(query) {
-  openResult(`<div class="result-bar tone-wait">
-    <span class="w-4 h-4 border-2 border-border rounded-full spinner"></span>
-    <span class="text">Working on “${escapeHtml(query)}”…</span></div>`);
-}
-
-// A report has its own Log button; CLARIFY and REJECT have no report, so the bar has it.
-function showResult(t, stages, widget) {
+function showResult(t, stages, hasWidget) {
   latest = {trace: t, stages};
   const options = (t.options || []).length
     ? `<div class="mt-1 text-text2">Choices: ${t.options.map(escapeHtml).join(', ')}</div>` : '';
   const approved = t.approved_names ? detailsBlock('What can I ask for?', t.approved_names) : '';
-  openResult(`
+  // A widget has its own Log button; CLARIFY and REJECT have no widget, so the line has it.
+  $('#result').html(`
     <div class="result-bar tone-${t.outcome}">
       <span class="badge">${escapeHtml(t.label)}</span>
-      <div class="text">${escapeHtml(t.detail || t.summary)}${options}${approved}</div>
-      ${!widget && t.steps.length ? `<button class="link-btn" onclick="showLog(latest.trace, latest.stages)">Log</button>` : ''}
-    </div>
-    <div id="resultWidget" class="mt-3"></div>`);
-  if(widget) renderWidgetCard(widget, $('#resultWidget'), 'result-');
+      <div class="text"><span class="text-text2">“${escapeHtml(t.question)}”</span><br>${escapeHtml(t.detail || t.summary)}${options}${approved}</div>
+      ${!hasWidget && t.steps.length ? `<button class="link-btn" onclick="showLog(latest.trace, latest.stages)">Log</button>` : ''}
+    </div>`).removeClass('hidden');
+  document.getElementById('dashboardSection').scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 
 // ---------------------------------------------------------------------------
@@ -505,6 +494,14 @@ function renderWidgets(widgets) {
 
   empty.hide();
 
+  const newest = widgets.find(w => w.widget_id === latestWidgetId);
+  if(newest) {
+    renderWidgetCard(newest, grid);
+    const isTable = (newest.visualization?.chart_type || 'table') === 'table';
+    $(`#widget-${newest.widget_id}`).addClass(isTable ? 'is-latest col-span-full' : 'is-latest');
+    widgets = widgets.filter(w => w !== newest);
+  }
+
   const cardWidgets = widgets.filter(w => (w.visualization?.chart_type || 'table') !== 'table');
   const tableWidgets = widgets.filter(w => (w.visualization?.chart_type || 'table') === 'table');
 
@@ -525,12 +522,12 @@ function renderWidgets(widgets) {
   }
 }
 
-function renderWidgetCard(w, container, idPrefix = '') {
+function renderWidgetCard(w, container) {
     const vis = w.visualization || {};
     const visualType = vis.chart_type || 'table';
     const isMatrixSummary = vis.options?.layout === 'matrix_summary';
     const title = vis.title || 'Widget';
-    const canvasId = idPrefix + 'chart-' + w.widget_id;
+    const canvasId = 'chart-' + w.widget_id;
     
     let bodyHtml = '';
     if(visualType === 'kpi_card') {
@@ -556,6 +553,7 @@ function renderWidgetCard(w, container, idPrefix = '') {
           const formatCell = (k, value) => {
               if(value === null || value === undefined) return 'N/A';
               if(typeof value === 'number') {
+                  if(/(^|[ _])id$/i.test(k)) return String(value);
                   const currencyLike = vis.options?.number_format === 'currency'
                     || /amount|price|total|revenue|cost|today|week|month|year|all_time/i.test(k);
                   const formatted = value.toLocaleString(undefined, {
@@ -567,7 +565,7 @@ function renderWidgetCard(w, container, idPrefix = '') {
               return String(value);
           };
           tableHtml = `<table class="w-full text-left ${isMatrixSummary ? 'text-[0.82rem]' : 'text-[0.75rem]'} text-text2">
-            <thead class="sticky top-0 bg-surface z-10 text-white"><tr>${keys.map((k, idx) => `<th class="border-b border-border pb-2 px-3 whitespace-nowrap ${idx > 0 ? 'text-right' : ''}">${formatHeader(k)}</th>`).join('')}</tr></thead>
+            <thead class="sticky top-0 bg-surface z-10 text-white"><tr>${keys.map(k => `<th class="border-b border-border pb-2 px-3 whitespace-nowrap ${typeof w.data[0][k] === 'number' ? 'text-right' : ''}">${formatHeader(k)}</th>`).join('')}</tr></thead>
             <tbody>${w.data.slice(0, 100).map((row, i) => `<tr class="hover:bg-accent/10 ${i%2===0?'bg-bg/30':''}">${keys.map(k => {
                 const cellVal = formatCell(k, row[k]);
                 const align = typeof row[k] === 'number' ? 'text-right tabular-nums' : '';
@@ -587,7 +585,7 @@ function renderWidgetCard(w, container, idPrefix = '') {
 
     const isTable = visualType === 'table';
     const card = $(`
-      <div class="bg-surface border border-border rounded-xl overflow-hidden hover:-translate-y-[2px] hover:glow transition-all ${isMatrixSummary ? 'w-full' : ''}" id="${idPrefix}widget-${w.widget_id}">
+      <div class="bg-surface border border-border rounded-xl overflow-hidden hover:-translate-y-[2px] hover:glow transition-all ${isMatrixSummary ? 'w-full' : ''}" id="widget-${w.widget_id}">
         <div class="px-[18px] py-4 pb-1 flex justify-between items-start">
           <h3 class="text-[0.9rem] font-semibold">${escapeHtml(title)}</h3>
           <span class="text-[0.7rem] px-2.5 py-[3px] rounded-xl bg-accent/15 text-accent2 font-medium">${visualType.replace('_',' ')}</span>
@@ -691,7 +689,7 @@ window.deleteWidget = async function(id) {
   try {
     await $.ajax({url: API + '/api/widgets/' + id, type: 'DELETE'});
     showToast('Widget removed', 'success');
-    $(`#result-widget-${id}`).remove();
+    if(id === latestWidgetId) $('#result').addClass('hidden');
     await loadWidgets();
   } catch(e) {
     showToast('Delete failed', 'error');
