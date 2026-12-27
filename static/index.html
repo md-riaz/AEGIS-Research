@@ -53,21 +53,47 @@
   }
   body { @apply bg-[#0f172a] text-text min-h-screen font-sans; }
   .page-shell { width: min(1440px, calc(100vw - 48px)); margin: 0 auto; }
-  .query-shell, .pipeline-shell { width: min(960px, calc(100vw - 48px)); margin-left: auto; margin-right: auto; }
+  .query-shell { width: min(960px, calc(100vw - 48px)); margin-left: auto; margin-right: auto; }
+  .trace-shell { width: min(1180px, calc(100vw - 48px)); margin-left: auto; margin-right: auto; scroll-margin-top: 12px; }
   .table-responsive { display: block; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .table-responsive table { min-width: 720px; }
   @media (max-width: 720px) {
-    .page-shell, .query-shell, .pipeline-shell { width: min(100% - 24px, 100%); }
+    .page-shell, .query-shell, .trace-shell { width: min(100% - 24px, 100%); }
   }
   
-  /* Pipeline Animation */
-  .stage { @apply flex items-start gap-[14px] py-3 opacity-0 translate-y-[10px] transition-all duration-300 ease-in-out; }
-  .stage.visible { @apply opacity-100 translate-y-0; }
-  .stage-dot { @apply w-8 h-8 rounded-full flex items-center justify-center text-[0.8rem] shrink-0 border-2 border-border text-text2 bg-surface; }
-  .stage-dot.done { @apply border-emerald-500 text-emerald-500 bg-emerald-500/10; }
-  .stage-dot.active { @apply border-accent text-accent; animation: pulse-ring 1.5s infinite; }
-  @keyframes pulse-ring { 0%,100% { box-shadow: 0 0 0 0 rgba(99,102,241,.4); } 50% { box-shadow: 0 0 0 8px rgba(99,102,241,0); } }
-  
+  /* Decision log: light, large and high contrast so it reads on a projector */
+  .trace { background: #ffffff; color: #1f2937; border-radius: 14px; padding: 24px 28px; font-size: 17px; line-height: 1.5; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+  .trace-question { font-size: 22px; font-weight: 700; color: #0b2e5f; overflow-wrap: anywhere; }
+  .trace-outcome { margin: 16px 0 20px; padding: 16px 20px; border: 2px solid; border-radius: 10px; }
+  .trace-outcome b { font-size: 24px; letter-spacing: .02em; }
+  .trace-outcome .detail { margin-top: 8px; font-size: 19px; overflow-wrap: anywhere; }
+  .trace-outcome.answer { background: #e2efda; border-color: #3a7d34; } .trace-outcome.answer b { color: #2c6427; }
+  .trace-outcome.clarify { background: #fff2cc; border-color: #bf8f00; } .trace-outcome.clarify b { color: #7f5f00; }
+  .trace-outcome.reject { background: #fbe3e0; border-color: #b03a2e; } .trace-outcome.reject b { color: #9c2b20; }
+  .trace-outcome.error { background: #1f2937; border-color: #000; border-style: dashed; color: #fff; } .trace-outcome.error b { color: #fff; }
+  .trace-outcome.wait { background: #e8f0fb; border-color: #0b2e5f; } .trace-outcome.wait b { color: #0b2e5f; font-size: 19px; }
+  .trace-step { border: 1px solid #c5cfdd; border-left: 8px solid #3a7d34; border-radius: 10px; padding: 14px 18px; margin-top: 14px; }
+  .trace-step.model { border-left-color: #0b2e5f; }
+  .trace-step.clarify { border-left-color: #bf8f00; } .trace-step.reject { border-left-color: #b03a2e; } .trace-step.failed { border-left-color: #000; }
+  .trace-step.skipped { border-style: dashed; border-left: 8px solid #cbd5e1; background: #f8fafc; color: #475569; }
+  .trace-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
+  .trace-head h3 { font-size: 20px; font-weight: 700; color: #0b2e5f; } .trace-step.skipped h3 { color: #475569; }
+  .trace-actor { margin-left: auto; font-size: 14px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: #e2efda; color: #2c6427; }
+  .trace-actor.model { background: #dce6f5; color: #0b2e5f; }
+  .trace-covers { font-size: 14px; color: #475569; }
+  .trace-line { margin-top: 6px; overflow-wrap: anywhere; }
+  .trace-scroll { overflow-x: auto; margin-top: 10px; }
+  .trace table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  .trace th { background: #0b2e5f; color: #fff; text-align: left; padding: 7px 12px; }
+  .trace td { padding: 7px 12px; border-bottom: 1px solid #d5dce6; vertical-align: top; overflow-wrap: break-word; }
+  .trace td:first-child { min-width: 165px; }
+  .trace tr:nth-child(even) td { background: #f1f5fb; }
+  .trace pre { font-family: Consolas, Menlo, monospace; font-size: 15px; white-space: pre-wrap; margin: 0; overflow-wrap: anywhere; }
+  .trace td.dictionary { background: #e8f0fb !important; } .trace td.joins { background: #e2efda !important; } .trace td.rules { background: #fff2cc !important; } .trace td.template { background: #ece4f5 !important; }
+  .trace summary { cursor: pointer; margin-top: 10px; font-size: 15px; font-weight: 600; color: #0b2e5f; }
+  .trace details pre { margin-top: 6px; padding: 10px; background: #f1f5fb; border-radius: 6px; max-height: 320px; overflow: auto; font-size: 14px; }
+  .trace-close { float: right; font-size: 15px; font-weight: 600; color: #0b2e5f; padding: 2px 10px; border: 1px solid #c5cfdd; border-radius: 8px; }
+
   /* Toast Animation */
   .toast { animation: slideIn 0.3s ease; }
   @keyframes slideIn { from { transform: translateX(100px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
@@ -186,8 +212,8 @@
     </div>
   </section>
 
-  <!-- Pipeline Stage Visualizer (populated by JS on query submission) -->
-  <section id="pipeline" class="pipeline-shell mt-5 hidden"></section>
+  <!-- Decision log of the latest request, or of a saved report (filled by JS) -->
+  <section id="trace" class="trace-shell mt-6 hidden" aria-live="polite"></section>
 
   <!-- Dashboard Grid -->
   <section class="mt-8" id="dashboardSection">
@@ -266,17 +292,18 @@ $(() => {
     $('#queryInput').val($(this).data('q')).focus();
   });
   
-  $('#queryBtn').on('click', submitQuery);
+  $('#queryBtn').on('click', () => submitQuery());
 });
 
-async function submitQuery() {
+// `quiet` is for loading the default reports: no log on screen for each one.
+async function submitQuery({quiet = false} = {}) {
   const input = $('#queryInput');
   const btn = $('#queryBtn');
   const query = input.val().trim();
   if(!query) return;
 
   btn.prop('disabled', true).html('<span class="w-5 h-5 border-2 border-border rounded-full inline-block align-middle mr-2 spinner"></span>Processing...');
-  showPipeline();
+  if(!quiet) showWaiting(query);
 
   try {
     const res = await $.ajax({
@@ -285,19 +312,18 @@ async function submitQuery() {
       data: JSON.stringify({query})
     });
 
-    if(res.success) {
-      await animateStages(res.stages);
-      showToast(res.is_reused ? 'Widget reused — similar query found!' : 'New widget created!', res.is_reused ? 'reused' : 'success');
-      await loadWidgets();
-    } else {
-      showToast('Error: ' + (res.error || 'Unknown'), 'error');
-    }
+    if(res.success) await loadWidgets();
+    if(!quiet) showTrace(res.trace, res.stages);
+    else if(res.outcome === 'error') showToast('A default report could not be loaded', 'error');
   } catch(e) {
-    showToast('Connection error: ' + (e.responseJSON?.error || e.message), 'error');
+    const reason = e.responseJSON?.detail || e.statusText || e.message || 'no response';
+    if(quiet) showToast('A default report could not be loaded', 'error');
+    else showTrace(connectionFailure(query, reason), []);
   }
 
   btn.prop('disabled', false).text('Analyze');
-  input.val('');
+  // The question stays in the box, selected, so the next paste replaces it.
+  if(quiet) input.val(''); else input.trigger('select');
 }
 
 async function seedDefaultReports() {
@@ -323,98 +349,86 @@ async function seedDefaultReports() {
   
   for (const q of defaults) {
     $('#queryInput').val(q);
-    await submitQuery();
+    await submitQuery({quiet: true});
   }
 }
 
-function showPipeline() {
-  const el = $('#pipeline').empty().removeClass('hidden').addClass('block');
-  const labels = ['Intent Extraction','Semantic Mapping','SQL Compilation','Visualization','Widget Persistence'];
-  const icons = ['🧠','🔗','🛡️','📊','💾'];
-  
-  labels.forEach((l,i) => {
-    el.append(`
-      <div class="stage" id="stage-${i}">
-        <div class="stage-dot" id="dot-${i}">${icons[i]}</div>
-        <div class="stage-info">
-          <h4 class="text-[0.85rem] font-semibold mb-1">${l}</h4>
-          <p id="stageDetail-${i}" class="text-[0.78rem] text-text2 font-mono break-all">Waiting...</p>
-        </div>
-      </div>
-    `);
-  });
+// ---------------------------------------------------------------------------
+// Decision log. The server builds the content; this only draws it.
+// ---------------------------------------------------------------------------
+const STATUS_MARK = {done: '✓', clarify: '?', reject: '✕', failed: '⚠', skipped: '–'};
+
+function openTrace(html) {
+  $('#trace').html(`<div class="trace">${html}</div>`).removeClass('hidden');
+  document.getElementById('trace').scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 
-function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
-
-async function animateStages(stages) {
-  for(let i=0; i<stages.length; i++) {
-    const dot = $('#dot-'+i);
-    const stage = $('#stage-'+i);
-    if(!stage.length) continue;
-    dot.addClass('active');
-    stage.addClass('visible');
-    $('#stageDetail-'+i).text(formatStageDetail(stages[i]));
-    await sleep(300);
-    dot.removeClass('active').addClass('done');
-  }
-  await sleep(500);
-  $('#pipeline').removeClass('block').addClass('hidden');
+function showWaiting(query) {
+  openTrace(`
+    <div class="trace-question">“${escapeHtml(query)}”</div>
+    <div class="trace-outcome wait" style="margin-bottom:0"><b>Step 1: the model is filling the form…</b></div>`);
 }
 
-function formatStageDetail(s) {
-  if(s.stage==='intent') return `${s.data.intent_class} → metric: ${s.data.metric_term || '—'}, dim: ${s.data.dimension_term || '—'}`;
-  if(s.stage==='mapping') return `${s.data.pattern} | ${s.data.metric} | joins: ${(s.data.join_path||[]).join('→')}`;
-  if(s.stage==='sql') return s.data.sql.substring(0,120)+'...';
-  if(s.stage==='visualization') return `${s.data.chart_type} — "${s.data.title}"`;
-  if(s.stage==='persistence') return s.data.is_reused ? `♻️ Reused widget (${s.data.run_count} runs)` : `✨ New widget (${s.data.total_widgets} total)`;
-  return JSON.stringify(s.data).substring(0,100);
+function connectionFailure(query, reason) {
+  return {question: query, outcome: 'error', label: 'SYSTEM ERROR', steps: [], options: [],
+    summary: 'The page could not reach the AEGIS server. This is not an AEGIS decision.',
+    detail_label: 'Error', detail: String(reason)};
 }
 
-function stageProof(s) {
-  const d = s.data || {};
-  if(s.stage === 'intent') {
-    return {
-      claim: 'The LLM extracts structured intent only.',
-      proof: `Intent=${d.intent_class || 'n/a'}, metric=${d.metric_term || 'none'}, dimension=${d.dimension_term || 'none'}, confidence=${d.confidence || 'n/a'}. No SQL is produced by this stage.`
-    };
-  }
-  if(s.stage === 'resolution') {
-    const warnings = d.coverage?.warnings || [];
-    return {
-      claim: 'Coverage is checked against the original user request.',
-      proof: `Outcome=${d.outcome || 'n/a'}. Unmapped concepts=${(d.coverage?.unmapped_concepts || []).join(', ') || 'none'}. ${warnings.length ? 'Warnings=' + warnings.join(' ') : 'No coverage warnings.'}`
-    };
-  }
-  if(s.stage === 'mapping') {
-    return {
-      claim: 'Semantic terms are grounded to the Approved layer.',
-      proof: `Pattern=${d.pattern}, metric=${d.metric}, dimension=${d.dimension || 'none'}, matrix=${d.matrix_summary || 'none'}, joins=${(d.join_path || []).join(' -> ') || 'none'}.`
-    };
-  }
-  if(s.stage === 'sql') {
-    return {
-      claim: 'SQL is compiled deterministically from safe templates.',
-      proof: `Template=${d.template}. Params=${Object.keys(d.params || {}).length}. Rationale steps=${(d.rationale || []).length}.`
-    };
-  }
-  if(s.stage === 'visualization') {
-    return {
-      claim: 'The output shape is rendered by deterministic visualization rules.',
-      proof: `Chart=${d.chart_type}, title="${d.title}", options=${Object.keys(d.options || {}).join(', ') || 'none'}.`
-    };
-  }
-  if(s.stage === 'persistence') {
-    return {
-      claim: 'The widget is persisted as a reusable analytics artifact.',
-      proof: `Widget=${d.widget_id}, reused=${d.is_reused}, run count=${d.run_count}, total widgets=${d.total_widgets}.`
-    };
-  }
-  return { claim: s.label || s.stage, proof: JSON.stringify(d).slice(0, 160) };
+function showTrace(trace, stages) {
+  const t = trace;
+  const options = (t.options || []).length
+    ? `<div class="detail"><strong>Choices:</strong> ${t.options.map(escapeHtml).join(', ')}</div>` : '';
+  const approved = t.approved_names ? detailsBlock('Approved names (full list)', t.approved_names) : '';
+  const raw = (stages || []).length
+    ? detailsBlock('Raw log (JSON)', JSON.stringify(stages.map(s => ({...s, data: cleanStageData(s.data)})), null, 2)) : '';
+  openTrace(`
+    <button class="trace-close" onclick="$('#trace').addClass('hidden')">Close log</button>
+    <div class="trace-question">“${escapeHtml(t.question)}”</div>
+    <div class="trace-outcome ${t.outcome}">
+      <b>${escapeHtml(t.label)}</b> &nbsp;${escapeHtml(t.summary)}
+      ${t.detail ? `<div class="detail"><strong>${escapeHtml(t.detail_label)}:</strong> ${escapeHtml(t.detail)}</div>` : ''}
+      ${options}
+    </div>
+    ${approved}
+    ${t.steps.map(traceStep).join('')}
+    ${raw}`);
+}
+
+function traceStep(s) {
+  const ran = s.status !== 'skipped';
+  return `<div class="trace-step ${s.actor} ${s.status}">
+    <div class="trace-head">
+      <h3>${STATUS_MARK[s.status]} Step ${s.number}: ${escapeHtml(s.title)}</h3>
+      ${ran ? `<span class="trace-actor ${s.actor}">${s.actor === 'model' ? 'The model' : 'Fixed rules, no model'}</span>` : ''}
+    </div>
+    ${ran ? `<div class="trace-covers">${escapeHtml(s.covers)}</div>` : ''}
+    ${s.received ? `<div class="trace-line"><strong>Received:</strong> ${escapeHtml(s.received)}</div>` : ''}
+    <div class="trace-line">${ran && s.status !== 'failed' ? '<strong>Decided:</strong> ' : ''}${escapeHtml(s.decision)}</div>
+    ${s.blocks.map(traceBlock).join('')}
+  </div>`;
+}
+
+function traceBlock(b) {
+  const cell = v => escapeHtml(typeof v === 'number' ? v.toLocaleString(undefined, {maximumFractionDigits: 2}) : v);
+  if(b.type === 'table') return `<div class="trace-scroll"><table>
+      <thead><tr>${b.headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>
+      <tbody>${b.rows.map(r => `<tr>${r.map(c => `<td>${cell(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table></div>${b.caption ? `<div class="trace-covers">${escapeHtml(b.caption)}</div>` : ''}`;
+  if(b.type === 'sql') return `<div class="trace-scroll"><table>
+      <thead><tr><th style="width:62%">SQL</th><th>Where this part comes from</th></tr></thead>
+      <tbody>${b.parts.map(p => `<tr><td class="${p.kind}"><pre>${escapeHtml(p.sql)}</pre></td><td class="${p.kind}">${escapeHtml(p.source)}</td></tr>`).join('')}</tbody>
+    </table></div>`;
+  if(b.type === 'details') return detailsBlock(b.label, b.text);
+  return `<div class="trace-line"><strong>${escapeHtml(b.label)}:</strong> ${escapeHtml(b.text)}</div>`;
+}
+
+function detailsBlock(label, text) {
+  return `<details><summary>${escapeHtml(label)}</summary><pre>${escapeHtml(text)}</pre></details>`;
 }
 
 function cleanStageData(data) {
-  const hidden = ['rationale', 'system_prompt', 'user_message'];
+  const hidden = ['system_prompt'];
   return Object.keys(data || {}).reduce((acc, key) => {
     if(!hidden.includes(key)) acc[key] = data[key];
     return acc;
@@ -426,34 +440,12 @@ function escapeHtml(s) {
     .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
 
-// For the intent stage, show what was actually sent to the LLM: the user's
-// message, and the full system prompt in a collapsible block. This is the
-// "here was the prompt, here is the SQL" view for a live demo.
-function promptBlock(s) {
-  if(s.stage !== 'intent') return '';
-  const d = s.data || {};
-  if(!d.user_message && !d.system_prompt) return '';
-  const userMsg = d.user_message ? `
-    <div class="mb-2">
-      <div class="text-[0.62rem] uppercase tracking-widest text-text3 font-bold mb-1">User message → LLM</div>
-      <div class="text-[0.72rem] text-white/90 font-mono bg-black/40 p-2 rounded border border-border/30">${escapeHtml(d.user_message)}</div>
-    </div>` : '';
-  const sysMsg = d.system_prompt ? `
-    <details class="group">
-      <summary class="cursor-pointer text-[0.62rem] uppercase tracking-widest text-text3 font-bold mb-1 select-none hover:text-accent2">
-        System prompt → LLM (click to expand · ${d.system_prompt.length} chars)
-      </summary>
-      <pre class="mt-1 text-[0.64rem] text-text2 font-mono bg-black/40 p-2.5 rounded border border-border/30 max-h-[300px] overflow-auto whitespace-pre-wrap leading-relaxed">${escapeHtml(d.system_prompt)}</pre>
-    </details>` : '';
-  return `<div class="mb-3 rounded-lg border border-accent/20 bg-accent/5 p-2.5">
-    <div class="text-[0.7rem] font-semibold text-accent2 mb-2">📤 Prompt sent to the LLM</div>
-    ${userMsg}${sysMsg}
-  </div>`;
-}
+let savedWidgets = {};
 
 async function loadWidgets() {
   try {
     const res = await $.get(API + '/api/widgets');
+    savedWidgets = Object.fromEntries((res.widgets || []).map(w => [w.widget_id, w]));
     renderWidgets(res.widgets || []);
     $('#statusCount').text(res.count || 0);
     $('#widgetCount').text(res.count ? `(${res.count} widgets)` : '');
@@ -574,42 +566,12 @@ function renderWidgetCard(w, container) {
         <div class="px-[18px] py-2 pb-3.5 border-t border-border flex justify-between items-center text-[0.72rem] text-text2">
           <span class="text-emerald-500">▶ ${(w.run_history||[]).length} run(s)</span>
           <div class="flex gap-2">
-            <button class="bg-transparent border-none text-accent2 cursor-pointer text-[0.75rem] px-2 py-1 rounded-md hover:bg-accent/10 transition-all flex items-center gap-1" onclick="toggleDebug('${w.widget_id}')">
+            <button class="bg-transparent border-none text-accent2 cursor-pointer text-[0.75rem] px-2 py-1 rounded-md hover:bg-accent/10 transition-all flex items-center gap-1" onclick="openSavedLog('${w.widget_id}')">
               <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1"/><path d="M15 7.13v-1"/><path d="M12 20c-3.87 0-7-3.13-7-7a6.93 6.93 0 0 1 1.5-4.5L12 2l5.5 6.5A6.93 6.93 0 0 1 19 13c0 3.87-3.13 7-7 7Z"/><path d="M12 20v-2"/><path d="M9 15.13a2.5 2.5 0 0 1 5 0"/></svg>
-              Debug
+              Log
             </button>
             <button class="bg-transparent border-none text-text2 cursor-pointer text-[0.75rem] px-2 py-1 rounded-md hover:text-red-500 hover:bg-red-500/10 transition-all" onclick="deleteWidget('${w.widget_id}')">✕ Remove</button>
           </div>
-        </div>
-        <div id="debug-${w.widget_id}" class="hidden border-t border-border bg-bg/50 px-[18px] py-4 max-h-[560px] overflow-y-auto">
-            <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
-              <div>
-                <div class="text-[0.65rem] uppercase tracking-widest text-text3 font-black flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
-                  AEGIS Pipeline Proof
-                </div>
-                <div class="text-[0.72rem] text-text2 mt-1">Each step shows what is AI-assisted and what is deterministic.</div>
-              </div>
-              <div class="text-[0.68rem] px-2.5 py-1 rounded-full border border-emerald-500/30 text-emerald-400 bg-emerald-500/10">No LLM-generated SQL</div>
-            </div>
-            <div class="space-y-5">
-                ${(w.stages || []).map((s, idx) => `
-                    <div class="relative pl-5 border-l border-border/60 pb-2">
-                        <div class="absolute -left-[4.5px] top-0 w-2 h-2 rounded-full bg-accent shadow-[0_0_8px_rgba(96,165,250,0.6)]"></div>
-                        <div class="flex justify-between items-center mb-1">
-                           <div class="text-[0.72rem] font-bold text-white/90">${s.label}</div>
-                           <div class="text-[0.6rem] px-1.5 py-0.5 rounded bg-surface border border-border text-text3 font-mono">STEP ${idx+1}</div>
-                        </div>
-                        ${(() => { const p = stageProof(s); return `<div class="mb-3 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-2.5"><div class="text-[0.7rem] font-semibold text-emerald-300 mb-1">${p.claim}</div><div class="text-[0.68rem] text-text2 leading-relaxed">${p.proof}</div></div>`; })()}
-                        ${promptBlock(s)}
-                        ${s.data.rationale ? `<div class="mb-3 space-y-1">${s.data.rationale.map(r => `<div class="text-[0.68rem] text-text2 flex gap-2 items-start"><span class="text-accent mt-0.5">•</span><span>${r}</span></div>`).join('')}</div>` : ''}
-                        <div class="text-[0.68rem] text-cyan-400/80 font-mono bg-black/40 p-2.5 rounded-lg border border-border/30 overflow-x-auto leading-relaxed shadow-inner">
-                            <pre class="m-0">${JSON.stringify(cleanStageData(s.data), null, 2)}</pre>
-                        </div>
-                    </div>
-                `).join('')}
-                ${(w.stages || []).length === 0 ? '<div class="text-[0.7rem] text-text3 italic py-4 text-center">No trace data available for this widget.</div>' : ''}
-            </div>
         </div>
       </div>
     `);
@@ -703,8 +665,10 @@ window.deleteWidget = async function(id) {
   }
 }
 
-window.toggleDebug = function(id) {
-  $(`#debug-${id}`).slideToggle(200);
+window.openSavedLog = function(id) {
+  const w = savedWidgets[id];
+  if(w && w.trace) showTrace(w.trace, w.stages);
+  else showToast('This report was saved without a log. Ask it again to get one.', 'error');
 }
 
 function showToast(msg, type='success') {
@@ -712,7 +676,7 @@ function showToast(msg, type='success') {
              type === 'reused' ? 'bg-amber-500/15 border-amber-500/30 text-amber-500' : 
              'bg-red-500/15 border-red-500/30 text-red-500';
   
-  const t = $(`<div class="toast fixed top-5 right-5 px-5 py-3 rounded-xl text-[0.85rem] font-medium z-[100] shadow-xl border ${bg}">${msg}</div>`);
+  const t = $(`<div class="toast fixed top-5 right-5 px-5 py-3 rounded-xl text-[0.85rem] font-medium z-[100] shadow-xl border ${bg}">${escapeHtml(msg)}</div>`);
   $('body').append(t);
   setTimeout(() => t.remove(), 3000);
 }

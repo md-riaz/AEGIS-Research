@@ -42,6 +42,9 @@ jobs:
       - name: Rate limiter and concurrency tests
         run: python -m unittest tests.test_rate_limiter -v
 
+      - name: Decision trace tests (recorded model replies)
+        run: python -m unittest tests.test_trace -v
+
       - name: SQL compiler smoke test
         run: PYTHONPATH=. python tests/test_compiler.py
 
@@ -112,6 +115,9 @@ jobs:
 
       - name: Resolve, compile and execute the 500-question dataset
         run: python evaluation_dataset/verify_nopcommerce_500_dataset.py
+
+      - name: Replay the defense-slide questions through the server
+        run: AEGIS_TRACE_DB=1 python -m unittest tests.test_trace -v
 
       - name: Compose logs on failure
         if: failure()

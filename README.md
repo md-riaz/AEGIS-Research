@@ -67,6 +67,22 @@ docker compose --profile smoke run --rm smoke
 python run_demo_server.py
 ```
 
+### Reading the decision log
+
+Every question opens a log on the page with the five steps used to explain
+AEGIS: the form the model fills, the check of every name, the assembled SQL,
+the checked and executed query, and the saved report. CLARIFY and REJECT are
+shown as decisions, with the later steps marked "Not reached". A database or
+model failure is shown separately as SYSTEM ERROR. The **Log** button on a
+saved report opens its log again. The server prints the same steps:
+
+```bash
+docker compose logs -f aegis
+```
+
+`tests/test_trace.py` replays recorded model replies, so it checks everything
+after the model and not what the live model returns.
+
 If another local app is already using port `8765`, set `AEGIS_PORT` before
 starting the server. For Docker, this changes the host port while the app still
 listens on `8765` inside the container:
