@@ -67,6 +67,7 @@
   .tone-answer { --tone: #10b981; } .tone-clarify { --tone: #f59e0b; } .tone-reject { --tone: #ef4444; }
   .tone-error { --tone: #94a3b8; }
   .badge { color: var(--tone); font-weight: 700; font-size: .75rem; letter-spacing: .04em; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; width: 100%; max-height: 260px; overflow-y: auto; }
   #dashboardSection { scroll-margin-top: 16px; }
   .is-latest { border-color: #6366f1 !important; box-shadow: 0 0 30px rgba(99,102,241,.25); }
   .link-btn { color: #818cf8; font-size: .8rem; font-weight: 600; padding: 4px 10px; border: 1px solid #2d3a4f; border-radius: 8px; }
@@ -567,8 +568,8 @@ function renderWidgets(widgets) {
   const newest = widgets.find(w => w.widget_id === latestWidgetId);
   if(newest) {
     renderWidgetCard(newest, grid);
-    const isTable = (newest.visualization?.chart_type || 'table') === 'table';
-    $(`#widget-${newest.widget_id}`).addClass(isTable ? 'is-latest col-span-full' : 'is-latest');
+    const isWide = ['table', 'kpi_grid'].includes(newest.visualization?.chart_type || 'table');
+    $(`#widget-${newest.widget_id}`).addClass(isWide ? 'is-latest col-span-full' : 'is-latest');
     widgets = widgets.filter(w => w !== newest);
   }
 
@@ -649,6 +650,20 @@ function renderWidgetCard(w, container) {
         ? `<div class="text-[0.72rem] text-text3 mb-3">${vis.options.explain_label}</div>`
         : '';
       bodyHtml = `${note}<div class="table-responsive w-full ${isMatrixSummary ? '' : 'max-h-[250px]'} relative rounded-md border border-border/50">${tableHtml}</div>`;
+    } else if(!(w.data || []).length) {
+      // The query ran and matched no rows: say so instead of drawing empty axes.
+      bodyHtml = `<div class="text-[0.85rem] text-text2 text-center py-6">No records match this request${vis.options?.period_label ? ` (${escapeHtml(vis.options.period_label)})` : ''}.</div>`;
+    } else if(visualType === 'kpi_grid') {
+      // One tile per group; a summary without groups has one row, one tile per measure.
+      const grouped = 'label' in w.data[0] && 'value' in w.data[0];
+      const tiles = grouped ? w.data.map(r => [r.label, r.value])
+        : Object.entries(w.data[0]).map(([k, v]) => [k.replace(/_/g, ' '), v]);
+      bodyHtml = `<div class="kpi-grid">${tiles.map(([label, value]) => `
+        <div class="bg-bg border border-border rounded-lg px-3 py-2.5 min-w-0">
+          <div class="text-[0.72rem] text-text2 truncate">${escapeHtml(label ?? 'N/A')}</div>
+          <div class="text-[1.05rem] font-bold tabular-nums">${typeof value === 'number'
+            ? value.toLocaleString(undefined, {maximumFractionDigits: 2}) : escapeHtml(value ?? 'N/A')}</div>
+        </div>`).join('')}</div>`;
     } else {
       bodyHtml = `<canvas id="${canvasId}" style="max-height:200px;width:100%"></canvas>`;
     }
