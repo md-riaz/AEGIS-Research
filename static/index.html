@@ -90,6 +90,16 @@
   details.extra > summary { cursor: pointer; color: #818cf8; }
   details.extra > pre { max-height: 320px; overflow: auto; margin-top: 6px; padding: 10px; background: #0a0e1a; border-radius: 6px; }
 
+  /* Pipeline animation: the seven stages, shown while a question runs */
+  .stage { display: flex; align-items: flex-start; gap: 14px; padding: 7px 0; opacity: .35; transition: opacity .25s ease; }
+  .stage.visible { opacity: 1; }
+  .stage-dot { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: .8rem; border: 2px solid #2d3a4f; background: #111827; }
+  .stage-dot.active { border-color: #6366f1; animation: pulse-ring 1.5s infinite; }
+  .stage-dot.done { border-color: #10b981; background: rgba(16,185,129,.1); }
+  .stage-dot.stopped { border-color: #ef4444; background: rgba(239,68,68,.1); }
+  .stage-dot.stopped.clarify { border-color: #f59e0b; background: rgba(245,158,11,.1); }
+  @keyframes pulse-ring { 0%,100% { box-shadow: 0 0 0 0 rgba(99,102,241,.4); } 50% { box-shadow: 0 0 0 8px rgba(99,102,241,0); } }
+
   /* Toast Animation */
   .toast { animation: slideIn 0.3s ease; }
   @keyframes slideIn { from { transform: translateX(100px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
@@ -133,6 +143,9 @@
       <button id="queryBtn" class="px-7 py-3 btn-gradient text-white font-semibold text-[0.95rem] transition-opacity hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed">Analyze</button>
     </div>
     
+    <!-- Pipeline stages of the running question (filled by JS) -->
+    <div id="pipeline" class="mt-5 hidden"></div>
+
     <div class="mt-3.5 flex flex-col gap-1.5 max-w-[900px] mx-auto">
       <div class="flex items-center gap-2 flex-wrap">
         <span class="text-[0.7rem] font-bold uppercase tracking-wider text-accent2 min-w-[70px] text-right">KPI</span>
@@ -310,6 +323,8 @@ async function submitQuery({quiet = false} = {}) {
 
   btn.prop('disabled', true).html('<span class="w-5 h-5 border-2 border-border rounded-full inline-block align-middle mr-2 spinner"></span>Processing...');
 
+  if(!quiet) showPipeline();
+
   try {
     const res = await $.ajax({
       url: API + '/api/query', type: 'POST',
@@ -317,6 +332,7 @@ async function submitQuery({quiet = false} = {}) {
       data: JSON.stringify({query})
     });
 
+    if(!quiet) await animateStages(res.stages, res.outcome);
     if(!quiet) latestWidgetId = res.success ? res.widget_id : null;
     await loadWidgets();
     if(!quiet) showResult(res.trace, res.stages, res.success);
@@ -360,6 +376,48 @@ async function seedDefaultReports() {
 }
 
 // ---------------------------------------------------------------------------
+// Pipeline animation. Stage 1 pulses while the server works; the recorded
+// stages are then replayed, and a request that stopped shows where.
+// ---------------------------------------------------------------------------
+const PIPELINE = [
+  ['intent', '🧠', 'Intent Extraction (LLM)', d => `${d.intent_class} → metric: ${d.metric_term || (d.metric_terms || []).join(', ') || '—'}, dim: ${d.dimension_term || '—'}`],
+  ['resolution', '🔍', 'Grounding & Validation', d => d.outcome === 'answer' ? 'Every name is approved' : `${d.outcome.toUpperCase()}: ${d.question || d.message || ''}`],
+  ['mapping', '🔗', 'Semantic Mapping', d => `${d.pattern} | joins: ${(d.join_path || []).join(' → ') || '—'}`],
+  ['sql', '🛡️', 'SQL Compilation', d => d.sql],
+  ['execution', '🗄️', 'Query Execution', d => `${d.row_count} row${d.row_count === 1 ? '' : 's'} from MySQL`],
+  ['visualization', '📊', 'Visualization', d => `${d.chart_type} — ${d.title}`],
+  ['persistence', '💾', 'Widget Persistence', d => d.is_reused ? '♻️ Same report found, widget reused' : `✨ New widget (${d.total_widgets} total)`],
+];
+
+function showPipeline() {
+  $('#pipeline').html(PIPELINE.map(([key, icon, label]) => `
+    <div class="stage" id="stage-${key}">
+      <div class="stage-dot">${icon}</div>
+      <div class="min-w-0 flex-1">
+        <h4 class="text-[0.85rem] font-semibold">${label}</h4>
+        <p class="stage-detail text-[0.75rem] text-text2 font-mono truncate">Waiting...</p>
+      </div>
+    </div>`).join('')).removeClass('hidden');
+  $('#stage-intent').addClass('visible').find('.stage-dot').addClass('active');
+  document.querySelector('.query-shell').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+
+async function animateStages(stages, outcome) {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  for(const [key, , , detail] of PIPELINE) {
+    const recorded = stages.find(s => s.stage === key);
+    if(!recorded) break;
+    const stage = $('#stage-' + key).addClass('visible');
+    const dot = stage.find('.stage-dot').addClass('active');
+    stage.find('.stage-detail').text(detail(recorded.data));
+    await sleep(300);
+    const stopped = key === 'resolution' && outcome !== 'error' && recorded.data.outcome !== 'answer';
+    dot.removeClass('active').addClass(stopped ? `stopped ${outcome}` : 'done');
+  }
+  await sleep(outcome === 'answer' ? 700 : 1500);
+}
+
+// ---------------------------------------------------------------------------
 // Latest question: its report is the first widget of the dashboard, and one
 // line above the widgets says what AEGIS decided.
 // ---------------------------------------------------------------------------
@@ -368,6 +426,7 @@ let latestWidgetId = null;
 
 function showResult(t, stages, hasWidget) {
   latest = {trace: t, stages};
+  $('#pipeline').addClass('hidden');  // before scrolling, or the page moves under it
   const options = (t.options || []).length
     ? `<div class="mt-1 text-text2">Choices: ${t.options.map(escapeHtml).join(', ')}</div>` : '';
   const approved = t.approved_names ? detailsBlock('What can I ask for?', t.approved_names) : '';
