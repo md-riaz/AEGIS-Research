@@ -318,10 +318,12 @@ def generate():
             prod_id = prod_idx + 1
             qty = random.randint(1, 3)
             price, cost = products[prod_idx][3], products[prod_idx][4]
-            line_price, orig_cost = price * qty, cost * qty
+            # OriginalProductCost is the cost of ONE unit in nopCommerce; every report
+            # multiplies it by Quantity. PriceExclTax is already the line total.
+            line_price, orig_cost = price * qty, cost
             line_disc = random.choice([0, 0, 0, int(line_price * 0.05)]) if line_price > 5000 else 0
             total_subtotal += line_price
-            total_cost += orig_cost
+            total_cost += orig_cost * qty
             oig = str(uuid.uuid4())
             oi_rows.append((order_item_id, oig, i, prod_id, qty, price, price, line_price, line_price, line_disc, line_disc, orig_cost))
             item_ids_this_order.append(order_item_id)
