@@ -148,84 +148,74 @@
     <div id="pipeline" class="mt-5 hidden"></div>
 
     <div class="mt-3.5 flex flex-col gap-1.5 max-w-[900px] mx-auto">
+      <!-- Five of nopCommerce's 20 standard admin reports. The questions are worded exactly as in
+           evaluation_dataset/report_suite_results.json; all five matched in report_differential_results.json. -->
       <div class="flex items-center gap-2 flex-wrap">
-        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-accent2 min-w-[70px] text-right">KPI</span>
+        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-emerald-500 min-w-[98px] text-right">nopCommerce</span>
+        <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Show me the monthly sales summary">Monthly sales</button>
+        <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Show total sales by country">Country sales</button>
+        <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="What is total revenue by category?">Sales by category</button>
+        <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Break down orders by their status">Order status</button>
+        <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Show revenue by manufacturer">Sales by manufacturer</button>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-accent2 min-w-[98px] text-right">KPI</span>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="What is the total revenue this month?">Total revenue</button>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="How many orders this week?">Order count</button>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="What is our average order value?">Avg order value</button>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
-        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-accent2 min-w-[70px] text-right">Catalog</span>
-        <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Revenue by manufacturer">By manufacturer</button>
-        <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Top 5 manufacturers by profit">Top manufacturers</button>
-        <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Average product stock by category">Category stock</button>
-      </div>
-      <div class="flex items-center gap-2 flex-wrap">
-        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-accent2 min-w-[70px] text-right">Ranking</span>
+        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-accent2 min-w-[98px] text-right">Ranking</span>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Top 5 products by revenue">Top products</button>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Top 10 customers by spending">Top customers</button>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Bottom 5 categories by quantity sold">Worst categories</button>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
-        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-accent2 min-w-[70px] text-right">Trend</span>
-        <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Monthly revenue trend for the last year">Revenue trend</button>
+        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-accent2 min-w-[98px] text-right">Trend</span>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Daily order count trend this month">Daily orders</button>
-        <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Weekly shipping cost trend">Shipping trend</button>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
-        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-accent2 min-w-[70px] text-right">Shipping</span>
+        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-accent2 min-w-[98px] text-right">Shipping</span>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Order count by shipment country">By country</button>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Shipping cost trend by month">Shipping trend</button>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="List recent shipments with tracking details">Recent shipments</button>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
-        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-accent2 min-w-[70px] text-right">Compare</span>
+        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-accent2 min-w-[98px] text-right">Compare</span>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Compare revenue across product categories">By category</button>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Compare order count by payment method">By payment</button>
-        <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Compare profit by country">By country</button>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
-        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-accent2 min-w-[70px] text-right">Exception</span>
-        <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Orders still pending payment after 30 days">Unpaid orders</button>
+        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-accent2 min-w-[98px] text-right">Exception</span>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Orders with refund amount greater than 50">High refunds</button>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Show orders with discount more than 100">Big discounts</button>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
-        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-accent2 min-w-[70px] text-right">Datatable</span>
+        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-accent2 min-w-[98px] text-right">Datatable</span>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="List all registered customers this year">Registered Customers</button>
-        <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Show recent orders with product and customer details">Recent Orders</button>
-        <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="List products never sold">Never Sold</button>
-        <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Products with stock less than 10">Low Stock</button>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
-        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-accent2 min-w-[70px] text-right">Segment</span>
+        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-accent2 min-w-[98px] text-right">Segment</span>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Revenue breakdown by payment method">By payment type</button>
-        <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Order count by order status">By order status</button>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Revenue by shipping status">By ship status</button>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Product revenue by month">By month</button>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
-        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-accent2 min-w-[70px] text-right">Summary</span>
+        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-accent2 min-w-[98px] text-right">Summary</span>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Give me a revenue summary by category">Category summary</button>
-        <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Summarize profit by product">Profit summary</button>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
-        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-accent2 min-w-[70px] text-right">Correlate</span>
-        <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Correlate discount amount with revenue">Discount vs Revenue</button>
-        <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Relationship between quantity sold and profit">Qty vs Profit</button>
-      </div>
-      <div class="flex items-center gap-2 flex-wrap">
-        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-amber-500 min-w-[70px] text-right">♻ Reuse</span>
+        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-amber-500 min-w-[98px] text-right">♻ Reuse</span>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="What are total sales this month?">Total sales (reuse test)</button>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Show me earnings this month">Earnings (reuse test)</button>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
-        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-amber-500 min-w-[70px] text-right">? Clarify</span>
+        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-amber-500 min-w-[98px] text-right">? Clarify</span>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Compare DHL and FedEx shipping cost per delivered order">DHL vs FedEx</button>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Which orders have a high fraud risk score?">Fraud risk</button>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
-        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-red-500 min-w-[70px] text-right">✕ Reject</span>
+        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-red-500 min-w-[98px] text-right">✕ Reject</span>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Which supplier delivered late most often?">Late supplier</button>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Forecast next month's total sales">Sales forecast</button>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="How much revenue came from Google Ads last month?">Google Ads revenue</button>
