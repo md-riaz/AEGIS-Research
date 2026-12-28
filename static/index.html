@@ -54,45 +54,52 @@
   body { @apply bg-[#0f172a] text-text min-h-screen font-sans; }
   .page-shell { width: min(1440px, calc(100vw - 48px)); margin: 0 auto; }
   .query-shell { width: min(960px, calc(100vw - 48px)); margin-left: auto; margin-right: auto; }
-  .trace-shell { width: min(1180px, calc(100vw - 48px)); margin-left: auto; margin-right: auto; scroll-margin-top: 12px; }
   .table-responsive { display: block; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .table-responsive table { min-width: 720px; }
   @media (max-width: 720px) {
-    .page-shell, .query-shell, .trace-shell { width: min(100% - 24px, 100%); }
+    .page-shell, .query-shell { width: min(100% - 24px, 100%); }
   }
   
   /* Decision log: light, large and high contrast so it reads on a projector */
-  .trace { background: #ffffff; color: #1f2937; border-radius: 14px; padding: 24px 28px; font-size: 17px; line-height: 1.5; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
-  .trace-question { font-size: 22px; font-weight: 700; color: #0b2e5f; overflow-wrap: anywhere; }
-  .trace-outcome { margin: 16px 0 20px; padding: 16px 20px; border: 2px solid; border-radius: 10px; }
-  .trace-outcome b { font-size: 24px; letter-spacing: .02em; }
-  .trace-outcome .detail { margin-top: 8px; font-size: 19px; overflow-wrap: anywhere; }
-  .trace-outcome.answer { background: #e2efda; border-color: #3a7d34; } .trace-outcome.answer b { color: #2c6427; }
-  .trace-outcome.clarify { background: #fff2cc; border-color: #bf8f00; } .trace-outcome.clarify b { color: #7f5f00; }
-  .trace-outcome.reject { background: #fbe3e0; border-color: #b03a2e; } .trace-outcome.reject b { color: #9c2b20; }
-  .trace-outcome.error { background: #1f2937; border-color: #000; border-style: dashed; color: #fff; } .trace-outcome.error b { color: #fff; }
-  .trace-outcome.wait { background: #e8f0fb; border-color: #0b2e5f; } .trace-outcome.wait b { color: #0b2e5f; font-size: 19px; }
-  .trace-step { border: 1px solid #c5cfdd; border-left: 8px solid #3a7d34; border-radius: 10px; padding: 14px 18px; margin-top: 14px; }
-  .trace-step.model { border-left-color: #0b2e5f; }
-  .trace-step.clarify { border-left-color: #bf8f00; } .trace-step.reject { border-left-color: #b03a2e; } .trace-step.failed { border-left-color: #000; }
-  .trace-step.skipped { border-style: dashed; border-left: 8px solid #cbd5e1; background: #f8fafc; color: #475569; }
-  .trace-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
-  .trace-head h3 { font-size: 20px; font-weight: 700; color: #0b2e5f; } .trace-step.skipped h3 { color: #475569; }
-  .trace-actor { margin-left: auto; font-size: 14px; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: #e2efda; color: #2c6427; }
-  .trace-actor.model { background: #dce6f5; color: #0b2e5f; }
-  .trace-covers { font-size: 14px; color: #475569; }
-  .trace-line { margin-top: 6px; overflow-wrap: anywhere; }
-  .trace-scroll { overflow-x: auto; margin-top: 10px; }
-  .trace table { width: 100%; border-collapse: collapse; font-size: 16px; }
-  .trace th { background: #0b2e5f; color: #fff; text-align: left; padding: 7px 12px; }
-  .trace td { padding: 7px 12px; border-bottom: 1px solid #d5dce6; vertical-align: top; overflow-wrap: break-word; }
-  .trace td:first-child { min-width: 165px; }
-  .trace tr:nth-child(even) td { background: #f1f5fb; }
-  .trace pre { font-family: Consolas, Menlo, monospace; font-size: 15px; white-space: pre-wrap; margin: 0; overflow-wrap: anywhere; }
-  .trace td.dictionary { background: #e8f0fb !important; } .trace td.joins { background: #e2efda !important; } .trace td.rules { background: #fff2cc !important; } .trace td.template { background: #ece4f5 !important; }
-  .trace summary { cursor: pointer; margin-top: 10px; font-size: 15px; font-weight: 600; color: #0b2e5f; }
-  .trace details pre { margin-top: 6px; padding: 10px; background: #f1f5fb; border-radius: 6px; max-height: 320px; overflow: auto; font-size: 14px; }
-  .trace-close { float: right; font-size: 15px; font-weight: 600; color: #0b2e5f; padding: 2px 10px; border: 1px solid #c5cfdd; border-radius: 8px; }
+  /* Result of the latest question */
+  .result-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 16px; border: 1px solid #2d3a4f; border-left: 4px solid var(--tone); border-radius: 12px; background: #111827; font-size: .85rem; }
+  .result-bar .text { flex: 1 1 320px; overflow-wrap: anywhere; }
+  .tone-answer { --tone: #10b981; } .tone-clarify { --tone: #f59e0b; } .tone-reject { --tone: #ef4444; }
+  .tone-error { --tone: #94a3b8; }
+  .badge { color: var(--tone); font-weight: 700; font-size: .75rem; letter-spacing: .04em; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; width: 100%; max-height: 260px; overflow-y: auto; }
+  #dashboardSection { scroll-margin-top: 16px; }
+  .is-latest { border-color: #6366f1 !important; box-shadow: 0 0 30px rgba(99,102,241,.25); }
+  .link-btn { color: #818cf8; font-size: .8rem; font-weight: 600; padding: 4px 10px; border: 1px solid #2d3a4f; border-radius: 8px; }
+  .link-btn:hover { border-color: #6366f1; color: #e2e8f0; }
+
+  /* Pipeline log: a side panel, opened on request */
+  #logPanel { position: fixed; inset: 0; z-index: 90; }
+  #logPanel .panel { position: absolute; top: 0; right: 0; bottom: 0; width: min(640px, 100vw); overflow-y: auto; background: #0f172a; border-left: 1px solid #2d3a4f; padding: 20px; font-size: .85rem; line-height: 1.5; }
+  .step { border: 1px solid #2d3a4f; border-left: 4px solid #10b981; border-radius: 10px; background: #111827; margin-top: 10px; }
+  .step.clarify { border-left-color: #f59e0b; } .step.reject, .step.failed { border-left-color: #ef4444; }
+  .step.skipped { border-left-color: #475569; opacity: .65; }
+  .step > summary { cursor: pointer; padding: 10px 14px; font-weight: 600; }
+  .step > summary span { display: block; font-weight: 400; color: #94a3b8; font-size: .8rem; }
+  .step-body { padding: 0 14px 14px; overflow-wrap: anywhere; }
+  .step-body > * { margin-top: 8px; }
+  .log-scroll { overflow-x: auto; }
+  #logPanel table { width: 100%; border-collapse: collapse; font-size: .78rem; }
+  #logPanel th { text-align: left; color: #94a3b8; font-weight: 600; padding: 6px 8px; border-bottom: 1px solid #2d3a4f; }
+  #logPanel td { padding: 6px 8px; border-bottom: 1px solid #1e293b; vertical-align: top; overflow-wrap: break-word; }
+  #logPanel pre { font-family: Consolas, Menlo, monospace; font-size: .75rem; white-space: pre-wrap; overflow-wrap: anywhere; color: #22d3ee; }
+  details.extra > summary { cursor: pointer; color: #818cf8; }
+  details.extra > pre { max-height: 320px; overflow: auto; margin-top: 6px; padding: 10px; background: #0a0e1a; border-radius: 6px; }
+
+  /* Pipeline animation: the seven stages, shown while a question runs */
+  .stage { display: flex; align-items: flex-start; gap: 14px; padding: 7px 0; opacity: .35; transition: opacity .25s ease; }
+  .stage.visible { opacity: 1; }
+  .stage-dot { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: .8rem; border: 2px solid #2d3a4f; background: #111827; }
+  .stage-dot.active { border-color: #6366f1; animation: pulse-ring 1.5s infinite; }
+  .stage-dot.done { border-color: #10b981; background: rgba(16,185,129,.1); }
+  .stage-dot.stopped { border-color: #ef4444; background: rgba(239,68,68,.1); }
+  .stage-dot.stopped.clarify { border-color: #f59e0b; background: rgba(245,158,11,.1); }
+  @keyframes pulse-ring { 0%,100% { box-shadow: 0 0 0 0 rgba(99,102,241,.4); } 50% { box-shadow: 0 0 0 8px rgba(99,102,241,0); } }
 
   /* Toast Animation */
   .toast { animation: slideIn 0.3s ease; }
@@ -137,6 +144,9 @@
       <button id="queryBtn" class="px-7 py-3 btn-gradient text-white font-semibold text-[0.95rem] transition-opacity hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed">Analyze</button>
     </div>
     
+    <!-- Pipeline stages of the running question (filled by JS) -->
+    <div id="pipeline" class="mt-5 hidden"></div>
+
     <div class="mt-3.5 flex flex-col gap-1.5 max-w-[900px] mx-auto">
       <div class="flex items-center gap-2 flex-wrap">
         <span class="text-[0.7rem] font-bold uppercase tracking-wider text-accent2 min-w-[70px] text-right">KPI</span>
@@ -209,11 +219,19 @@
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="What are total sales this month?">Total sales (reuse test)</button>
         <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Show me earnings this month">Earnings (reuse test)</button>
       </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-amber-500 min-w-[70px] text-right">? Clarify</span>
+        <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Compare DHL and FedEx shipping cost per delivered order">DHL vs FedEx</button>
+        <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Which orders have a high fraud risk score?">Fraud risk</button>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="text-[0.7rem] font-bold uppercase tracking-wider text-red-500 min-w-[70px] text-right">✕ Reject</span>
+        <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Which supplier delivered late most often?">Late supplier</button>
+        <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="Forecast next month's total sales">Sales forecast</button>
+        <button class="sug-btn px-3.5 py-1.5 rounded-full border border-border bg-surface text-text2 text-[0.78rem] hover:border-accent hover:text-text transition-all" data-q="How much revenue came from Google Ads last month?">Google Ads revenue</button>
+      </div>
     </div>
   </section>
-
-  <!-- Decision log of the latest request, or of a saved report (filled by JS) -->
-  <section id="trace" class="trace-shell mt-6 hidden" aria-live="polite"></section>
 
   <!-- Dashboard Grid -->
   <section class="mt-8" id="dashboardSection">
@@ -225,6 +243,9 @@
       </div>
     </h2>
     
+    <!-- What AEGIS decided for the latest question (filled by JS) -->
+    <div id="result" class="mb-5 hidden" aria-live="polite"></div>
+
     <div id="widgetGrid" class="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-5">
       <div id="emptyState" class="col-span-full text-center py-20 px-5 text-text2">
         <div class="text-5xl mb-4 opacity-50">📊</div>
@@ -240,6 +261,12 @@
   <span>Model: Llama 3.1 8B (Groq)</span>
   <span>Synonyms: 0</span>
   <span>Widgets: <span id="statusCount">0</span></span>
+</div>
+
+<!-- Pipeline log panel (filled by JS) -->
+<div id="logPanel" class="hidden" role="dialog" aria-modal="true" aria-label="Pipeline log">
+  <div class="modal-overlay absolute inset-0" data-close-log></div>
+  <div class="panel" tabindex="-1"></div>
 </div>
 
 <!-- JavaScript: API client, widget rendering, chart drawing -->
@@ -268,6 +295,7 @@ $(() => {
       sessionStorage.setItem('has_cleared', 'true');
       await $.ajax({url: API + '/api/widgets', type: 'DELETE'});
       showToast('All widgets cleared', 'success');
+      $('#result').addClass('hidden');
       await loadWidgets();
     } catch(e) {
       console.error('Clear failed:', e);
@@ -276,7 +304,7 @@ $(() => {
   });
 
   // Close modal on click outside
-  $('.modal-overlay').on('click', () => {
+  $('#confirmModal .modal-overlay').on('click', () => {
     $('#confirmModal').fadeOut(200);
   });
 
@@ -293,9 +321,12 @@ $(() => {
   });
   
   $('#queryBtn').on('click', () => submitQuery());
+
+  $('#logPanel').on('click', '[data-close-log]', closeLog);
+  $(document).on('keydown', e => { if(e.key === 'Escape') closeLog(); });
 });
 
-// `quiet` is for loading the default reports: no log on screen for each one.
+// `quiet` is for loading the default reports: no result line for each one.
 async function submitQuery({quiet = false} = {}) {
   const input = $('#queryInput');
   const btn = $('#queryBtn');
@@ -303,7 +334,8 @@ async function submitQuery({quiet = false} = {}) {
   if(!query) return;
 
   btn.prop('disabled', true).html('<span class="w-5 h-5 border-2 border-border rounded-full inline-block align-middle mr-2 spinner"></span>Processing...');
-  if(!quiet) showWaiting(query);
+
+  if(!quiet) showPipeline();
 
   try {
     const res = await $.ajax({
@@ -312,13 +344,15 @@ async function submitQuery({quiet = false} = {}) {
       data: JSON.stringify({query})
     });
 
-    if(res.success) await loadWidgets();
-    if(!quiet) showTrace(res.trace, res.stages);
+    if(!quiet) await animateStages(res.stages, res.outcome);
+    if(!quiet) latestWidgetId = res.success ? res.widget_id : null;
+    await loadWidgets();
+    if(!quiet) showResult(res.trace, res.stages, res.success);
     else if(res.outcome === 'error') showToast('A default report could not be loaded', 'error');
   } catch(e) {
     const reason = e.responseJSON?.detail || e.statusText || e.message || 'no response';
     if(quiet) showToast('A default report could not be loaded', 'error');
-    else showTrace(connectionFailure(query, reason), []);
+    else showResult(connectionFailure(query, reason), [], false);
   }
 
   btn.prop('disabled', false).text('Analyze');
@@ -354,19 +388,80 @@ async function seedDefaultReports() {
 }
 
 // ---------------------------------------------------------------------------
-// Decision log. The server builds the content; this only draws it.
+// Pipeline animation. Stage 1 pulses while the server works; the recorded
+// stages are then replayed, and a request that stopped shows where.
 // ---------------------------------------------------------------------------
-const STATUS_MARK = {done: '✓', clarify: '?', reject: '✕', failed: '⚠', skipped: '–'};
+const PIPELINE = [
+  ['intent', '🧠', 'Intent Extraction (LLM)', d => `${d.intent_class} → metric: ${d.metric_term || (d.metric_terms || []).join(', ') || '—'}, dim: ${d.dimension_term || '—'}`],
+  ['resolution', '🔍', 'Grounding & Validation', d => d.outcome === 'answer' ? 'Every name is approved' : `${d.outcome.toUpperCase()}: ${d.question || d.message || ''}`],
+  ['mapping', '🔗', 'Semantic Mapping', d => `${d.pattern} | joins: ${(d.join_path || []).join(' → ') || '—'}`],
+  ['sql', '🛡️', 'SQL Compilation', d => d.sql],
+  ['execution', '🗄️', 'Query Execution', d => `${d.row_count} row${d.row_count === 1 ? '' : 's'} from MySQL`],
+  ['visualization', '📊', 'Visualization', d => `${d.chart_type} — ${d.title}`],
+  ['persistence', '💾', 'Widget Persistence', d => d.is_reused ? '♻️ Same report found, widget reused' : `✨ New widget (${d.total_widgets} total)`],
+];
 
-function openTrace(html) {
-  $('#trace').html(`<div class="trace">${html}</div>`).removeClass('hidden');
-  document.getElementById('trace').scrollIntoView({behavior: 'smooth', block: 'start'});
+function showPipeline() {
+  $('#pipeline').html(PIPELINE.map(([key, icon, label]) => `
+    <div class="stage" id="stage-${key}">
+      <div class="stage-dot">${icon}</div>
+      <div class="min-w-0 flex-1">
+        <h4 class="text-[0.85rem] font-semibold">${label}</h4>
+        <p class="stage-detail text-[0.75rem] text-text2 font-mono truncate">Waiting...</p>
+      </div>
+    </div>`).join('')).removeClass('hidden');
+  $('#stage-intent').addClass('visible').find('.stage-dot').addClass('active');
+  document.querySelector('.query-shell').scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 
-function showWaiting(query) {
-  openTrace(`
-    <div class="trace-question">“${escapeHtml(query)}”</div>
-    <div class="trace-outcome wait" style="margin-bottom:0"><b>Step 1: the model is filling the form…</b></div>`);
+async function animateStages(stages, outcome) {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  for(const [key, , , detail] of PIPELINE) {
+    const recorded = stages.find(s => s.stage === key);
+    if(!recorded) break;
+    const stage = $('#stage-' + key).addClass('visible');
+    const dot = stage.find('.stage-dot').addClass('active');
+    stage.find('.stage-detail').text(detail(recorded.data));
+    await sleep(300);
+    const stopped = key === 'resolution' && outcome !== 'error' && recorded.data.outcome !== 'answer';
+    dot.removeClass('active').addClass(stopped ? `stopped ${outcome}` : 'done');
+  }
+  await sleep(outcome === 'answer' ? 700 : 1500);
+}
+
+// ---------------------------------------------------------------------------
+// Latest question: its report is the first widget of the dashboard, and one
+// line above the widgets says what AEGIS decided.
+// ---------------------------------------------------------------------------
+let latest = null;
+let latestWidgetId = null;
+
+function showResult(t, stages, hasWidget) {
+  latest = {trace: t, stages};
+  $('#pipeline').addClass('hidden');  // before scrolling, or the page moves under it
+  const options = (t.options || []).length
+    ? `<div class="mt-1 text-text2">Choices: ${t.options.map(escapeHtml).join(', ')}</div>` : '';
+  const approved = t.approved_names ? detailsBlock('What can I ask for?', t.approved_names) : '';
+  // A widget has its own Log button; CLARIFY and REJECT have no widget, so the line has it.
+  $('#result').html(`
+    <div class="result-bar tone-${t.outcome}">
+      <span class="badge">${escapeHtml(t.label)}</span>
+      <div class="text"><span class="text-text2">“${escapeHtml(t.question)}”</span><br>${escapeHtml(t.detail || t.summary)}${options}${approved}</div>
+      ${!hasWidget && t.steps.length ? `<button class="link-btn" onclick="showLog(latest.trace, latest.stages)">Log</button>` : ''}
+    </div>`).removeClass('hidden');
+  document.getElementById('dashboardSection').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+
+// ---------------------------------------------------------------------------
+// Pipeline log. The server builds the content; this only draws it on request.
+// ---------------------------------------------------------------------------
+const STATUS_MARK = {done: '✓', clarify: '?', reject: '✕', failed: '⚠', skipped: '–'};
+let logOpener = null;
+
+function closeLog() {
+  if($('#logPanel').hasClass('hidden')) return;
+  $('#logPanel').addClass('hidden');
+  if(logOpener) logOpener.focus();
 }
 
 function connectionFailure(query, reason) {
@@ -375,56 +470,53 @@ function connectionFailure(query, reason) {
     detail_label: 'Error', detail: String(reason)};
 }
 
-function showTrace(trace, stages) {
-  const t = trace;
-  const options = (t.options || []).length
-    ? `<div class="detail"><strong>Choices:</strong> ${t.options.map(escapeHtml).join(', ')}</div>` : '';
-  const approved = t.approved_names ? detailsBlock('Approved names (full list)', t.approved_names) : '';
+function showLog(t, stages) {
   const raw = (stages || []).length
     ? detailsBlock('Raw log (JSON)', JSON.stringify(stages.map(s => ({...s, data: cleanStageData(s.data)})), null, 2)) : '';
-  openTrace(`
-    <button class="trace-close" onclick="$('#trace').addClass('hidden')">Close log</button>
-    <div class="trace-question">“${escapeHtml(t.question)}”</div>
-    <div class="trace-outcome ${t.outcome}">
-      <b>${escapeHtml(t.label)}</b> &nbsp;${escapeHtml(t.summary)}
-      ${t.detail ? `<div class="detail"><strong>${escapeHtml(t.detail_label)}:</strong> ${escapeHtml(t.detail)}</div>` : ''}
-      ${options}
+  logOpener = document.activeElement;
+  $('#logPanel .panel').html(`
+    <div class="flex items-start gap-3">
+      <div class="flex-1"><h3 class="text-base font-semibold">Pipeline log</h3>
+        <div class="text-text2">“${escapeHtml(t.question)}”</div></div>
+      <button class="link-btn" data-close-log>Close</button>
     </div>
-    ${approved}
+    <div class="tone-${t.outcome} mt-3"><span class="badge">${escapeHtml(t.label)}</span> ${escapeHtml(t.summary)}</div>
     ${t.steps.map(traceStep).join('')}
-    ${raw}`);
+    <div class="mt-4">${raw}</div>`);
+  $('#logPanel').removeClass('hidden');
+  $('#logPanel .panel').scrollTop(0).trigger('focus');
 }
 
+// Steps start folded; the one that stopped the request is open.
 function traceStep(s) {
+  const stopped = ['clarify', 'reject', 'failed'].includes(s.status);
   const ran = s.status !== 'skipped';
-  return `<div class="trace-step ${s.actor} ${s.status}">
-    <div class="trace-head">
-      <h3>${STATUS_MARK[s.status]} Step ${s.number}: ${escapeHtml(s.title)}</h3>
-      ${ran ? `<span class="trace-actor ${s.actor}">${s.actor === 'model' ? 'The model' : 'Fixed rules, no model'}</span>` : ''}
+  return `<details class="step ${s.status}" ${stopped ? 'open' : ''}>
+    <summary>${STATUS_MARK[s.status]} ${s.number}. ${escapeHtml(s.title)}<span>${escapeHtml(s.decision)}</span></summary>
+    <div class="step-body">
+      ${ran ? `<div class="text-text2">${escapeHtml(s.covers)} · ${s.actor === 'model' ? 'The model' : 'Fixed rules, no model'}</div>` : ''}
+      ${s.received ? `<div><strong>Received:</strong> ${escapeHtml(s.received)}</div>` : ''}
+      ${s.blocks.map(traceBlock).join('')}
     </div>
-    ${ran ? `<div class="trace-covers">${escapeHtml(s.covers)}</div>` : ''}
-    ${s.received ? `<div class="trace-line"><strong>Received:</strong> ${escapeHtml(s.received)}</div>` : ''}
-    <div class="trace-line">${ran && s.status !== 'failed' ? '<strong>Decided:</strong> ' : ''}${escapeHtml(s.decision)}</div>
-    ${s.blocks.map(traceBlock).join('')}
-  </div>`;
+  </details>`;
 }
 
 function traceBlock(b) {
   const cell = v => escapeHtml(typeof v === 'number' ? v.toLocaleString(undefined, {maximumFractionDigits: 2}) : v);
-  if(b.type === 'table') return `<div class="trace-scroll"><table>
+  if(b.type === 'table') return `<div class="log-scroll"><table>
       <thead><tr>${b.headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>
       <tbody>${b.rows.map(r => `<tr>${r.map(c => `<td>${cell(c)}</td>`).join('')}</tr>`).join('')}</tbody>
-    </table></div>${b.caption ? `<div class="trace-covers">${escapeHtml(b.caption)}</div>` : ''}`;
-  if(b.type === 'sql') return `<div class="trace-scroll"><table>
+    </table></div>${b.caption ? `<div class="text-text2">${escapeHtml(b.caption)}</div>` : ''}`;
+  if(b.type === 'sql') return `<div class="log-scroll"><table>
       <thead><tr><th style="width:62%">SQL</th><th>Where this part comes from</th></tr></thead>
-      <tbody>${b.parts.map(p => `<tr><td class="${p.kind}"><pre>${escapeHtml(p.sql)}</pre></td><td class="${p.kind}">${escapeHtml(p.source)}</td></tr>`).join('')}</tbody>
+      <tbody>${b.parts.map(p => `<tr><td><pre>${escapeHtml(p.sql)}</pre></td><td>${escapeHtml(p.source)}</td></tr>`).join('')}</tbody>
     </table></div>`;
   if(b.type === 'details') return detailsBlock(b.label, b.text);
-  return `<div class="trace-line"><strong>${escapeHtml(b.label)}:</strong> ${escapeHtml(b.text)}</div>`;
+  return `<div><strong>${escapeHtml(b.label)}:</strong> ${escapeHtml(b.text)}</div>`;
 }
 
 function detailsBlock(label, text) {
-  return `<details><summary>${escapeHtml(label)}</summary><pre>${escapeHtml(text)}</pre></details>`;
+  return `<details class="extra"><summary>${escapeHtml(label)}</summary><pre>${escapeHtml(text)}</pre></details>`;
 }
 
 function cleanStageData(data) {
@@ -473,6 +565,14 @@ function renderWidgets(widgets) {
 
   empty.hide();
 
+  const newest = widgets.find(w => w.widget_id === latestWidgetId);
+  if(newest) {
+    renderWidgetCard(newest, grid);
+    const isWide = ['table', 'kpi_grid'].includes(newest.visualization?.chart_type || 'table');
+    $(`#widget-${newest.widget_id}`).addClass(isWide ? 'is-latest col-span-full' : 'is-latest');
+    widgets = widgets.filter(w => w !== newest);
+  }
+
   const cardWidgets = widgets.filter(w => (w.visualization?.chart_type || 'table') !== 'table');
   const tableWidgets = widgets.filter(w => (w.visualization?.chart_type || 'table') === 'table');
 
@@ -515,7 +615,7 @@ function renderWidgetCard(w, container) {
           }
       }
 
-      bodyHtml = `<div><div class="text-[2.4rem] font-extrabold text-gradient text-center leading-tight">${prefix}${val}</div><div class="text-[0.8rem] text-text2 text-center mt-2">${w.original_query}</div></div>`;
+      bodyHtml = `<div><div class="text-[2.4rem] font-extrabold text-gradient text-center leading-tight">${prefix}${val}</div><div class="text-[0.8rem] text-text2 text-center mt-2">${escapeHtml(w.original_query)}</div></div>`;
     } else if(visualType === 'table') {
       let tableHtml = '<div class="text-[0.8rem] text-text2 text-center">No data</div>';
       if (w.data && w.data.length > 0) {
@@ -524,6 +624,7 @@ function renderWidgetCard(w, container) {
           const formatCell = (k, value) => {
               if(value === null || value === undefined) return 'N/A';
               if(typeof value === 'number') {
+                  if(/(^|[ _])id$/i.test(k)) return String(value);
                   const currencyLike = vis.options?.number_format === 'currency'
                     || /amount|price|total|revenue|cost|today|week|month|year|all_time/i.test(k);
                   const formatted = value.toLocaleString(undefined, {
@@ -535,7 +636,7 @@ function renderWidgetCard(w, container) {
               return String(value);
           };
           tableHtml = `<table class="w-full text-left ${isMatrixSummary ? 'text-[0.82rem]' : 'text-[0.75rem]'} text-text2">
-            <thead class="sticky top-0 bg-surface z-10 text-white"><tr>${keys.map((k, idx) => `<th class="border-b border-border pb-2 px-3 whitespace-nowrap ${idx > 0 ? 'text-right' : ''}">${formatHeader(k)}</th>`).join('')}</tr></thead>
+            <thead class="sticky top-0 bg-surface z-10 text-white"><tr>${keys.map(k => `<th class="border-b border-border pb-2 px-3 whitespace-nowrap ${typeof w.data[0][k] === 'number' ? 'text-right' : ''}">${formatHeader(k)}</th>`).join('')}</tr></thead>
             <tbody>${w.data.slice(0, 100).map((row, i) => `<tr class="hover:bg-accent/10 ${i%2===0?'bg-bg/30':''}">${keys.map(k => {
                 const cellVal = formatCell(k, row[k]);
                 const align = typeof row[k] === 'number' ? 'text-right tabular-nums' : '';
@@ -549,6 +650,20 @@ function renderWidgetCard(w, container) {
         ? `<div class="text-[0.72rem] text-text3 mb-3">${vis.options.explain_label}</div>`
         : '';
       bodyHtml = `${note}<div class="table-responsive w-full ${isMatrixSummary ? '' : 'max-h-[250px]'} relative rounded-md border border-border/50">${tableHtml}</div>`;
+    } else if(!(w.data || []).length) {
+      // The query ran and matched no rows: say so instead of drawing empty axes.
+      bodyHtml = `<div class="text-[0.85rem] text-text2 text-center py-6">No records match this request${vis.options?.period_label ? ` (${escapeHtml(vis.options.period_label)})` : ''}.</div>`;
+    } else if(visualType === 'kpi_grid') {
+      // One tile per group; a summary without groups has one row, one tile per measure.
+      const grouped = 'label' in w.data[0] && 'value' in w.data[0];
+      const tiles = grouped ? w.data.map(r => [r.label, r.value])
+        : Object.entries(w.data[0]).map(([k, v]) => [k.replace(/_/g, ' '), v]);
+      bodyHtml = `<div class="kpi-grid">${tiles.map(([label, value]) => `
+        <div class="bg-bg border border-border rounded-lg px-3 py-2.5 min-w-0">
+          <div class="text-[0.72rem] text-text2 truncate">${escapeHtml(label ?? 'N/A')}</div>
+          <div class="text-[1.05rem] font-bold tabular-nums">${typeof value === 'number'
+            ? value.toLocaleString(undefined, {maximumFractionDigits: 2}) : escapeHtml(value ?? 'N/A')}</div>
+        </div>`).join('')}</div>`;
     } else {
       bodyHtml = `<canvas id="${canvasId}" style="max-height:200px;width:100%"></canvas>`;
     }
@@ -557,12 +672,12 @@ function renderWidgetCard(w, container) {
     const card = $(`
       <div class="bg-surface border border-border rounded-xl overflow-hidden hover:-translate-y-[2px] hover:glow transition-all ${isMatrixSummary ? 'w-full' : ''}" id="widget-${w.widget_id}">
         <div class="px-[18px] py-4 pb-1 flex justify-between items-start">
-          <h3 class="text-[0.9rem] font-semibold">${title}</h3>
+          <h3 class="text-[0.9rem] font-semibold">${escapeHtml(title)}</h3>
           <span class="text-[0.7rem] px-2.5 py-[3px] rounded-xl bg-accent/15 text-accent2 font-medium">${visualType.replace('_',' ')}</span>
         </div>
-        <div class="px-[18px] pb-2 text-[0.75rem] text-text2 italic truncate">❓ ${w.original_query || ''}</div>
+        <div class="px-[18px] pb-2 text-[0.75rem] text-text2 italic truncate">❓ ${escapeHtml(w.original_query)}</div>
         <div class="px-[18px] pb-2 ${isTable ? 'min-h-[100px]' : 'min-h-[180px]'} flex items-center justify-center">${bodyHtml}</div>
-        <div class="bg-bg border border-border rounded-lg p-3 font-mono text-[0.75rem] text-cyan-400 whitespace-pre-wrap max-h-[120px] overflow-y-auto mx-[18px] mb-3.5">${w.compiled_sql || ''}</div>
+        <div class="bg-bg border border-border rounded-lg p-3 font-mono text-[0.75rem] text-cyan-400 whitespace-pre-wrap max-h-[120px] overflow-y-auto mx-[18px] mb-3.5">${escapeHtml(w.compiled_sql)}</div>
         <div class="px-[18px] py-2 pb-3.5 border-t border-border flex justify-between items-center text-[0.72rem] text-text2">
           <span class="text-emerald-500">▶ ${(w.run_history||[]).length} run(s)</span>
           <div class="flex gap-2">
@@ -659,6 +774,7 @@ window.deleteWidget = async function(id) {
   try {
     await $.ajax({url: API + '/api/widgets/' + id, type: 'DELETE'});
     showToast('Widget removed', 'success');
+    if(id === latestWidgetId) $('#result').addClass('hidden');
     await loadWidgets();
   } catch(e) {
     showToast('Delete failed', 'error');
@@ -667,7 +783,7 @@ window.deleteWidget = async function(id) {
 
 window.openSavedLog = function(id) {
   const w = savedWidgets[id];
-  if(w && w.trace) showTrace(w.trace, w.stages);
+  if(w && w.trace) showLog(w.trace, w.stages);
   else showToast('This report was saved without a log. Ask it again to get one.', 'error');
 }
 
